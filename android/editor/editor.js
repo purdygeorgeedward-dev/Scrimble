@@ -13,7 +13,7 @@ const icons = {
 const tools = {
   select: {
     label: 'Selection Tool', caption: 'Select', group: 'editing-tools',
-    hint: 'Drag to move. Pull a handle to resize.',
+    hint: 'Drag a frame to move it. Pull its corner to resize.',
   },
   type: {
     label: 'Type Tool', caption: 'Type', group: 'editing-tools',
@@ -88,6 +88,13 @@ const redo = [];
 const page = () => doc.pages.find((entry) => entry.id === activePage);
 const selection = () => page().frames.find((entry) => entry.id === selected);
 const clamp = (number, min, max) => Math.min(max, Math.max(min, number));
+function positionLimits(size, pageSize) {
+  const visible = Math.min(size, 12);
+  return { min: visible - size, max: pageSize - visible };
+}
+function sizeLimits(position, pageSize, minimum = 12) {
+  return { min: minimum + Math.max(0, -position), max: pageSize };
+}
 function announce(message) {
   $('status').textContent = message;
   clearTimeout(statusTimer);
@@ -146,10 +153,14 @@ function button(label, action, className = 'outline') {
 }
 function applyGeometry(el, item) {
   Object.assign(el.style, { left: item.x + 'px', top: item.y + 'px', width: item.w + 'px', height: item.h + 'px' });
+  const handle = el.querySelector('.handle');
+  if (handle) {
+    handle.style.right = Math.max(0, item.x + item.w - width) + 'px';
+    handle.style.bottom = Math.max(0, item.y + item.h - height) + 'px';
+  }
 }
 function renderFrame(item, editable) {
   const el = node('div', 'frame');
-  applyGeometry(el, item);
   const content = node('div', 'frame-content');
   if (item.kind === 'text') {
     content.textContent = item.text;
@@ -185,6 +196,7 @@ function renderFrame(item, editable) {
       }
     }
   }
+  applyGeometry(el, item);
   return el;
 }
 function drawPage(entry) {
@@ -207,6 +219,7 @@ function fitSheet() {
 }
 function drawSheet() {
   const sheet = $('sheet');
+  sheet.dataset.toolMode = activeTool;
   sheet.replaceChildren(...page().frames.map((item) => renderFrame(item, true)));
   if (guides) sheet.append(node('div', 'guide'));
 }
@@ -275,10 +288,10 @@ function drawPanel() {
     }
     if (item.kind === 'image') add('Fitting', 'fit', { values: ['cover', 'contain', 'fill'] });
     else add(item.kind === 'text' ? 'Text Color' : 'Fill', 'color', { type: 'color' });
-    add('X', 'x', { min: 0, max: width - 12 });
-    add('Y', 'y', { min: 0, max: height - 12 });
-    add('Width', 'w', { min: 12, max: width });
-    add('Height', 'h', { min: 12, max: height });
+    add('X', 'x', { limits: () => positionLimits(item.w, width) });
+    add('Y', 'y', { limits: () => positionLimits(item.h, height) });
+    add('Width', 'w', { limits: () => sizeLimits(item.x, width) });
+    add('Height', 'h', { limits: () => sizeLimits(item.y, height) });
     target.append(fields);
     drawFrameActions(target, item);
   } else {
@@ -305,14 +318,19 @@ function field(item, label, key, options) {
     wrap.classList.add('full');
   } else {
     input.type = options.type || 'number';
-    if (options.min !== undefined) {
-      input.min = options.min;
-      input.max = options.max;
-    }
+    const syncLimits = () => {
+      const { min, max } = options.limits?.() ?? options;
+      if (min === undefined) return;
+      input.min = min;
+      input.max = max;
+    };
+    syncLimits();
+    input.onfocus = syncLimits;
   }
   input.value = item[key];
   input.onchange = () => {
-    const value = options.min === undefined ? input.value : clamp(input.valueAsNumber, options.min, options.max);
+    const { min, max } = options.limits?.() ?? options;
+    const value = min === undefined ? input.value : clamp(input.valueAsNumber, min, max);
     if (typeof value === 'number' && !Number.isFinite(value)) { input.value = item[key]; return; }
     if (value !== item[key]) {
       const previous = snapshot();
@@ -367,16 +385,27 @@ function render() {
   fitSheet();
 }
 function beginDrag(event, item, el, resize = false) {
-  if (event.button !== 0 || !event.isPrimary) return;
-  if (activeTool !== 'select') return;
+  if (drag || activeTool !== 'select' || event.button !== 0 || !event.isPrimary) return;
   event.stopPropagation();
   event.preventDefault();
-  drag = { item, el, resize, startX: event.clientX, startY: event.clientY, pointer: event.pointerId, previous: snapshot(), start: { ...item }, moved: false };
+  drag = {
+    item, el, resize, scale, start: { ...item }, previous: snapshot(),
+    startX: event.clientX, startY: event.clientY, pointer: event.pointerId, moved: false,
+  };
   selected = item.id;
-  $('sheet').querySelector('.selected')?.classList.remove('selected');
+  const lastSelected = $('sheet').querySelector('.selected');
+  if (lastSelected !== el) {
+    lastSelected?.classList.remove('selected');
+    lastSelected?.querySelector('.handle')?.remove();
+  }
   el.classList.add('selected');
-  $('sheet').setPointerCapture(event.pointerId);
+  el.setPointerCapture(event.pointerId);
 }
+$('sheet').onpointerdown = (event) => {
+  if (activeTool !== 'select' || event.target !== $('sheet') || !event.isPrimary || event.button !== 0 || drag || !selected) return;
+  selected = null;
+  render();
+};
 $('sheet').onpointermove = (event) => {
   if (!drag || event.pointerId !== drag.pointer) return;
   const dx = event.clientX - drag.startX;
@@ -384,12 +413,18 @@ $('sheet').onpointermove = (event) => {
   if (!drag.moved && Math.hypot(dx, dy) < 4) return;
   drag.moved = true;
   const { item, start } = drag;
+  const xDelta = Math.round(dx / drag.scale);
+  const yDelta = Math.round(dy / drag.scale);
   if (drag.resize) {
-    item.w = clamp(Math.round(start.w + dx / scale), 12, width - item.x);
-    item.h = clamp(Math.round(start.h + dy / scale), 12, height - item.y);
+    const horizontal = sizeLimits(start.x, width, Math.min(start.w, 12));
+    const vertical = sizeLimits(start.y, height, Math.min(start.h, 12));
+    item.w = clamp(start.w + xDelta, horizontal.min, horizontal.max);
+    item.h = clamp(start.h + yDelta, vertical.min, vertical.max);
   } else {
-    item.x = clamp(Math.round(start.x + dx / scale), 0, Math.max(0, width - item.w));
-    item.y = clamp(Math.round(start.y + dy / scale), 0, Math.max(0, height - item.h));
+    const horizontal = positionLimits(start.w, width);
+    const vertical = positionLimits(start.h, height);
+    item.x = clamp(start.x + xDelta, horizontal.min, horizontal.max);
+    item.y = clamp(start.y + yDelta, vertical.min, vertical.max);
   }
   applyGeometry(drag.el, item);
 };
@@ -397,17 +432,20 @@ $('sheet').onpointerup = (event) => {
   if (!drag || event.pointerId !== drag.pointer) return;
   const current = drag;
   drag = null;
-  if (current.moved) record(current.previous);
+  if (['x', 'y', 'w', 'h'].some((key) => current.item[key] !== current.start[key])) record(current.previous);
   else render();
 };
-$('sheet').onlostpointercapture = () => {
-  if (!drag) return;
+function cancelDrag(event) {
+  if (!drag || event.pointerId !== drag.pointer) return;
   Object.assign(drag.item, drag.start);
   drag = null;
   render();
-};
+}
+$('sheet').onpointercancel = cancelDrag;
+$('sheet').onlostpointercapture = cancelDrag;
 $('sheet').onclick = (event) => {
-  if (activeTool === 'select' || activeTool === 'type') {
+  if (activeTool === 'select') return;
+  if (activeTool === 'type') {
     if (event.target === $('sheet')) { selected = null; render(); }
     return;
   }
@@ -416,7 +454,7 @@ $('sheet').onclick = (event) => {
   const y = clamp(Math.round((event.clientY - bounds.top) / scale), 0, height - 120);
   const item = activeTool === 'text'
     ? textFrame(x, y, 200, 85, 'New text', 24)
-    : frame('rectangle', x, y, 150, 100, { color: '#bba7ff' });
+    : frame('rectangle', x, y, 150, 100, { color: '#bcbcbc' });
   addFrame(page(), item);
 };
 function addFrame(entry, item) {

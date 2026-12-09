@@ -32,7 +32,7 @@ public final class MainActivity extends Activity {
     @Override
     public void onCreate(Bundle state) {
         super.onCreate(state);
-        int background = Color.rgb(20, 20, 25);
+        int background = Color.rgb(20, 20, 20);
         getWindow().setStatusBarColor(background);
         getWindow().setNavigationBarColor(background);
 
