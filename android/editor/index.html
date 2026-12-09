@@ -15,7 +15,18 @@
   <div class="actions"><button id="undo" title="Undo" aria-label="Undo"></button><button id="redo" title="Redo" aria-label="Redo"></button><button id="export" class="primary">Export PDF</button></div>
 </header>
 <main>
-  <nav id="tools" aria-label="Tools"></nav>
+  <div class="tool-dock">
+    <nav id="tools" aria-labelledby="toolbox-title">
+      <div class="toolbox-heading">
+        <h2 id="toolbox-title">Toolbox</h2>
+        <p id="mobile-tool-hint" aria-live="polite"></p>
+      </div>
+      <div class="tool-groups">
+        <div id="editing-tools" class="tool-group" role="group" aria-label="Selection and type"></div>
+        <div id="frame-tools" class="tool-group" role="group" aria-label="Frames and shapes"></div>
+      </div>
+    </nav>
+  </div>
   <section class="workspace" aria-label="Layout workspace">
     <div class="workspace-bar"><span id="page-label"></span><div><button id="zoom-out" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="zoom-in" aria-label="Zoom in">+</button><button id="guides" aria-pressed="false">Guides</button></div></div>
     <div id="pasteboard"><div id="sheet-holder"><div id="sheet"></div></div></div>

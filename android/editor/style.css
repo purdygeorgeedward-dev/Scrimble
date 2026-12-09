@@ -18,10 +18,71 @@ svg{pointer-events:none;width:20px;height:20px;vertical-align:middle;fill:none;s
 #title:hover{border-color:var(--line)}
 .primary{background:var(--accent);color:#211737;padding:0 14px;font-weight:750;white-space:nowrap}
 .primary:hover{background:#d1c1ff}
-main{flex:1;min-height:0;display:grid;grid-template-columns:64px minmax(0,1fr) 270px}
-#tools{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0;background:#191920;border-right:1px solid var(--line)}
-#tools button{width:48px;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:9px;white-space:nowrap}
-#tools button[aria-pressed=true],.tabs button[aria-pressed=true],#guides[aria-pressed=true]{background:#352c4d;color:#dfd1ff}
+main{flex:1;min-height:0;display:grid;grid-template-columns:96px minmax(0,1fr) 270px}
+.tool-dock {
+  min-height: 0;
+  overflow: auto;
+  padding: 10px 8px;
+  background: #191920;
+  border-right: 1px solid var(--line);
+}
+#tools {
+  overflow: hidden;
+  border: 1px solid #363544;
+  border-radius: 12px;
+  background: #24232d;
+  box-shadow: 0 4px 12px #08080e45;
+}
+.toolbox-heading {
+  padding: 9px 8px;
+  border-bottom: 1px solid #363544;
+  background: #2b2935;
+}
+.toolbox-heading h2 {
+  margin: 0;
+  color: #e7e2f2;
+  font-size: 11px;
+  font-weight: 700;
+}
+#mobile-tool-hint { display: none; }
+.tool-groups { padding: 5px; }
+.tool-group { display: grid; gap: 3px; }
+.tool-group + .tool-group {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid #393746;
+}
+.tool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 54px;
+  padding: 3px 1px;
+  color: #dcd7e9;
+}
+.tool[aria-pressed=true] {
+  background: #3a3050;
+  box-shadow: inset 0 0 0 1px #6e5a95;
+  color: #f0e7ff;
+}
+.tool:focus-visible { outline-offset: -2px; }
+.tool-glyph {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 30px;
+  border-radius: 6px;
+}
+.tool-glyph svg { width: 23px; height: 23px; stroke-width: 1.5; }
+.tool[aria-pressed=true] .tool-glyph { color: #d9c9ff; }
+.tool-caption {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.tabs button[aria-pressed=true],#guides[aria-pressed=true]{background:#352c4d;color:#dfd1ff}
 .workspace{min-height:0;display:flex;flex-direction:column;background:#23232d}
 .workspace-bar,.workspace-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;background:#1d1d26;color:var(--muted);font-size:12px;flex:none}
 .workspace-bar>div{display:flex;align-items:center}
@@ -64,8 +125,37 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:64px minmax(0,1fr) 2
   .top{height:56px;padding:0 8px;gap:4px}.brand small,.brand strong{display:none}.actions{gap:0}.primary{padding:0 8px;font-size:12px}#title{font-size:14px;text-align:left;padding:6px}
   main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto}
   .workspace{grid-row:1}.workspace-footer{display:none}
-  #tools{grid-row:3;flex-direction:row;justify-content:center;padding:3px 4px max(3px,env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);gap:4px}
-  #tools button{width:clamp(49px,16vw,72px);height:50px}
+  .tool-dock {
+    grid-row: 3;
+    padding: 6px 8px max(6px, env(safe-area-inset-bottom));
+    border-right: 0;
+  }
+  #tools { max-width: 480px; margin-inline: auto; }
+  .toolbox-heading {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    padding: 5px 9px;
+  }
+  #mobile-tool-hint {
+    display: block;
+    margin: 0;
+    color: #c5bed3;
+    font-size: 11px;
+  }
+  .tool-groups {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    gap: 5px;
+  }
+  .tool-group { grid-auto-flow: column; grid-auto-columns: minmax(44px, 1fr); }
+  .tool-group + .tool-group {
+    margin-top: 0;
+    padding: 0 0 0 5px;
+    border-top: 0;
+    border-left: 1px solid #393746;
+  }
   #sidebar{grid-row:2;border-left:0;border-top:1px solid var(--line);max-height:32dvh}
   .tabs{padding:2px 5px}
   #panel{padding:8px}

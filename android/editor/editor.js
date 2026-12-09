@@ -2,21 +2,36 @@ const $ = (id) => document.getElementById(id);
 const width = 600;
 const height = 800;
 const icons = {
-  select: '<path d="m5 3 14 10-7 1-3 7z"/>',
-  type: '<path d="M5 6V4h14v2M12 4v16m-4 0h8"/>',
-  text: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>',
-  image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 5-4 4 3 4-5 5 5"/>',
-  rectangle: '<rect x="3" y="5" width="18" height="14" rx="2"/>',
+  select: '<path fill="currentColor" stroke="none" d="M5 2.5v17l4.6-4 3.1 6 2.5-1.2-3-5.8 6.2-.6z"/>',
+  type: '<path d="M5 7V4h14v3M12 4v16m-4.5 0h9"/>',
+  text: '<path d="M3.5 4.5h17v15h-17z"/><path d="M8 10V8h8v2m-4-2v8m-2.5 0h5"/>',
+  image: '<path d="M3.5 4.5h17v15h-17zM3.5 4.5l17 15m0-15-17 15"/>',
+  rectangle: '<path d="M3.5 4.5h17v15h-17z"/>',
   undo: '<path d="M9 5 4 10l5 5m-5-5h9a5 5 0 0 1 0 10h-3"/>',
   redo: '<path d="m15 5 5 5-5 5m5-5h-9a5 5 0 0 0 0 10h3"/>',
 };
-const tools = [
-  ['select', 'Selection Tool', 'Select', 'Drag a frame to move it. Drag its square handle to resize.'],
-  ['type', 'Type Tool', 'Type', 'Tap a Text Frame to edit its contents.'],
-  ['text', 'Text Frame', 'Text Frame', 'Tap the page to place a Text Frame.'],
-  ['image', 'Place Image', 'Place Image', 'Choose an image to place on the page.'],
-  ['rectangle', 'Rectangle Tool', 'Rectangle', 'Tap the page to place a rectangle.'],
-];
+const tools = {
+  select: {
+    label: 'Selection Tool', caption: 'Select', group: 'editing-tools',
+    hint: 'Drag to move. Pull a handle to resize.',
+  },
+  type: {
+    label: 'Type Tool', caption: 'Type', group: 'editing-tools',
+    hint: 'Tap a text frame to edit its text.',
+  },
+  text: {
+    label: 'Text Frame', caption: 'Text Frame', group: 'frame-tools',
+    hint: 'Tap the page to add a text frame.',
+  },
+  image: {
+    label: 'Place Image', caption: 'Place Image', group: 'frame-tools',
+    hint: 'Choose an image to place on the page.',
+  },
+  rectangle: {
+    label: 'Rectangle Tool', caption: 'Rectangle', group: 'frame-tools',
+    hint: 'Tap the page to add a rectangle.',
+  },
+};
 function icon(name) {
   return '<svg viewBox="0 0 24 24" aria-hidden="true">' + icons[name] + '</svg>';
 }
@@ -340,7 +355,9 @@ function updateHistory() {
 function render() {
   if (document.activeElement !== $('title')) $('title').value = doc.title;
   $('page-label').textContent = 'Page ' + (doc.pages.indexOf(page()) + 1) + ' of ' + doc.pages.length;
-  $('tool-hint').textContent = tools.find(([name]) => name === activeTool)[3];
+  const hint = tools[activeTool].hint;
+  $('tool-hint').textContent = hint;
+  if ($('mobile-tool-hint').textContent !== hint) $('mobile-tool-hint').textContent = hint;
   $('guides').setAttribute('aria-pressed', String(guides));
   document.querySelectorAll('[data-tool]').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.tool === activeTool)));
   document.querySelectorAll('[data-panel]').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.panel === panel)));
@@ -440,20 +457,22 @@ $('image-file').onchange = async () => {
     }
   } catch { announce('The selected image could not be opened.'); }
 };
-tools.forEach(([name, label, short]) => {
-  const control = button(short, () => {
+Object.entries(tools).forEach(([name, { label, caption, group, hint }]) => {
+  const control = button(caption, () => {
     if (name === 'image') {
       requestImage({ pageId: activePage, x: (width - 200) / 2, y: (height - 120) / 2 });
       return;
     }
     activeTool = name;
     render();
-  }, '');
-  control.title = label;
+  }, 'tool');
+  control.title = label + ' — ' + hint;
   control.setAttribute('aria-label', label);
-  control.dataset.tool = name;
-  control.insertAdjacentHTML('afterbegin', icon(name));
-  $('tools').append(control);
+  if (name !== 'image') control.dataset.tool = name;
+  const glyph = node('span', 'tool-glyph');
+  glyph.innerHTML = icon(name);
+  control.replaceChildren(glyph, node('span', 'tool-caption', caption));
+  $(group).append(control);
 });
 document.querySelectorAll('[data-panel]').forEach((el) => {
   el.onclick = () => { panel = panel === el.dataset.panel ? null : el.dataset.panel; render(); };
