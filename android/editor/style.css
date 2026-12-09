@@ -18,9 +18,9 @@ svg{pointer-events:none;width:20px;height:20px;vertical-align:middle;fill:none;s
   padding: 0 10px;
   border-bottom: 1px solid #343434;
 }
-.brand,.actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
-.brand { padding: 0 6px; text-align: left; }
-.brand strong { font-size: 14px; font-weight: 750; }
+.brand,.actions{display:flex;align-items:center;flex-shrink:0}
+.brand { justify-content: center; padding: 0; }
+.actions { gap: 8px; }
 .mark{display:block;flex:none}
 .application-menus { display: flex; min-width: 0; }
 .application-menus button {
@@ -189,12 +189,20 @@ main {
   color: var(--muted);
   font-size: 12px;
 }
+main:has(#status-bar[hidden]) { padding-bottom: env(safe-area-inset-bottom); }
 .workspace-controls, .page-controls, .zoom-controls { display: flex; align-items: center; }
 .workspace-controls { gap: 4px; }
 .zoom-controls { border-left: 1px solid var(--line); }
 #page-label { min-width: 58px; text-align: center; white-space: nowrap; }
 #previous-page, #next-page, #zoom-out, #zoom-in { font-size: 18px; }
 #guides { padding: 0 10px; }
+@media (min-width: 721px) and (pointer: fine) {
+  .workspace-controls button {
+    min-width: 34px;
+    min-height: 30px;
+    border-radius: 4px;
+  }
+}
 #pasteboard {
   width: 100%;
   height: 100%;
@@ -335,7 +343,6 @@ main {
   .application-bar { gap: 2px; padding: 0 3px; }
   .application-menus { flex: 1; }
   .application-menus button { flex: 1; padding: 0 3px; font-size: 11px; }
-  .brand strong { display: none; }
   .document-bar { padding: 0 6px; }
   .document-tab { width: 180px; }
   .actions { gap: 0; }

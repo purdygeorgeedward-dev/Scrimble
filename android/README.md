@@ -6,6 +6,7 @@ Scrimble is a touch-first page-layout editor. It runs offline in an Android acti
 - Use the Selection Tool to move a frame or drag its corner handle to resize. Use the Type Tool to edit a Text Frame.
 - Use the left Toolbox to add a Text Frame, Place Image, or add a rectangle. Android opens the system image picker for Place Image.
 - Open Pages, Layers, or Properties from the right rail or the Window menu. Drag the title bar to move a panel over the canvas. On phones, the panels start closed.
+- Use **View → Hide Status Bar** to give the canvas more room. Use View for zoom and Layout for page navigation while the status bar is hidden.
 - Export PDF opens Android's print flow. Choose **Save as PDF** in the printer list.
 
 This first Android version uses Scrimble's local document format and a fixed portrait page. It does not import InDesign or Scribus documents, or support linked text frames. The Android print service controls paper size and margins.

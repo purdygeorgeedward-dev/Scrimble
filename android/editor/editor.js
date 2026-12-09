@@ -69,6 +69,7 @@ function starter() {
   ] }] };
 }
 const storageKey = 'scrimble-library-v1';
+const statusBarKey = 'scrimble-status-bar';
 let library;
 try { library = JSON.parse(localStorage.getItem(storageKey)); } catch { /* Start with the sample when storage is unavailable. */ }
 if (!library?.documents) {
@@ -626,6 +627,15 @@ $('export').onclick = async () => {
   else window.print();
 };
 
+const statusBar = $('status-bar');
+try { statusBar.hidden = localStorage.getItem(statusBarKey) === 'hidden'; }
+catch { /* Keep the status bar visible when storage is unavailable. */ }
+function toggleStatusBar() {
+  statusBar.hidden = !statusBar.hidden;
+  try { localStorage.setItem(statusBarKey, statusBar.hidden ? 'hidden' : 'visible'); }
+  catch { /* Apply the preference for this session. */ }
+}
+
 const click = (id) => () => $(id).click();
 const menus = {
   file: () => [
@@ -653,6 +663,7 @@ const menus = {
     ['Zoom In', click('zoom-in')],
     ['Zoom Out', click('zoom-out')],
     [guides ? 'Hide Guides' : 'Show Guides', click('guides')],
+    [statusBar.hidden ? 'Show Status Bar' : 'Hide Status Bar', toggleStatusBar],
   ],
   window: () => [
     ['Pages', () => showPanel('pages')],
