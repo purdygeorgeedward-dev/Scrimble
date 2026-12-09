@@ -11,16 +11,31 @@
 </head>
 <body>
 <header class="top">
-  <button id="documents" class="brand" aria-label="Documents" title="Documents"><img class="mark" src="assets/scrimble.svg" alt="" width="36" height="36"><div><strong>Scrimble</strong><small>Layout Studio</small></div></button>
-  <input id="title" aria-label="Document title" maxlength="100">
-  <div class="actions"><button id="undo" title="Undo" aria-label="Undo"></button><button id="redo" title="Redo" aria-label="Redo"></button><button id="export" class="primary">Export PDF</button></div>
+  <div class="application-bar" id="application-bar">
+    <button id="documents" class="brand" aria-label="Documents" title="Documents"><img class="mark" src="assets/scrimble.svg" alt="" width="30" height="30"><strong>Scrimble</strong></button>
+    <nav class="application-menus" id="application-menus" aria-label="Application menus">
+      <button data-menu="file" aria-expanded="false" aria-controls="menu-popup">File</button>
+      <button data-menu="edit" aria-expanded="false" aria-controls="menu-popup">Edit</button>
+      <button data-menu="layout" aria-expanded="false" aria-controls="menu-popup">Layout</button>
+      <button data-menu="object" aria-expanded="false" aria-controls="menu-popup">Object</button>
+      <button data-menu="view" aria-expanded="false" aria-controls="menu-popup">View</button>
+      <button data-menu="window" aria-expanded="false" aria-controls="menu-popup">Window</button>
+    </nav>
+    <div class="menu-popup" id="menu-popup" role="group" hidden></div>
+  </div>
+  <div class="document-bar">
+    <div class="document-tab">
+      <span class="document-glyph" aria-hidden="true"></span>
+      <input id="title" aria-label="Document title" maxlength="100">
+    </div>
+    <div class="actions"><button id="undo" title="Undo" aria-label="Undo"></button><button id="redo" title="Redo" aria-label="Redo"></button><button id="export" class="primary">Export PDF</button></div>
+  </div>
 </header>
 <main>
   <div class="tool-dock">
     <nav id="tools" aria-labelledby="toolbox-title">
       <div class="toolbox-heading">
         <h2 id="toolbox-title">Toolbox</h2>
-        <p id="mobile-tool-hint" aria-live="polite"></p>
       </div>
       <div class="tool-groups">
         <div id="editing-tools" class="tool-group" role="group" aria-label="Selection and type"></div>
@@ -29,14 +44,39 @@
     </nav>
   </div>
   <section class="workspace" aria-label="Layout workspace">
-    <div class="workspace-bar"><span id="page-label"></span><div><button id="zoom-out" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="zoom-in" aria-label="Zoom in">+</button><button id="guides" aria-pressed="false">Guides</button></div></div>
-    <div id="pasteboard"><div id="sheet-holder"><div id="sheet"></div></div></div>
-    <div class="workspace-footer"><span id="tool-hint"></span></div>
+    <div class="workspace-stage" id="workspace-stage">
+      <div id="pasteboard"><div id="sheet-holder"><div id="sheet"></div></div></div>
+      <div class="panel-rail" id="panel-rail" role="group" aria-label="Panels">
+        <button data-panel="pages" aria-controls="sidebar"><span>Pages</span></button>
+        <button data-panel="layers" aria-controls="sidebar"><span>Layers</span></button>
+        <button data-panel="properties" aria-controls="sidebar" aria-label="Properties"><span>Props</span></button>
+      </div>
+      <aside class="floating-panel" id="sidebar" aria-labelledby="panel-title" hidden>
+        <div class="panel-titlebar" id="panel-titlebar">
+          <span class="panel-grip" aria-hidden="true"></span>
+          <h2 id="panel-title"></h2>
+          <button id="close-panel" aria-label="Close panel" title="Close panel">×</button>
+        </div>
+        <div id="panel"></div>
+      </aside>
+    </div>
   </section>
-  <aside id="sidebar">
-    <div class="tabs" role="group" aria-label="Panels"><button data-panel="pages">Pages</button><button data-panel="layers">Layers</button><button data-panel="properties">Properties</button></div>
-    <div id="panel"></div>
-  </aside>
+  <footer class="workspace-footer">
+      <span id="tool-hint" aria-live="polite"></span>
+      <div class="workspace-controls">
+        <div class="page-controls" role="group" aria-label="Page navigation">
+          <button id="previous-page" aria-label="Previous page">‹</button>
+          <span id="page-label" aria-live="polite"></span>
+          <button id="next-page" aria-label="Next page">›</button>
+        </div>
+        <div class="zoom-controls" role="group" aria-label="Zoom">
+          <button id="zoom-out" aria-label="Zoom out">−</button>
+          <button id="fit" aria-label="Fit page in window">Fit</button>
+          <button id="zoom-in" aria-label="Zoom in">+</button>
+        </div>
+        <button id="guides" aria-pressed="false">Guides</button>
+      </div>
+  </footer>
 </main>
 <input type="file" id="image-file" accept="image/*" hidden>
 <dialog id="document-list" aria-labelledby="document-heading"><div class="panel-head"><h2 id="document-heading">Documents</h2><button id="close-documents" aria-label="Close documents">×</button></div><button id="new-document" class="primary">New Document</button><div id="saved-documents"></div></dialog>

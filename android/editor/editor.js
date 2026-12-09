@@ -7,6 +7,9 @@ const icons = {
   text: '<path d="M3.5 4.5h17v15h-17z"/><path d="M8 10V8h8v2m-4-2v8m-2.5 0h5"/>',
   image: '<path d="M3.5 4.5h17v15h-17zM3.5 4.5l17 15m0-15-17 15"/>',
   rectangle: '<path d="M3.5 4.5h17v15h-17z"/>',
+  pages: '<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/>',
+  layers: '<path d="m12 3 9 5-9 5-9-5 9-5zm-9 9 9 5 9-5M3 16l9 5 9-5"/>',
+  properties: '<path d="M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-5 2v4"/>',
   undo: '<path d="M9 5 4 10l5 5m-5-5h9a5 5 0 0 1 0 10h-3"/>',
   redo: '<path d="m15 5 5 5-5 5m5-5h-9a5 5 0 0 0 0 10h3"/>',
 };
@@ -76,7 +79,9 @@ let doc = library.documents[library.active];
 let activePage = doc.pages[0].id;
 let selected = null;
 let activeTool = 'select';
-let panel = 'pages';
+const wideWorkspace = matchMedia('(min-width: 1050px)');
+const defaultPanel = () => wideWorkspace.matches ? 'pages' : null;
+let panel = defaultPanel();
 let zoom = null;
 let scale = 1;
 let guides = false;
@@ -118,7 +123,9 @@ function openDocument(documentId) {
   activePage = doc.pages[0].id;
   selected = null;
   activeTool = 'select';
-  panel = 'pages';
+  panel = defaultPanel();
+  $('sidebar').style.removeProperty('left');
+  $('sidebar').style.removeProperty('top');
   zoom = null;
   undo.length = 0;
   redo.length = 0;
@@ -206,8 +213,10 @@ function drawPage(entry) {
 }
 function fitSheet() {
   const board = $('pasteboard');
-  const padding = parseFloat(getComputedStyle(board).paddingLeft) * 2;
-  const fit = Math.min((board.clientWidth - padding) / width, (board.clientHeight - padding) / height, 1);
+  const padding = getComputedStyle(board);
+  const horizontal = parseFloat(padding.paddingLeft) + parseFloat(padding.paddingRight);
+  const vertical = parseFloat(padding.paddingTop) + parseFloat(padding.paddingBottom);
+  const fit = Math.min((board.clientWidth - horizontal) / width, (board.clientHeight - vertical) / height, 1);
   scale = Math.max(0.08, zoom ?? fit);
   const holder = $('sheet-holder');
   holder.style.width = width * scale + 'px';
@@ -226,24 +235,18 @@ function drawSheet() {
 function drawPanel() {
   const target = $('panel');
   target.replaceChildren();
+  $('sidebar').hidden = !panel;
+  $('workspace-stage').toggleAttribute('data-panel-open', Boolean(panel));
+  document.querySelectorAll('[data-panel]').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.panel === panel)));
   if (!panel) return;
-  const header = node('div', 'panel-head');
-  header.append(node('h2', '', panel[0].toUpperCase() + panel.slice(1)));
-  target.append(header);
+  $('panel-title').textContent = panel[0].toUpperCase() + panel.slice(1);
   if (panel === 'pages') {
-    header.append(button('+ Page', () => change(() => {
-      const entry = { id: id(), frames: [] };
-      doc.pages.splice(doc.pages.indexOf(page()) + 1, 0, entry);
-      activePage = entry.id;
-      selected = null;
-    })));
+    const header = node('div', 'panel-head');
+    header.append(button('+ Page', addPage));
+    target.append(header);
     const list = node('div', 'page-list');
     doc.pages.forEach((entry, i) => {
-      const card = button('Page ' + (i + 1), () => {
-        activePage = entry.id;
-        selected = null;
-        render();
-      }, 'page-card');
+      const card = button('Page ' + (i + 1), () => goToPage(i), 'page-card');
       card.setAttribute('aria-current', String(entry.id === activePage));
       const thumb = node('span', 'thumbnail');
       thumb.setAttribute('aria-hidden', 'true');
@@ -297,6 +300,22 @@ function drawPanel() {
   } else {
     target.append(node('p', '', 'Select a frame to edit its properties.'));
   }
+  constrainPanel();
+}
+function goToPage(index) {
+  const entry = doc.pages[index];
+  if (!entry) return;
+  activePage = entry.id;
+  selected = null;
+  render();
+}
+function addPage() {
+  change(() => {
+    const entry = { id: id(), frames: [] };
+    doc.pages.splice(doc.pages.indexOf(page()) + 1, 0, entry);
+    activePage = entry.id;
+    selected = null;
+  });
 }
 function movePage(offset) {
   change(() => {
@@ -347,22 +366,35 @@ function field(item, label, key, options) {
   wrap.append(input);
   return wrap;
 }
-function drawFrameActions(target, item) {
-  const row = node('div', 'row');
+function canMoveFrame(item, offset) {
   const frames = page().frames;
-  const move = (offset) => change(() => {
+  const index = frames.indexOf(item);
+  return index !== -1 && index + offset >= 0 && index + offset < frames.length;
+}
+function moveFrame(item, offset) {
+  if (!canMoveFrame(item, offset)) return;
+  change(() => {
+    const frames = page().frames;
     const index = frames.indexOf(item);
     frames.splice(index, 1);
     frames.splice(index + offset, 0, item);
   });
-  const forward = button('Bring Forward', () => move(1));
-  const backward = button('Send Backward', () => move(-1));
-  forward.disabled = frames.at(-1) === item;
-  backward.disabled = frames[0] === item;
-  row.append(forward, backward, button('Delete Frame', () => change(() => {
+}
+function deleteFrame(item) {
+  if (!item) return;
+  change(() => {
+    const frames = page().frames;
     frames.splice(frames.indexOf(item), 1);
     selected = null;
-  })));
+  });
+}
+function drawFrameActions(target, item) {
+  const row = node('div', 'row');
+  const forward = button('Bring Forward', () => moveFrame(item, 1));
+  const backward = button('Send Backward', () => moveFrame(item, -1));
+  forward.disabled = !canMoveFrame(item, 1);
+  backward.disabled = !canMoveFrame(item, -1);
+  row.append(forward, backward, button('Delete Frame', () => deleteFrame(item)));
   if (item.kind === 'image') row.append(button('Place…', () => requestImage({ pageId: activePage, frameId: item.id })));
   target.append(row);
 }
@@ -372,13 +404,14 @@ function updateHistory() {
 }
 function render() {
   if (document.activeElement !== $('title')) $('title').value = doc.title;
-  $('page-label').textContent = 'Page ' + (doc.pages.indexOf(page()) + 1) + ' of ' + doc.pages.length;
+  const currentPage = doc.pages.indexOf(page());
+  $('page-label').textContent = 'Page ' + (currentPage + 1) + ' of ' + doc.pages.length;
+  $('previous-page').disabled = currentPage === 0;
+  $('next-page').disabled = currentPage === doc.pages.length - 1;
   const hint = tools[activeTool].hint;
-  $('tool-hint').textContent = hint;
-  if ($('mobile-tool-hint').textContent !== hint) $('mobile-tool-hint').textContent = hint;
+  if ($('tool-hint').textContent !== hint) $('tool-hint').textContent = hint;
   $('guides').setAttribute('aria-pressed', String(guides));
   document.querySelectorAll('[data-tool]').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.tool === activeTool)));
-  document.querySelectorAll('[data-panel]').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.panel === panel)));
   updateHistory();
   drawSheet();
   drawPanel();
@@ -463,7 +496,7 @@ function addFrame(entry, item) {
     if (activePage === entry.id) {
       selected = item.id;
       activeTool = 'select';
-      panel = 'properties';
+      panel = item.kind === 'text' || wideWorkspace.matches ? 'properties' : null;
     }
   });
 }
@@ -471,6 +504,9 @@ function requestImage(placement) {
   imagePlacement = placement;
   $('image-file').value = '';
   $('image-file').click();
+}
+function placeImage() {
+  requestImage({ pageId: activePage, x: (width - 200) / 2, y: (height - 120) / 2 });
 }
 $('image-file').onchange = async () => {
   const placement = imagePlacement;
@@ -498,7 +534,7 @@ $('image-file').onchange = async () => {
 Object.entries(tools).forEach(([name, { label, caption, group, hint }]) => {
   const control = button(caption, () => {
     if (name === 'image') {
-      requestImage({ pageId: activePage, x: (width - 200) / 2, y: (height - 120) / 2 });
+      placeImage();
       return;
     }
     activeTool = name;
@@ -513,8 +549,46 @@ Object.entries(tools).forEach(([name, { label, caption, group, hint }]) => {
   $(group).append(control);
 });
 document.querySelectorAll('[data-panel]').forEach((el) => {
-  el.onclick = () => { panel = panel === el.dataset.panel ? null : el.dataset.panel; render(); };
+  el.insertAdjacentHTML('afterbegin', icon(el.dataset.panel));
+  el.onclick = () => showPanel(panel === el.dataset.panel ? null : el.dataset.panel);
 });
+function showPanel(name) {
+  panel = name;
+  drawPanel();
+  fitSheet();
+}
+$('close-panel').onclick = () => {
+  const opener = document.querySelector('[data-panel="' + panel + '"]');
+  showPanel(null);
+  opener?.focus();
+};
+
+let panelDrag;
+function positionPanel(x, y) {
+  const stage = $('workspace-stage');
+  const sidebar = $('sidebar');
+  const style = getComputedStyle(stage);
+  const inset = parseFloat(style.getPropertyValue('--stage-inset'));
+  const rail = parseFloat(style.getPropertyValue('--rail-space'));
+  sidebar.style.left = clamp(x, inset, Math.max(inset, stage.clientWidth - rail - sidebar.offsetWidth)) + 'px';
+  sidebar.style.top = clamp(y, inset, Math.max(inset, stage.clientHeight - sidebar.offsetHeight - inset)) + 'px';
+}
+function constrainPanel() {
+  const sidebar = $('sidebar');
+  if (!sidebar.hidden && sidebar.style.left) positionPanel(sidebar.offsetLeft, sidebar.offsetTop);
+}
+const titlebar = $('panel-titlebar');
+titlebar.onpointerdown = (event) => {
+  if (!event.isPrimary || event.button !== 0 || event.target.closest('button')) return;
+  const sidebar = $('sidebar');
+  panelDrag = { pointer: event.pointerId, x: sidebar.offsetLeft - event.clientX, y: sidebar.offsetTop - event.clientY };
+  titlebar.setPointerCapture(event.pointerId);
+};
+titlebar.onpointermove = (event) => {
+  if (event.pointerId === panelDrag?.pointer) positionPanel(event.clientX + panelDrag.x, event.clientY + panelDrag.y);
+};
+titlebar.onlostpointercapture = () => { panelDrag = null; };
+
 $('documents').onclick = () => {
   const buttons = Object.entries(library.documents).map(([documentId, entry]) =>
     button(entry.title + ' · ' + entry.pages.length + (entry.pages.length === 1 ? ' page' : ' pages'), () => openDocument(documentId)));
@@ -538,6 +612,8 @@ $('undo').innerHTML = icon('undo');
 $('redo').innerHTML = icon('redo');
 $('undo').onclick = () => restore(undo, redo);
 $('redo').onclick = () => restore(redo, undo);
+$('previous-page').onclick = () => goToPage(doc.pages.indexOf(page()) - 1);
+$('next-page').onclick = () => goToPage(doc.pages.indexOf(page()) + 1);
 $('fit').onclick = () => { zoom = null; fitSheet(); };
 $('zoom-in').onclick = () => { zoom = clamp(scale * 1.25, 0.08, 2); fitSheet(); };
 $('zoom-out').onclick = () => { zoom = clamp(scale / 1.25, 0.08, 2); fitSheet(); };
@@ -549,5 +625,93 @@ $('export').onclick = async () => {
   if (window.ScrimbleAndroid) window.ScrimbleAndroid.printDocument(doc.title);
   else window.print();
 };
+
+const click = (id) => () => $(id).click();
+const menus = {
+  file: () => [
+    ['New Document', click('new-document')],
+    ['Open Documents…', click('documents')],
+    ['Place Image…', placeImage],
+    ['Export PDF…', click('export')],
+  ],
+  edit: () => [
+    ['Undo', click('undo'), !undo.length],
+    ['Redo', click('redo'), !redo.length],
+  ],
+  layout: () => [
+    ['Add Page', addPage],
+    ['Previous Page', click('previous-page'), $('previous-page').disabled],
+    ['Next Page', click('next-page'), $('next-page').disabled],
+  ],
+  object: () => [
+    ['Bring Forward', () => moveFrame(selection(), 1), !canMoveFrame(selection(), 1)],
+    ['Send Backward', () => moveFrame(selection(), -1), !canMoveFrame(selection(), -1)],
+    ['Delete Frame', () => deleteFrame(selection()), !selection()],
+  ],
+  view: () => [
+    ['Fit Page in Window', click('fit')],
+    ['Zoom In', click('zoom-in')],
+    ['Zoom Out', click('zoom-out')],
+    [guides ? 'Hide Guides' : 'Show Guides', click('guides')],
+  ],
+  window: () => [
+    ['Pages', () => showPanel('pages')],
+    ['Layers', () => showPanel('layers')],
+    ['Properties', () => showPanel('properties')],
+    ['Close Panel', () => showPanel(null), !panel],
+  ],
+};
+const popup = $('menu-popup');
+let menuTrigger;
+function closeMenu(restoreFocus = false) {
+  if (!menuTrigger) return;
+  menuTrigger.setAttribute('aria-expanded', 'false');
+  popup.hidden = true;
+  const trigger = menuTrigger;
+  menuTrigger = null;
+  if (restoreFocus) trigger.focus();
+}
+function openMenu(trigger) {
+  closeMenu();
+  menuTrigger = trigger;
+  trigger.setAttribute('aria-expanded', 'true');
+  popup.setAttribute('aria-label', trigger.textContent);
+  popup.replaceChildren(...menus[trigger.dataset.menu]().map(([label, action, disabled]) => {
+    const command = button(label, () => { closeMenu(true); action(); }, '');
+    command.disabled = Boolean(disabled);
+    return command;
+  }));
+  popup.hidden = false;
+  popup.style.left = clamp(trigger.offsetLeft, 4, $('application-bar').clientWidth - popup.offsetWidth - 4) + 'px';
+  (popup.querySelector('button:enabled') ?? popup).focus();
+}
+popup.tabIndex = -1;
+document.querySelectorAll('[data-menu]').forEach((trigger) => {
+  trigger.onclick = () => menuTrigger === trigger ? closeMenu(true) : openMenu(trigger);
+  trigger.onkeydown = (event) => {
+    if (event.key !== 'ArrowDown') return;
+    event.preventDefault();
+    openMenu(trigger);
+  };
+});
+popup.onkeydown = (event) => {
+  if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+  const commands = [...popup.querySelectorAll('button:enabled')];
+  if (!commands.length) return;
+  event.preventDefault();
+  const offset = event.key === 'ArrowDown' ? 1 : -1;
+  commands[(commands.indexOf(document.activeElement) + commands.length + offset) % commands.length].focus();
+};
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && menuTrigger) { event.preventDefault(); closeMenu(true); }
+});
+document.addEventListener('pointerdown', (event) => {
+  if (!event.target.closest('[data-menu], #menu-popup')) closeMenu();
+});
+document.addEventListener('focusin', (event) => {
+  if (!event.target.closest('[data-menu], #menu-popup')) closeMenu();
+});
+window.addEventListener('resize', () => closeMenu());
+new ResizeObserver(constrainPanel).observe($('workspace-stage'));
 new ResizeObserver(fitSheet).observe($('pasteboard'));
 render();
