@@ -14,7 +14,7 @@ const tools = [
   ['select', 'Selection Tool', 'Select', 'Drag a frame to move it. Drag its square handle to resize.'],
   ['type', 'Type Tool', 'Type', 'Tap a Text Frame to edit its contents.'],
   ['text', 'Text Frame', 'Text Frame', 'Tap the page to place a Text Frame.'],
-  ['image', 'Rectangle Frame Tool', 'Place Image', 'Tap the page to place an image.'],
+  ['image', 'Place Image', 'Place Image', 'Choose an image to place on the page.'],
   ['rectangle', 'Rectangle Tool', 'Rectangle', 'Tap the page to place a rectangle.'],
 ];
 function icon(name) {
@@ -186,6 +186,7 @@ function fitSheet() {
   holder.style.width = width * scale + 'px';
   holder.style.height = height * scale + 'px';
   $('sheet').style.transform = 'scale(' + scale + ')';
+  $('sheet').style.setProperty('--inverse-scale', 1 / scale);
   $('fit').textContent = Math.round(scale * 100) + '%';
   $('fit').title = 'Fit Page in Window';
 }
@@ -217,6 +218,7 @@ function drawPanel() {
       }, 'page-card');
       card.setAttribute('aria-current', String(entry.id === activePage));
       const thumb = node('span', 'thumbnail');
+      thumb.setAttribute('aria-hidden', 'true');
       thumb.append(drawPage(entry));
       card.prepend(thumb);
       list.append(card);
@@ -395,10 +397,6 @@ $('sheet').onclick = (event) => {
   const bounds = $('sheet').getBoundingClientRect();
   const x = clamp(Math.round((event.clientX - bounds.left) / scale), 0, width - 200);
   const y = clamp(Math.round((event.clientY - bounds.top) / scale), 0, height - 120);
-  if (activeTool === 'image') {
-    requestImage({ pageId: activePage, x, y });
-    return;
-  }
   const item = activeTool === 'text'
     ? textFrame(x, y, 200, 85, 'New text', 24)
     : frame('rectangle', x, y, 150, 100, { color: '#bba7ff' });
@@ -443,7 +441,14 @@ $('image-file').onchange = async () => {
   } catch { announce('The selected image could not be opened.'); }
 };
 tools.forEach(([name, label, short]) => {
-  const control = button(short, () => { activeTool = name; render(); }, '');
+  const control = button(short, () => {
+    if (name === 'image') {
+      requestImage({ pageId: activePage, x: (width - 200) / 2, y: (height - 120) / 2 });
+      return;
+    }
+    activeTool = name;
+    render();
+  }, '');
   control.title = label;
   control.setAttribute('aria-label', label);
   control.dataset.tool = name;
