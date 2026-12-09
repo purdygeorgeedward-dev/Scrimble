@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141419">
+<title>Scrimble</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="editor.js"></script>
+</head>
+<body>
+<header class="top">
+  <button id="documents" class="brand" aria-label="Documents" title="Documents"><span class="mark" aria-hidden="true">S</span><div><strong>Scrimble</strong><small>Layout Studio</small></div></button>
+  <input id="title" aria-label="Document title" maxlength="100">
+  <div class="actions"><button id="undo" title="Undo" aria-label="Undo"></button><button id="redo" title="Redo" aria-label="Redo"></button><button id="export" class="primary">Export PDF</button></div>
+</header>
+<main>
+  <nav id="tools" aria-label="Tools"></nav>
+  <section class="workspace" aria-label="Layout workspace">
+    <div class="workspace-bar"><span id="page-label"></span><div><button id="zoom-out" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="zoom-in" aria-label="Zoom in">+</button></div></div>
+    <div id="pasteboard"><div id="sheet-holder"><div id="sheet"></div></div></div>
+    <div class="workspace-footer"><span id="tool-hint"></span><button id="guides" aria-pressed="true">Guides</button></div>
+  </section>
+  <aside id="sidebar">
+    <div class="tabs" role="group" aria-label="Panels"><button data-panel="pages">Pages</button><button data-panel="layers">Layers</button><button data-panel="properties">Properties</button></div>
+    <div id="panel"></div>
+  </aside>
+</main>
+<input type="file" id="image-file" accept="image/*" hidden>
+<dialog id="document-list" aria-labelledby="document-heading"><div class="panel-head"><h2 id="document-heading">Documents</h2><button id="close-documents" aria-label="Close documents">×</button></div><button id="new-document" class="primary">New Document</button><div id="saved-documents"></div></dialog>
+<div id="status" role="status"></div>
+<div id="print-layout" aria-hidden="true"></div>
+</body>
+</html>
