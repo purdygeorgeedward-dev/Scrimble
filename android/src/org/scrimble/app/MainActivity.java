@@ -127,6 +127,7 @@ public final class MainActivity extends Activity {
                 case "/style.css": type = "text/css"; break;
                 case "/editor.js": type = "text/javascript"; break;
                 case "/assets/alpine.jpg": type = "image/jpeg"; break;
+                case "/assets/scrimble.svg": type = "image/svg+xml"; break;
                 default: return unavailable();
             }
             try {

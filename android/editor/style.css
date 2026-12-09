@@ -13,7 +13,7 @@ svg{pointer-events:none;width:20px;height:20px;vertical-align:middle;fill:none;s
 .brand{padding:0 4px;text-align:left}
 .brand strong{display:block;font-size:16px}
 .brand small{display:block;color:var(--muted);font-size:10px}
-.mark{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:var(--accent);color:#211737;font:italic 800 24px Georgia,serif}
+.mark{display:block;flex:none}
 #title{color:#e7e2f2;background:transparent;border:1px solid transparent;border-radius:7px;text-align:center;padding:8px;min-width:0;width:260px}
 #title:hover{border-color:var(--line)}
 .primary{background:var(--accent);color:#211737;padding:0 14px;font-weight:750;white-space:nowrap}
