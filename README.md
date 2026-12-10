@@ -2,7 +2,7 @@
 
 <img src="android/editor/assets/scrimble.svg" alt="Scrimble" width="72" height="72" align="right">
 
-**An independent page layout editor for Android.**
+**Open-source desktop publishing for Android.**
 
 Scrimble is a touch-first desktop publishing app for creating multi-page layouts on a phone or tablet. It works offline and keeps an editable copy of each document on the device.
 
