@@ -9,7 +9,7 @@ Scrimble is a touch-first page-layout editor. It runs offline in an Android acti
 - Use **View → Hide Status Bar** to give the canvas more room. Use View for zoom and Layout for page navigation while the status bar is hidden.
 - Export PDF opens Android's print flow. Choose **Save as PDF** in the printer list.
 
-This first Android version uses Scrimble's local document format and a fixed portrait page. It does not import InDesign or Scribus documents, or support linked text frames. The Android print service controls paper size and margins.
+See the [project README](../README.md) for project status and document compatibility. The [release notes](../CHANGELOG.md) cover each Android build.
 
 ## Build an APK
 
