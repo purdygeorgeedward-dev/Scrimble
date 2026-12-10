@@ -1,6 +1,13 @@
 # Scrimble for Android release notes
 
-These notes cover Android builds shared during development, from the initial editor through the latest system bar fix.
+These notes cover Android builds shared during development.
+
+## 0.1.7
+
+- Added horizontal and vertical rulers that track the page as you zoom and scroll. Use **View → Hide Rulers** to hide them.
+- Added a controls bar for editing a selected frame’s position and size in pixels.
+- Switched to an icon-only toolbox and a solid gray pasteboard.
+- Docked the right panel in the wide workspace. Its title bar and Float Panel button let you detach it.
 
 ## 0.1.6
 

@@ -10,28 +10,30 @@ const icons = {
   pages: '<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/>',
   layers: '<path d="m12 3 9 5-9 5-9-5 9-5zm-9 9 9 5 9-5M3 16l9 5 9-5"/>',
   properties: '<path d="M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-5 2v4"/>',
+  dock: '<path d="M3.5 5h17v14h-17zM15 5v14"/>',
+  undock: '<path d="M8 4h12v12M4 8h12v12H4z"/>',
   undo: '<path d="M9 5 4 10l5 5m-5-5h9a5 5 0 0 1 0 10h-3"/>',
   redo: '<path d="m15 5 5 5-5 5m5-5h-9a5 5 0 0 0 0 10h3"/>',
 };
 const tools = {
   select: {
-    label: 'Selection Tool', caption: 'Select', group: 'editing-tools',
+    label: 'Selection Tool', group: 'editing-tools',
     hint: 'Drag a frame to move it. Pull its corner to resize.',
   },
   type: {
-    label: 'Type Tool', caption: 'Type', group: 'editing-tools',
+    label: 'Type Tool', group: 'editing-tools',
     hint: 'Tap a text frame to edit its text.',
   },
   text: {
-    label: 'Text Frame', caption: 'Text Frame', group: 'frame-tools',
+    label: 'Text Frame', group: 'frame-tools',
     hint: 'Tap the page to add a text frame.',
   },
   image: {
-    label: 'Place Image', caption: 'Place Image', group: 'frame-tools',
+    label: 'Place Image', group: 'frame-tools',
     hint: 'Choose an image to place on the page.',
   },
   rectangle: {
-    label: 'Rectangle Tool', caption: 'Rectangle', group: 'frame-tools',
+    label: 'Rectangle Tool', group: 'frame-tools',
     hint: 'Tap the page to add a rectangle.',
   },
 };
@@ -70,6 +72,7 @@ function starter() {
 }
 const storageKey = 'scrimble-library-v1';
 const statusBarKey = 'scrimble-status-bar';
+const rulersKey = 'scrimble-rulers';
 let library;
 try { library = JSON.parse(localStorage.getItem(storageKey)); } catch { /* Start with the sample when storage is unavailable. */ }
 if (!library?.documents) {
@@ -101,6 +104,12 @@ function positionLimits(size, pageSize) {
 function sizeLimits(position, pageSize, minimum = 12) {
   return { min: minimum + Math.max(0, -position), max: pageSize };
 }
+const geometry = {
+  x: { label: 'X', limits: (item) => positionLimits(item.w, width) },
+  y: { label: 'Y', limits: (item) => positionLimits(item.h, height) },
+  w: { label: 'Width', limits: (item) => sizeLimits(item.x, width) },
+  h: { label: 'Height', limits: (item) => sizeLimits(item.y, height) },
+};
 function announce(message) {
   $('status').textContent = message;
   clearTimeout(statusTimer);
@@ -111,12 +120,12 @@ function save() {
   catch { announce('Device storage is full or unavailable. This layout is held in memory.'); }
 }
 function snapshot() { return { doc: structuredClone(doc), activePage, selected }; }
-function record(previous) {
+function record(previous, refresh = render) {
   undo.push(previous);
   if (undo.length > 20) undo.shift();
   redo.length = 0;
   save();
-  render();
+  refresh();
 }
 function openDocument(documentId) {
   library.active = documentId;
@@ -125,8 +134,7 @@ function openDocument(documentId) {
   selected = null;
   activeTool = 'select';
   panel = defaultPanel();
-  $('sidebar').style.removeProperty('left');
-  $('sidebar').style.removeProperty('top');
+  setPanelFloating(false);
   zoom = null;
   undo.length = 0;
   redo.length = 0;
@@ -226,6 +234,65 @@ function fitSheet() {
   $('sheet').style.setProperty('--inverse-scale', 1 / scale);
   $('fit').textContent = Math.round(scale * 100) + '%';
   $('fit').title = 'Fit Page in Window';
+  scheduleRulers();
+}
+let rulerFrame = 0;
+function scheduleRulers() {
+  if (rulerFrame || !$('workspace-stage').hasAttribute('data-rulers')) return;
+  rulerFrame = requestAnimationFrame(() => {
+    rulerFrame = 0;
+    if (!$('workspace-stage').hasAttribute('data-rulers')) return;
+    const sheet = $('sheet-holder').getBoundingClientRect();
+    drawRuler($('ruler-x'), sheet.left, false);
+    drawRuler($('ruler-y'), sheet.top, true);
+  });
+}
+function drawRuler(canvas, pageOrigin, vertical) {
+  const bounds = canvas.getBoundingClientRect();
+  if (!bounds.width || !bounds.height) return;
+  const ratio = window.devicePixelRatio || 1;
+  const pixelWidth = Math.round(bounds.width * ratio);
+  const pixelHeight = Math.round(bounds.height * ratio);
+  if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+  if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.clearRect(0, 0, bounds.width, bounds.height);
+
+  const origin = pageOrigin - (vertical ? bounds.top : bounds.left);
+  const length = vertical ? bounds.height : bounds.width;
+  const depth = vertical ? canvas.clientWidth : canvas.clientHeight;
+  const majorUnits = [25, 50, 100, 200, 500, 1000].find((step) => step * scale >= 46) ?? 1000;
+  const minorUnits = majorUnits / 5;
+  const interval = minorUnits * scale;
+  ctx.strokeStyle = '#828282';
+  ctx.fillStyle = '#d0d0d0';
+  ctx.font = '9px monospace';
+  ctx.beginPath();
+  for (let tick = Math.ceil(-origin / interval); tick * interval + origin < length; tick++) {
+    const pos = Math.round(origin + tick * interval) + 0.5;
+    const major = tick % 5 === 0;
+    const mark = major ? 7 : 3;
+    if (vertical) {
+      ctx.moveTo(depth - mark, pos);
+      ctx.lineTo(depth, pos);
+    } else {
+      ctx.moveTo(pos, depth - mark);
+      ctx.lineTo(pos, depth);
+    }
+    if (!major) continue;
+    if (vertical) {
+      ctx.save();
+      ctx.translate(9, pos + 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = 'right';
+      ctx.fillText(tick * minorUnits, 0, 0);
+      ctx.restore();
+    } else {
+      ctx.fillText(tick * minorUnits, pos + 2, depth - 9);
+    }
+  }
+  ctx.stroke();
 }
 function drawSheet() {
   const sheet = $('sheet');
@@ -237,7 +304,6 @@ function drawPanel() {
   const target = $('panel');
   target.replaceChildren();
   $('sidebar').hidden = !panel;
-  $('workspace-stage').toggleAttribute('data-panel-open', Boolean(panel));
   document.querySelectorAll('[data-panel]').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.panel === panel)));
   if (!panel) return;
   $('panel-title').textContent = panel[0].toUpperCase() + panel.slice(1);
@@ -292,10 +358,9 @@ function drawPanel() {
     }
     if (item.kind === 'image') add('Fitting', 'fit', { values: ['cover', 'contain', 'fill'] });
     else add(item.kind === 'text' ? 'Text Color' : 'Fill', 'color', { type: 'color' });
-    add('X', 'x', { limits: () => positionLimits(item.w, width) });
-    add('Y', 'y', { limits: () => positionLimits(item.h, height) });
-    add('Width', 'w', { limits: () => sizeLimits(item.x, width) });
-    add('Height', 'h', { limits: () => sizeLimits(item.y, height) });
+    for (const [key, { label, limits }] of Object.entries(geometry)) {
+      add(label, key, { limits: () => limits(item) });
+    }
     target.append(fields);
     drawFrameActions(target, item);
   } else {
@@ -348,24 +413,55 @@ function field(item, label, key, options) {
     input.onfocus = syncLimits;
   }
   input.value = item[key];
-  input.onchange = () => {
-    const { min, max } = options.limits?.() ?? options;
-    const value = min === undefined ? input.value : clamp(input.valueAsNumber, min, max);
-    if (typeof value === 'number' && !Number.isFinite(value)) { input.value = item[key]; return; }
-    if (value !== item[key]) {
-      const previous = snapshot();
-      item[key] = value;
-      undo.push(previous);
-      if (undo.length > 20) undo.shift();
-      redo.length = 0;
-      save();
-      drawSheet();
-      updateHistory();
-    }
-    input.value = item[key];
-  };
+  if (Object.hasOwn(geometry, key)) input.dataset.inspectorKey = key;
+  input.onchange = () => commitField(input, item, key, options.limits?.() ?? options);
   wrap.append(input);
   return wrap;
+}
+function commitField(input, item, key, { min, max }) {
+  const value = min === undefined ? input.value : clamp(input.valueAsNumber, min, max);
+  if (!(typeof value === 'number' && !Number.isFinite(value)) && value !== item[key]) {
+    const previous = snapshot();
+    item[key] = value;
+    record(previous, () => {
+      if (Object.hasOwn(geometry, key)) {
+        const element = $('sheet').querySelector('[data-frame="' + CSS.escape(item.id) + '"]');
+        if (element) applyGeometry(element, item);
+        if (panel === 'pages') drawPanel();
+      } else {
+        drawSheet();
+      }
+      updateHistory();
+      syncFrameControls();
+      const inspector = $('panel').querySelector('[data-inspector-key="' + key + '"]');
+      if (inspector && inspector !== input) inspector.value = value;
+    });
+  }
+  input.value = item[key];
+}
+const frameInputs = [...document.querySelectorAll('[data-frame-key]')];
+function syncFrameControls(item = selection()) {
+  for (const input of frameInputs) {
+    const key = input.dataset.frameKey;
+    input.disabled = !item;
+    if (item && input === document.activeElement) continue;
+    input.value = item?.[key] ?? '';
+    if (item) {
+      const { min, max } = geometry[key].limits(item);
+      input.min = min;
+      input.max = max;
+    }
+  }
+}
+for (const input of frameInputs) {
+  input.onchange = () => {
+    const item = selection();
+    const key = input.dataset.frameKey;
+    if (item) commitField(input, item, key, geometry[key].limits(item));
+  };
+  input.onkeydown = (event) => {
+    if (event.key === 'Enter') input.blur();
+  };
 }
 function canMoveFrame(item, offset) {
   const frames = page().frames;
@@ -411,6 +507,8 @@ function render() {
   $('next-page').disabled = currentPage === doc.pages.length - 1;
   const hint = tools[activeTool].hint;
   if ($('tool-hint').textContent !== hint) $('tool-hint').textContent = hint;
+  $('control-tool').textContent = tools[activeTool].label;
+  syncFrameControls();
   $('guides').setAttribute('aria-pressed', String(guides));
   document.querySelectorAll('[data-tool]').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.tool === activeTool)));
   updateHistory();
@@ -422,6 +520,7 @@ function beginDrag(event, item, el, resize = false) {
   if (drag || activeTool !== 'select' || event.button !== 0 || !event.isPrimary) return;
   event.stopPropagation();
   event.preventDefault();
+  if (frameInputs.includes(document.activeElement)) document.activeElement.blur();
   drag = {
     item, el, resize, scale, start: { ...item }, previous: snapshot(),
     startX: event.clientX, startY: event.clientY, pointer: event.pointerId, moved: false,
@@ -433,6 +532,7 @@ function beginDrag(event, item, el, resize = false) {
     lastSelected?.querySelector('.handle')?.remove();
   }
   el.classList.add('selected');
+  syncFrameControls(item);
   el.setPointerCapture(event.pointerId);
 }
 $('sheet').onpointerdown = (event) => {
@@ -461,6 +561,7 @@ $('sheet').onpointermove = (event) => {
     item.y = clamp(start.y + yDelta, vertical.min, vertical.max);
   }
   applyGeometry(drag.el, item);
+  syncFrameControls(item);
 };
 $('sheet').onpointerup = (event) => {
   if (!drag || event.pointerId !== drag.pointer) return;
@@ -532,8 +633,8 @@ $('image-file').onchange = async () => {
     }
   } catch { announce('The selected image could not be opened.'); }
 };
-Object.entries(tools).forEach(([name, { label, caption, group, hint }]) => {
-  const control = button(caption, () => {
+Object.entries(tools).forEach(([name, { label, group, hint }]) => {
+  const control = button('', () => {
     if (name === 'image') {
       placeImage();
       return;
@@ -544,9 +645,7 @@ Object.entries(tools).forEach(([name, { label, caption, group, hint }]) => {
   control.title = label + ' — ' + hint;
   control.setAttribute('aria-label', label);
   if (name !== 'image') control.dataset.tool = name;
-  const glyph = node('span', 'tool-glyph');
-  glyph.innerHTML = icon(name);
-  control.replaceChildren(glyph, node('span', 'tool-caption', caption));
+  control.innerHTML = icon(name);
   $(group).append(control);
 });
 document.querySelectorAll('[data-panel]').forEach((el) => {
@@ -565,14 +664,33 @@ $('close-panel').onclick = () => {
 };
 
 let panelDrag;
+function setPanelFloating(floating) {
+  const sidebar = $('sidebar');
+  const control = $('dock-panel');
+  sidebar.toggleAttribute('data-floating', floating);
+  if (!floating) {
+    sidebar.style.removeProperty('left');
+    sidebar.style.removeProperty('top');
+  }
+  const label = floating ? 'Dock panel' : 'Float panel';
+  control.setAttribute('aria-label', label);
+  control.title = label;
+  control.innerHTML = icon(floating ? 'dock' : 'undock');
+}
+$('dock-panel').onclick = () => {
+  setPanelFloating(!$('sidebar').hasAttribute('data-floating'));
+  fitSheet();
+};
+setPanelFloating(false);
 function positionPanel(x, y) {
   const stage = $('workspace-stage');
   const sidebar = $('sidebar');
   const style = getComputedStyle(stage);
   const inset = parseFloat(style.getPropertyValue('--stage-inset'));
+  const topInset = inset + parseFloat(style.getPropertyValue('--ruler-edge'));
   const rail = parseFloat(style.getPropertyValue('--rail-space'));
   sidebar.style.left = clamp(x, inset, Math.max(inset, stage.clientWidth - rail - sidebar.offsetWidth)) + 'px';
-  sidebar.style.top = clamp(y, inset, Math.max(inset, stage.clientHeight - sidebar.offsetHeight - inset)) + 'px';
+  sidebar.style.top = clamp(y, topInset, Math.max(topInset, stage.clientHeight - sidebar.offsetHeight - inset)) + 'px';
 }
 function constrainPanel() {
   const sidebar = $('sidebar');
@@ -582,11 +700,21 @@ const titlebar = $('panel-titlebar');
 titlebar.onpointerdown = (event) => {
   if (!event.isPrimary || event.button !== 0 || event.target.closest('button')) return;
   const sidebar = $('sidebar');
-  panelDrag = { pointer: event.pointerId, x: sidebar.offsetLeft - event.clientX, y: sidebar.offsetTop - event.clientY };
+  panelDrag = {
+    pointer: event.pointerId,
+    x: sidebar.offsetLeft - event.clientX, y: sidebar.offsetTop - event.clientY,
+    startX: event.clientX, startY: event.clientY,
+  };
   titlebar.setPointerCapture(event.pointerId);
 };
 titlebar.onpointermove = (event) => {
-  if (event.pointerId === panelDrag?.pointer) positionPanel(event.clientX + panelDrag.x, event.clientY + panelDrag.y);
+  if (event.pointerId !== panelDrag?.pointer) return;
+  if (!$('sidebar').hasAttribute('data-floating')) {
+    if (Math.hypot(event.clientX - panelDrag.startX, event.clientY - panelDrag.startY) < 4) return;
+    setPanelFloating(true);
+    fitSheet();
+  }
+  positionPanel(event.clientX + panelDrag.x, event.clientY + panelDrag.y);
 };
 titlebar.onlostpointercapture = () => { panelDrag = null; };
 
@@ -628,12 +756,26 @@ $('export').onclick = async () => {
 };
 
 const statusBar = $('status-bar');
-try { statusBar.hidden = localStorage.getItem(statusBarKey) === 'hidden'; }
-catch { /* Keep the status bar visible when storage is unavailable. */ }
+const stage = $('workspace-stage');
+function showByDefault(key) {
+  try { return localStorage.getItem(key) !== 'hidden'; }
+  catch { return true; }
+}
+function saveVisibility(key, visible) {
+  try { localStorage.setItem(key, visible ? 'visible' : 'hidden'); }
+  catch { /* Apply the preference for this session. */ }
+}
+statusBar.hidden = !showByDefault(statusBarKey);
+stage.toggleAttribute('data-rulers', showByDefault(rulersKey));
 function toggleStatusBar() {
   statusBar.hidden = !statusBar.hidden;
-  try { localStorage.setItem(statusBarKey, statusBar.hidden ? 'hidden' : 'visible'); }
-  catch { /* Apply the preference for this session. */ }
+  saveVisibility(statusBarKey, !statusBar.hidden);
+}
+function toggleRulers() {
+  const visible = stage.toggleAttribute('data-rulers');
+  saveVisibility(rulersKey, visible);
+  constrainPanel();
+  fitSheet();
 }
 
 const click = (id) => () => $(id).click();
@@ -662,6 +804,7 @@ const menus = {
     ['Fit Page in Window', click('fit')],
     ['Zoom In', click('zoom-in')],
     ['Zoom Out', click('zoom-out')],
+    [stage.hasAttribute('data-rulers') ? 'Hide Rulers' : 'Show Rulers', toggleRulers],
     [guides ? 'Hide Guides' : 'Show Guides', click('guides')],
     [statusBar.hidden ? 'Show Status Bar' : 'Hide Status Bar', toggleStatusBar],
   ],
@@ -723,6 +866,7 @@ document.addEventListener('focusin', (event) => {
   if (!event.target.closest('[data-menu], #menu-popup')) closeMenu();
 });
 window.addEventListener('resize', () => closeMenu());
+$('pasteboard').addEventListener('scroll', scheduleRulers, { passive: true });
 new ResizeObserver(constrainPanel).observe($('workspace-stage'));
 new ResizeObserver(fitSheet).observe($('pasteboard'));
 render();

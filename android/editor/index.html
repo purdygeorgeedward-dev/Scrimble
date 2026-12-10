@@ -23,6 +23,16 @@
     </nav>
     <div class="menu-popup" id="menu-popup" role="group" hidden></div>
   </div>
+  <div class="control-bar">
+    <span id="control-tool"></span>
+    <div class="frame-controls" role="group" aria-label="Frame position and size in pixels">
+      <label>X <input type="number" step="any" data-frame-key="x" aria-label="Frame X position" disabled></label>
+      <label>Y <input type="number" step="any" data-frame-key="y" aria-label="Frame Y position" disabled></label>
+      <label>W <input type="number" step="any" data-frame-key="w" aria-label="Frame width" disabled></label>
+      <label>H <input type="number" step="any" data-frame-key="h" aria-label="Frame height" disabled></label>
+    </div>
+    <span class="control-units" aria-hidden="true">px</span>
+  </div>
   <div class="document-bar">
     <div class="document-tab">
       <span class="document-glyph" aria-hidden="true"></span>
@@ -33,10 +43,7 @@
 </header>
 <main>
   <div class="tool-dock">
-    <nav id="tools" aria-labelledby="toolbox-title">
-      <div class="toolbox-heading">
-        <h2 id="toolbox-title">Toolbox</h2>
-      </div>
+    <nav id="tools" aria-label="Toolbox">
       <div class="tool-groups">
         <div id="editing-tools" class="tool-group" role="group" aria-label="Selection and type"></div>
         <div id="frame-tools" class="tool-group" role="group" aria-label="Frames and shapes"></div>
@@ -44,8 +51,13 @@
     </nav>
   </div>
   <section class="workspace" aria-label="Layout workspace">
-    <div class="workspace-stage" id="workspace-stage">
-      <div id="pasteboard"><div id="sheet-holder"><div id="sheet"></div></div></div>
+    <div class="workspace-stage" id="workspace-stage" data-rulers>
+      <div class="canvas-area">
+        <span class="ruler ruler-origin" aria-hidden="true">px</span>
+        <canvas class="ruler ruler-top" id="ruler-x" aria-hidden="true"></canvas>
+        <canvas class="ruler ruler-left" id="ruler-y" aria-hidden="true"></canvas>
+        <div id="pasteboard"><div id="sheet-holder"><div id="sheet"></div></div></div>
+      </div>
       <div class="panel-rail" id="panel-rail" role="group" aria-label="Panels">
         <button data-panel="pages" aria-controls="sidebar"><span>Pages</span></button>
         <button data-panel="layers" aria-controls="sidebar"><span>Layers</span></button>
@@ -55,6 +67,7 @@
         <div class="panel-titlebar" id="panel-titlebar">
           <span class="panel-grip" aria-hidden="true"></span>
           <h2 id="panel-title"></h2>
+          <button id="dock-panel" aria-label="Float panel" title="Float panel"></button>
           <button id="close-panel" aria-label="Close panel" title="Close panel">×</button>
         </div>
         <div id="panel"></div>
