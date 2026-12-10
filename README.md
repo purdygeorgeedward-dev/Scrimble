@@ -1,4 +1,4 @@
-Scribus - Open Source Desktop Publishing 
+Scrimble - Open Source Mobile Desktop Publishing based on Scribus
 ==============================
 [![Build Status](https://travis-ci.org/scribusproject/scribus.svg?branch=master)](https://travis-ci.org/scribusproject/scribus) [![Coverity Scan Build Status](https://scan.coverity.com/projects/216/badge.svg)](https://scan.coverity.com/projects/scribus)
 
