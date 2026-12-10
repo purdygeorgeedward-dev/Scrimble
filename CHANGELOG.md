@@ -2,6 +2,12 @@
 
 These notes cover Android builds shared during development.
 
+## 0.1.9
+
+- Added facing-page spreads with page and spread navigation and fit controls. Select either page to edit it.
+- Added a Pages navigator on the left and a separate Properties panel on the right in the wide workspace.
+- Added font family, size, and alignment controls for selected text frames in the wide controls bar.
+
 ## 0.1.8
 
 - Added Type, Table, and Help menus. The menu bar scrolls on narrow screens.

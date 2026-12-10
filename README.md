@@ -17,6 +17,7 @@ Scrimble is provided as is, without warranty.
 ## What you can do
 
 - Create and reorder pages, then arrange text, image, and rectangle frames by touch.
+- View pages individually or in facing spreads. On wider screens, Pages and Properties can stay open on opposite sides of the canvas.
 - Change frame geometry, typography, image fitting, and stacking order with the **Properties** and **Layers** panels.
 - Work on the canvas with File, Edit, Layout, Type, Object, Table, View, Window, and Help menus. On narrow screens, swipe the menu bar to reach more menus.
 - Use rulers, margin and column guides, a left toolbox, and movable panels on the right. The bottom status bar is optional.
