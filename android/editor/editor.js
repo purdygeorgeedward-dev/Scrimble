@@ -62,7 +62,7 @@ function starter() {
     frame('rectangle', 38, 738, 524, 2, { color: '#172526' }),
     textFrame(38, 753, 450, 27, 'P H O T O   E S S A Y     /     V O L .   0 1', 13, { weight: '700' }),
   ];
-  return { title: 'Fieldnotes', pages: [{ id: id(), frames: cover }, { id: id(), frames: [
+  return { title: 'Fieldnotes', facingPages: wideWorkspace.matches, pages: [{ id: id(), frames: cover }, { id: id(), frames: [
     frame('rectangle', 0, 0, 600, 800, { color: '#f2eadb' }),
     textFrame(40, 35, 520, 30, 'F I E L D N O T E S   /   C O N T E N T S', 15, { weight: '700' }),
     textFrame(40, 90, 520, 95, 'The ascent', 69, { family: 'Georgia' }),
@@ -73,6 +73,7 @@ function starter() {
 const storageKey = 'scrimble-library-v1';
 const statusBarKey = 'scrimble-status-bar';
 const rulersKey = 'scrimble-rulers';
+const wideWorkspace = matchMedia('(min-width: 1050px)');
 let library;
 try { library = JSON.parse(localStorage.getItem(storageKey)); } catch { /* Start with the sample when storage is unavailable. */ }
 if (!library?.documents) {
@@ -83,10 +84,10 @@ let doc = library.documents[library.active];
 let activePage = doc.pages[0].id;
 let selected = null;
 let activeTool = 'select';
-const wideWorkspace = matchMedia('(min-width: 1050px)');
-const defaultPanel = () => wideWorkspace.matches ? 'pages' : null;
+const defaultPanel = () => wideWorkspace.matches ? 'properties' : null;
 let panel = defaultPanel();
 let zoom = null;
+let fitSinglePage = false;
 let scale = 1;
 let guides = false;
 let drag;
@@ -98,7 +99,10 @@ let copiedFrame;
 let lastFind;
 const tableLimit = { rows: 12, columns: 8 };
 const page = () => doc.pages.find((entry) => entry.id === activePage);
+const pageIndex = () => doc.pages.indexOf(page());
 const selection = () => page().frames.find((entry) => entry.id === selected);
+const fontFamilies = ['sans-serif', 'Georgia', 'serif', 'monospace'];
+const textAlignments = ['left', 'center', 'right', 'justify'];
 const clamp = (number, min, max) => Math.min(max, Math.max(min, number));
 function positionLimits(size, pageSize) {
   const visible = Math.min(size, 12);
@@ -144,6 +148,7 @@ function openDocument(documentId) {
   panel = defaultPanel();
   setPanelFloating(false);
   zoom = null;
+  fitSinglePage = false;
   undo.length = 0;
   redo.length = 0;
   save();
@@ -243,21 +248,54 @@ function drawPage(entry) {
   surface.append(...entry.frames.map((item) => renderFrame(item, false)));
   return surface;
 }
+function spreadStart() {
+  const index = pageIndex();
+  return doc.facingPages ? index - (index % 2) : index;
+}
 function fitSheet() {
   const board = $('pasteboard');
   const padding = getComputedStyle(board);
   const horizontal = parseFloat(padding.paddingLeft) + parseFloat(padding.paddingRight);
   const vertical = parseFloat(padding.paddingTop) + parseFloat(padding.paddingBottom);
-  const fit = Math.min((board.clientWidth - horizontal) / width, (board.clientHeight - vertical) / height, 1);
+  const companion = $('companion-page');
+  const pageCount = companion.hidden ? 1 : 2;
+  const gap = pageCount === 2 ? 2 : 0;
+  const fitCount = fitSinglePage ? 1 : pageCount;
+  const fit = Math.min((board.clientWidth - horizontal - (fitCount - 1) * gap) / (width * fitCount),
+    (board.clientHeight - vertical) / height, 1);
   scale = Math.max(0.08, zoom ?? fit);
   const holder = $('sheet-holder');
-  holder.style.width = width * scale + 'px';
+  const scaledWidth = width * scale;
+  holder.style.width = scaledWidth * pageCount + gap + 'px';
   holder.style.height = height * scale + 'px';
-  $('sheet').style.transform = 'scale(' + scale + ')';
-  $('sheet').style.setProperty('--inverse-scale', 1 / scale);
+  holder.style.setProperty('--view-scale', scale);
+  const sheet = $('sheet');
+  sheet.style.transform = 'scale(' + scale + ')';
+  sheet.style.setProperty('--inverse-scale', 1 / scale);
+  const isRight = pageCount === 2 && pageIndex() !== spreadStart();
+  sheet.style.left = (isRight ? scaledWidth + gap : 0) + 'px';
+  companion.style.left = (isRight ? 0 : scaledWidth + gap) + 'px';
+  companion.style.width = scaledWidth + 'px';
+  companion.style.height = height * scale + 'px';
   $('fit').textContent = Math.round(scale * 100) + '%';
-  $('fit').title = 'Fit Page in Window';
+  const fitLabel = pageCount === 2 ? 'Fit Spread in Window' : 'Fit Page in Window';
+  $('fit').title = fitLabel;
+  $('fit').setAttribute('aria-label', fitLabel);
   scheduleRulers();
+}
+function fitInWindow(singlePage) {
+  fitSinglePage = singlePage;
+  zoom = null;
+  fitSheet();
+  revealActivePage();
+}
+function revealActivePage() {
+  const board = $('pasteboard');
+  const bounds = board.getBoundingClientRect();
+  const sheet = $('sheet').getBoundingClientRect();
+  if (sheet.left < bounds.left || sheet.right > bounds.right) {
+    board.scrollLeft += sheet.left + sheet.width / 2 - bounds.left - bounds.width / 2;
+  }
 }
 let rulerFrame = 0;
 function scheduleRulers() {
@@ -265,7 +303,7 @@ function scheduleRulers() {
   rulerFrame = requestAnimationFrame(() => {
     rulerFrame = 0;
     if (!$('workspace-stage').hasAttribute('data-rulers')) return;
-    const sheet = $('sheet-holder').getBoundingClientRect();
+    const sheet = $('sheet').getBoundingClientRect();
     drawRuler($('ruler-x'), sheet.left, false);
     drawRuler($('ruler-y'), sheet.top, true);
   });
@@ -317,27 +355,91 @@ function drawRuler(canvas, pageOrigin, vertical) {
   }
   ctx.stroke();
 }
+function appendGuides(surface) {
+  if (!guides) return;
+  const guide = node('div', 'guide');
+  guide.style.inset = (doc.margin ?? 25) + 'px';
+  const columns = doc.columns ?? 1;
+  for (let i = 1; i < columns; i++) {
+    const line = node('span', 'column-guide');
+    line.style.left = (i * 100 / columns) + '%';
+    guide.append(line);
+  }
+  surface.append(guide);
+}
 function drawSheet() {
   const sheet = $('sheet');
   sheet.dataset.toolMode = activeTool;
   sheet.replaceChildren(...page().frames.map((item) => renderFrame(item, true)));
-  if (guides) {
-    const guide = node('div', 'guide');
-    guide.style.inset = (doc.margin ?? 25) + 'px';
-    const columns = doc.columns ?? 1;
-    for (let i = 1; i < columns; i++) {
-      const line = node('span', 'column-guide');
-      line.style.left = (i * 100 / columns) + '%';
-      guide.append(line);
-    }
-    sheet.append(guide);
+  appendGuides(sheet);
+  const companion = $('companion-page');
+  const start = spreadStart();
+  const otherIndex = pageIndex() === start ? start + 1 : start;
+  const other = doc.facingPages && doc.pages[otherIndex];
+  companion.hidden = !other;
+  if (!other) {
+    companion.replaceChildren();
+    return;
   }
+  const surface = drawPage(other);
+  surface.setAttribute('aria-hidden', 'true');
+  appendGuides(surface);
+  companion.replaceChildren(surface);
+  companion.setAttribute('aria-label', 'Edit page ' + (otherIndex + 1));
+  companion.onclick = () => goToPage(otherIndex);
+}
+function pageCard(entry, index) {
+  const card = button('Page ' + (index + 1), () => goToPage(index), 'page-card');
+  card.setAttribute('aria-current', String(entry.id === activePage));
+  const thumb = node('span', 'thumbnail');
+  thumb.setAttribute('aria-hidden', 'true');
+  thumb.append(drawPage(entry));
+  card.prepend(thumb);
+  return card;
+}
+function drawPageDock() {
+  const dock = $('page-dock');
+  const rail = document.querySelector('[data-panel="pages"]');
+  rail.setAttribute('aria-controls', wideWorkspace.matches ? 'page-dock' : 'sidebar');
+  rail.setAttribute('aria-pressed', String(wideWorkspace.matches ? !dock.hidden : panel === 'pages'));
+  if (!wideWorkspace.matches || dock.hidden) return;
+  const entries = doc.pages;
+  const delta = doc.facingPages ? 2 : 1;
+  const rows = [];
+  for (let i = 0; i < entries.length; i += delta) {
+    const row = node('div', 'dock-spread');
+    row.append(...entries.slice(i, i + delta).map((entry, pos) => pageCard(entry, i + pos)));
+    rows.push(row);
+  }
+  $('page-dock-list').replaceChildren(...rows);
+  $('page-dock-count').textContent = entries.length + (entries.length === 1 ? ' page' : ' pages');
+  $('delete-dock-page').disabled = entries.length < 2;
+}
+function drawDocumentProperties(target) {
+  const section = node('section', 'document-properties');
+  const info = node('dl');
+  const entries = [
+    ['Page size', width + ' × ' + height + ' px'],
+    ['Pages', doc.pages.length],
+    ['Margin', (doc.margin ?? 25) + ' px'],
+    ['Columns', doc.columns ?? 1],
+  ];
+  for (const [label, value] of entries) info.append(node('dt', '', label), node('dd', '', String(value)));
+  const checkbox = node('input');
+  checkbox.type = 'checkbox';
+  checkbox.checked = Boolean(doc.facingPages);
+  checkbox.onchange = () => setFacingPages(checkbox.checked);
+  const label = node('label', '', 'Facing Pages');
+  label.prepend(checkbox);
+  section.append(node('h3', '', 'Document'), info, label, button('Margins and Columns…', editPageGuides));
+  target.append(section);
 }
 function drawPanel() {
   const target = $('panel');
   target.replaceChildren();
   $('sidebar').hidden = !panel;
-  document.querySelectorAll('[data-panel]').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.panel === panel)));
+  document.querySelectorAll('[data-panel]:not([data-panel="pages"])').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.panel === panel)));
+  if (!wideWorkspace.matches) document.querySelector('[data-panel="pages"]').setAttribute('aria-pressed', String(panel === 'pages'));
   if (!panel) return;
   $('panel-title').textContent = panel[0].toUpperCase() + panel.slice(1);
   if (panel === 'pages') {
@@ -345,27 +447,14 @@ function drawPanel() {
     header.append(button('+ Page', addPage));
     target.append(header);
     const list = node('div', 'page-list');
-    doc.pages.forEach((entry, i) => {
-      const card = button('Page ' + (i + 1), () => goToPage(i), 'page-card');
-      card.setAttribute('aria-current', String(entry.id === activePage));
-      const thumb = node('span', 'thumbnail');
-      thumb.setAttribute('aria-hidden', 'true');
-      thumb.append(drawPage(entry));
-      card.prepend(thumb);
-      list.append(card);
-    });
+    doc.pages.forEach((entry, i) => list.append(pageCard(entry, i)));
     target.append(list);
     const controls = node('div', 'row');
     const previous = button('Move up', () => movePage(-1));
     const next = button('Move down', () => movePage(1));
     previous.disabled = doc.pages.indexOf(page()) === 0;
     next.disabled = doc.pages.indexOf(page()) === doc.pages.length - 1;
-    const remove = button('Delete page', () => change(() => {
-      const index = doc.pages.indexOf(page());
-      doc.pages.splice(index, 1);
-      activePage = doc.pages[Math.min(index, doc.pages.length - 1)].id;
-      selected = null;
-    }));
+    const remove = button('Delete page', deletePage);
     remove.disabled = doc.pages.length < 2;
     controls.append(previous, next, remove);
     target.append(controls);
@@ -383,10 +472,10 @@ function drawPanel() {
     const add = (label, key, options) => fields.append(field(item, label, key, options));
     if (item.kind === 'text') {
       add('Text', 'text', { type: 'textarea' });
-      add('Font Family', 'family', { values: ['sans-serif', 'Georgia', 'serif', 'monospace'] });
+      add('Font Family', 'family', { values: fontFamilies });
       add('Font Size', 'size', { min: 6, max: 240 });
       add('Font Weight', 'weight', { values: ['400', '700'] });
-      add('Alignment', 'align', { values: ['left', 'center', 'right', 'justify'] });
+      add('Alignment', 'align', { values: textAlignments });
     }
     if (item.kind === 'table') {
       add('Cell Text Size', 'size', { min: 6, max: 48 });
@@ -400,7 +489,7 @@ function drawPanel() {
     target.append(fields);
     drawFrameActions(target, item);
   } else {
-    target.append(node('p', '', 'Select a frame to edit its properties.'));
+    drawDocumentProperties(target);
   }
   constrainPanel();
 }
@@ -410,12 +499,27 @@ function goToPage(index) {
   activePage = entry.id;
   selected = null;
   render();
+  revealActivePage();
+}
+function setFacingPages(facing) {
+  zoom = null;
+  fitSinglePage = false;
+  change(() => { doc.facingPages = facing; });
 }
 function addPage() {
   change(() => {
     const entry = { id: id(), frames: [] };
     doc.pages.splice(doc.pages.indexOf(page()) + 1, 0, entry);
     activePage = entry.id;
+    selected = null;
+  });
+}
+function deletePage() {
+  if (doc.pages.length < 2) return;
+  change(() => {
+    const index = pageIndex();
+    doc.pages.splice(index, 1);
+    activePage = doc.pages[Math.min(index, doc.pages.length - 1)].id;
     selected = null;
   });
 }
@@ -449,6 +553,7 @@ function field(item, label, key, options) {
     input.onfocus = syncLimits;
   }
   input.value = item[key];
+  input.setAttribute('aria-label', label);
   input.dataset.inspectorKey = key;
   input.onchange = () => commitField(input, item, key, options.limits?.() ?? options);
   wrap.append(input);
@@ -469,6 +574,7 @@ function commitField(input, item, key, { min, max }) {
       }
       updateHistory();
       syncFrameControls();
+      drawPageDock();
       const inspector = $('panel').querySelector('[data-inspector-key="' + key + '"]');
       if (inspector && inspector !== input) inspector.value = value;
     });
@@ -476,6 +582,22 @@ function commitField(input, item, key, { min, max }) {
   input.value = item[key];
 }
 const frameInputs = [...document.querySelectorAll('[data-frame-key]')];
+const typography = [
+  { input: $('bar-font'), key: 'family', values: fontFamilies },
+  { input: $('bar-weight'), key: 'weight' },
+  { input: $('bar-size'), key: 'size', limits: { min: 6, max: 240 } },
+  { input: $('bar-alignment'), key: 'align', values: textAlignments },
+];
+for (const { input, key, values, limits } of typography) {
+  if (values) input.append(...values.map((value) => new Option(value, value)));
+  input.onchange = () => {
+    const item = selection();
+    if (item?.kind === 'text') commitField(input, item, key, limits ?? {});
+  };
+  input.onkeydown = (event) => {
+    if (input.type === 'number' && event.key === 'Enter') input.blur();
+  };
+}
 function syncFrameControls(item = selection()) {
   for (const input of frameInputs) {
     const key = input.dataset.frameKey;
@@ -487,6 +609,10 @@ function syncFrameControls(item = selection()) {
       input.min = min;
       input.max = max;
     }
+  }
+  for (const { input, key } of typography) {
+    input.disabled = item?.kind !== 'text';
+    if (input.disabled || input !== document.activeElement) input.value = input.disabled ? '' : item[key];
   }
 }
 for (const input of frameInputs) {
@@ -550,6 +676,7 @@ function render() {
   updateHistory();
   drawSheet();
   drawPanel();
+  drawPageDock();
   fitSheet();
 }
 function beginDrag(event, item, el, resize = false) {
@@ -686,7 +813,31 @@ Object.entries(tools).forEach(([name, { label, group, hint }]) => {
 });
 document.querySelectorAll('[data-panel]').forEach((el) => {
   el.insertAdjacentHTML('afterbegin', icon(el.dataset.panel));
-  el.onclick = () => showPanel(panel === el.dataset.panel ? null : el.dataset.panel);
+  el.onclick = el.dataset.panel === 'pages' ? togglePages :
+    () => showPanel(panel === el.dataset.panel ? null : el.dataset.panel);
+});
+function togglePages() {
+  if (!wideWorkspace.matches) {
+    showPanel(panel === 'pages' ? null : 'pages');
+    return;
+  }
+  const dock = $('page-dock');
+  dock.hidden = !dock.hidden;
+  if (dock.hidden) document.querySelector('[data-panel="pages"]').focus();
+  drawPageDock();
+  fitSheet();
+}
+$('close-page-dock').onclick = togglePages;
+$('add-dock-page').onclick = addPage;
+$('delete-dock-page').onclick = deletePage;
+wideWorkspace.addEventListener('change', () => {
+  if (wideWorkspace.matches && panel === 'pages') {
+    panel = 'properties';
+    $('page-dock').hidden = false;
+  }
+  drawPanel();
+  drawPageDock();
+  fitSheet();
 });
 function showPanel(name) {
   panel = name;
@@ -779,7 +930,7 @@ $('undo').onclick = () => restore(undo, redo);
 $('redo').onclick = () => restore(redo, undo);
 $('previous-page').onclick = () => goToPage(doc.pages.indexOf(page()) - 1);
 $('next-page').onclick = () => goToPage(doc.pages.indexOf(page()) + 1);
-$('fit').onclick = () => { zoom = null; fitSheet(); };
+$('fit').onclick = () => fitInWindow(false);
 $('zoom-in').onclick = () => { zoom = clamp(scale * 1.25, 0.08, 2); fitSheet(); };
 $('zoom-out').onclick = () => { zoom = clamp(scale / 1.25, 0.08, 2); fitSheet(); };
 $('guides').onclick = () => { guides = !guides; render(); };
@@ -1069,14 +1220,19 @@ const menus = {
     ['Find Next', findNext, !lastFind?.query],
   ],
   layout: () => [
-    ['Pages', () => showPanel('pages')],
+    ['Pages', togglePages],
     ['Add Page', addPage],
+    ['Move Page Earlier', () => movePage(-1), pageIndex() === 0],
+    ['Move Page Later', () => movePage(1), pageIndex() === doc.pages.length - 1],
+    [doc.facingPages ? 'Single Pages' : 'Facing Pages', () => setFacingPages(!doc.facingPages)],
     ['Margins and Columns…', editPageGuides],
     ['Go to Page…', goToPageCommand],
     ['First Page', () => goToPage(0), $('previous-page').disabled],
     ['Previous Page', click('previous-page'), $('previous-page').disabled],
     ['Next Page', click('next-page'), $('next-page').disabled],
     ['Last Page', () => goToPage(doc.pages.length - 1), $('next-page').disabled],
+    ['Previous Spread', () => goToPage(spreadStart() - 2), !doc.facingPages || spreadStart() < 2],
+    ['Next Spread', () => goToPage(spreadStart() + 2), !doc.facingPages || spreadStart() + 2 >= doc.pages.length],
   ],
   type: () => [
     ['Font…', () => editProperty('family'), selection()?.kind !== 'text'],
@@ -1111,7 +1267,8 @@ const menus = {
     ];
   },
   view: () => [
-    ['Fit Page in Window', click('fit')],
+    ['Fit Page in Window', () => fitInWindow(true)],
+    ['Fit Spread in Window', () => fitInWindow(false), $('companion-page').hidden],
     ['Zoom In', click('zoom-in')],
     ['Zoom Out', click('zoom-out')],
     ['Actual Size', () => { zoom = 1; fitSheet(); }],
@@ -1120,7 +1277,7 @@ const menus = {
     [statusBar.hidden ? 'Show Status Bar' : 'Hide Status Bar', toggleStatusBar],
   ],
   window: () => [
-    ['Pages', () => showPanel('pages')],
+    ['Pages', togglePages],
     ['Layers', () => showPanel('layers')],
     ['Properties', () => showPanel('properties')],
     ['Color…', () => editProperty('color'), !selection() || selection().kind === 'image'],

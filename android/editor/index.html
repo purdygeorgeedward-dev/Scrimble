@@ -35,6 +35,20 @@
       <label>H <input type="number" step="any" data-frame-key="h" aria-label="Frame height" disabled></label>
     </div>
     <span class="control-units" aria-hidden="true">px</span>
+    <div class="character-controls" role="group" aria-label="Selected text frame formatting">
+      <select id="bar-font" aria-label="Frame font family" disabled>
+        <option value="">Font Family</option>
+      </select>
+      <select id="bar-weight" aria-label="Frame font weight" disabled>
+        <option value="">Weight</option>
+        <option value="400">Regular</option>
+        <option value="700">Bold</option>
+      </select>
+      <label>Size <input id="bar-size" type="number" min="6" max="240" step="any" aria-label="Frame font size" disabled></label>
+      <select id="bar-alignment" aria-label="Frame text alignment" disabled>
+        <option value="">Alignment</option>
+      </select>
+    </div>
   </div>
   <div class="document-bar">
     <div class="document-tab">
@@ -53,13 +67,25 @@
       </div>
     </nav>
   </div>
+  <aside id="page-dock" aria-labelledby="page-dock-title">
+    <div class="page-dock-header">
+      <h2 id="page-dock-title">Pages</h2>
+      <button id="close-page-dock" title="Hide Pages" aria-label="Hide Pages">×</button>
+    </div>
+    <div id="page-dock-list"></div>
+    <div class="page-dock-footer">
+      <span id="page-dock-count"></span>
+      <button id="add-dock-page" title="Add Page" aria-label="Add Page">+</button>
+      <button id="delete-dock-page" title="Delete Page" aria-label="Delete Page">−</button>
+    </div>
+  </aside>
   <section class="workspace" aria-label="Layout workspace">
     <div class="workspace-stage" id="workspace-stage" data-rulers>
       <div class="canvas-area">
         <span class="ruler ruler-origin" aria-hidden="true">px</span>
         <canvas class="ruler ruler-top" id="ruler-x" aria-hidden="true"></canvas>
         <canvas class="ruler ruler-left" id="ruler-y" aria-hidden="true"></canvas>
-        <div id="pasteboard"><div id="sheet-holder"><div id="sheet"></div></div></div>
+        <div id="pasteboard"><div id="sheet-holder"><div id="sheet"></div><button id="companion-page" hidden></button></div></div>
       </div>
       <div class="panel-rail" id="panel-rail" role="group" aria-label="Panels">
         <button data-panel="pages" aria-controls="sidebar"><span>Pages</span></button>
