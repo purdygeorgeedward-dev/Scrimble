@@ -4,11 +4,13 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
+import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -17,6 +19,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import android.widget.Toast;
 
 import java.io.IOException;
@@ -33,19 +36,25 @@ public final class MainActivity extends Activity {
     public void onCreate(Bundle state) {
         super.onCreate(state);
         int background = Color.rgb(20, 20, 20);
-        getWindow().setStatusBarColor(background);
-        getWindow().setNavigationBarColor(background);
+
+        FrameLayout viewport = new FrameLayout(this);
+        viewport.setBackgroundColor(background);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            getWindow().setDecorFitsSystemWindows(false);
+            viewport.setOnApplyWindowInsetsListener((view, insets) -> {
+                Insets safeArea = insets.getInsets(
+                    WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                // Resize and position the WebView itself so its CSS viewport starts inside the system bars.
+                view.setPadding(safeArea.left, safeArea.top, safeArea.right, safeArea.bottom);
+                return WindowInsets.CONSUMED;
+            });
+        } else {
+            getWindow().setStatusBarColor(background);
+            getWindow().setNavigationBarColor(background);
+        }
 
         editor = new WebView(this);
         editor.setBackgroundColor(background);
-        if (Build.VERSION.SDK_INT >= 35) {
-            editor.setOnApplyWindowInsetsListener((view, insets) -> {
-                android.graphics.Insets padding = insets.getInsets(
-                    WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
-                view.setPadding(padding.left, padding.top, padding.right, padding.bottom);
-                return WindowInsets.CONSUMED;
-            });
-        }
         editor.getSettings().setJavaScriptEnabled(true);
         editor.getSettings().setDomStorageEnabled(true);
         editor.getSettings().setAllowFileAccess(false);
@@ -70,7 +79,10 @@ public final class MainActivity extends Activity {
                 return true;
             }
         });
-        setContentView(editor);
+        viewport.addView(editor, new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        setContentView(viewport);
+        viewport.requestApplyInsets();
         editor.loadUrl("https://" + HOST + "/index.html");
     }
 
@@ -88,6 +100,8 @@ public final class MainActivity extends Activity {
     protected void onDestroy() {
         if (pendingImage != null) pendingImage.onReceiveValue(null);
         editor.removeJavascriptInterface("ScrimbleAndroid");
+        ViewGroup parent = (ViewGroup) editor.getParent();
+        if (parent != null) parent.removeView(editor);
         editor.destroy();
         super.onDestroy();
     }
