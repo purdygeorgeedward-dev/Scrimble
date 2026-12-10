@@ -2,6 +2,12 @@
 
 These notes cover Android builds shared during development.
 
+## 0.1.8
+
+- Added Type, Table, and Help menus. The menu bar scrolls on narrow screens.
+- Added local document copies, frame cut and paste, text find and replace, a story editor, and margin and column guides.
+- Added editable table frames with row and column commands and conversion between tables and text.
+
 ## 0.1.7
 
 - Added horizontal and vertical rulers that track the page as you zoom and scroll. Use **View → Hide Rulers** to hide them.

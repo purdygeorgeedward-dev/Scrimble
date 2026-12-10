@@ -17,9 +17,12 @@
       <button data-menu="file" aria-expanded="false" aria-controls="menu-popup">File</button>
       <button data-menu="edit" aria-expanded="false" aria-controls="menu-popup">Edit</button>
       <button data-menu="layout" aria-expanded="false" aria-controls="menu-popup">Layout</button>
+      <button data-menu="type" aria-expanded="false" aria-controls="menu-popup">Type</button>
       <button data-menu="object" aria-expanded="false" aria-controls="menu-popup">Object</button>
+      <button data-menu="table" aria-expanded="false" aria-controls="menu-popup">Table</button>
       <button data-menu="view" aria-expanded="false" aria-controls="menu-popup">View</button>
       <button data-menu="window" aria-expanded="false" aria-controls="menu-popup">Window</button>
+      <button data-menu="help" aria-expanded="false" aria-controls="menu-popup">Help</button>
     </nav>
     <div class="menu-popup" id="menu-popup" role="group" hidden></div>
   </div>
@@ -93,6 +96,16 @@
 </main>
 <input type="file" id="image-file" accept="image/*" hidden>
 <dialog id="document-list" aria-labelledby="document-heading"><div class="panel-head"><h2 id="document-heading">Documents</h2><button id="close-documents" aria-label="Close documents">×</button></div><button id="new-document" class="primary">New Document</button><div id="saved-documents"></div></dialog>
+<dialog id="command-dialog" aria-labelledby="command-heading">
+  <h2 id="command-heading"></h2>
+  <form id="command-form">
+    <div id="command-content"></div>
+    <div class="command-actions">
+      <button type="button" id="cancel-command">Cancel</button>
+      <button type="submit" class="primary" id="confirm-command"></button>
+    </div>
+  </form>
+</dialog>
 <div id="status" role="status"></div>
 <div id="print-layout" aria-hidden="true"></div>
 </body>

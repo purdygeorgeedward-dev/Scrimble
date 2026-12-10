@@ -18,7 +18,9 @@ Scrimble is provided as is, without warranty.
 
 - Create and reorder pages, then arrange text, image, and rectangle frames by touch.
 - Change frame geometry, typography, image fitting, and stacking order with the **Properties** and **Layers** panels.
-- Work on the canvas with a top menu bar, a left toolbox, movable panels on the right, and an optional bottom status bar.
+- Work on the canvas with File, Edit, Layout, Type, Object, Table, View, Window, and Help menus. On narrow screens, swipe the menu bar to reach more menus.
+- Use rulers, margin and column guides, a left toolbox, and movable panels on the right. The bottom status bar is optional.
+- Add editable tables, insert or remove rows and columns, and convert tab-separated text to and from a table.
 - Use **Export PDF** and choose **Save as PDF** in Android's print dialog.
 
 ## Install or build

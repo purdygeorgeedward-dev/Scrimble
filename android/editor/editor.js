@@ -94,6 +94,9 @@ let imagePlacement;
 let statusTimer;
 const undo = [];
 const redo = [];
+let copiedFrame;
+let lastFind;
+const tableLimit = { rows: 12, columns: 8 };
 const page = () => doc.pages.find((entry) => entry.id === activePage);
 const selection = () => page().frames.find((entry) => entry.id === selected);
 const clamp = (number, min, max) => Math.min(max, Math.max(min, number));
@@ -116,8 +119,13 @@ function announce(message) {
   statusTimer = setTimeout(() => { $('status').textContent = ''; }, 2700);
 }
 function save() {
-  try { localStorage.setItem(storageKey, JSON.stringify(library)); }
-  catch { announce('Device storage is full or unavailable. This layout is held in memory.'); }
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(library));
+    return true;
+  } catch {
+    announce('Device storage is full or unavailable. This layout is held in memory.');
+    return false;
+  }
 }
 function snapshot() { return { doc: structuredClone(doc), activePage, selected }; }
 function record(previous, refresh = render) {
@@ -175,6 +183,10 @@ function applyGeometry(el, item) {
     handle.style.bottom = Math.max(0, item.y + item.h - height) + 'px';
   }
 }
+function frameLabel(item) {
+  if (item.kind === 'text') return item.text.slice(0, 45) || 'Text Frame';
+  return { image: 'Image Frame', rectangle: 'Rectangle', table: 'Table' }[item.kind];
+}
 function renderFrame(item, editable) {
   const el = node('div', 'frame');
   const content = node('div', 'frame-content');
@@ -187,6 +199,16 @@ function renderFrame(item, editable) {
     photo.alt = '';
     photo.style.objectFit = item.fit;
     content.append(photo);
+  } else if (item.kind === 'table') {
+    const table = node('table', 'frame-table');
+    table.style.fontSize = item.size + 'px';
+    table.style.backgroundColor = item.color;
+    const body = table.createTBody();
+    for (const values of item.cells) {
+      const row = body.insertRow();
+      for (const value of values) row.insertCell().textContent = value;
+    }
+    content.append(table);
   } else {
     content.style.backgroundColor = item.color;
   }
@@ -195,12 +217,13 @@ function renderFrame(item, editable) {
     el.dataset.frame = item.id;
     el.onpointerdown = (event) => beginDrag(event, item, el);
     el.onclick = (event) => {
-      if (activeTool !== 'type' || item.kind !== 'text') return;
+      if (activeTool !== 'type' || !['text', 'table'].includes(item.kind)) return;
       event.stopPropagation();
       selected = item.id;
       panel = 'properties';
       render();
-      $('panel').querySelector('textarea')?.focus();
+      if (item.kind === 'table') editTable(item);
+      else $('panel').querySelector('textarea')?.focus();
     };
     if (item.id === selected) {
       el.classList.add('selected');
@@ -298,7 +321,17 @@ function drawSheet() {
   const sheet = $('sheet');
   sheet.dataset.toolMode = activeTool;
   sheet.replaceChildren(...page().frames.map((item) => renderFrame(item, true)));
-  if (guides) sheet.append(node('div', 'guide'));
+  if (guides) {
+    const guide = node('div', 'guide');
+    guide.style.inset = (doc.margin ?? 25) + 'px';
+    const columns = doc.columns ?? 1;
+    for (let i = 1; i < columns; i++) {
+      const line = node('span', 'column-guide');
+      line.style.left = (i * 100 / columns) + '%';
+      guide.append(line);
+    }
+    sheet.append(guide);
+  }
 }
 function drawPanel() {
   const target = $('panel');
@@ -338,8 +371,7 @@ function drawPanel() {
     target.append(controls);
   } else if (panel === 'layers') {
     [...page().frames].reverse().forEach((item) => {
-      const label = item.kind === 'text' ? item.text.slice(0, 45) || 'Text Frame' : item.kind === 'image' ? 'Image Frame' : 'Rectangle';
-      const layer = button(label, () => { selected = item.id; render(); }, 'layer');
+      const layer = button(frameLabel(item), () => { selected = item.id; render(); }, 'layer');
       layer.setAttribute('aria-pressed', String(selected === item.id));
       target.append(layer);
     });
@@ -355,6 +387,10 @@ function drawPanel() {
       add('Font Size', 'size', { min: 6, max: 240 });
       add('Font Weight', 'weight', { values: ['400', '700'] });
       add('Alignment', 'align', { values: ['left', 'center', 'right', 'justify'] });
+    }
+    if (item.kind === 'table') {
+      add('Cell Text Size', 'size', { min: 6, max: 48 });
+      target.append(button('Edit Cells…', () => editTable(item)));
     }
     if (item.kind === 'image') add('Fitting', 'fit', { values: ['cover', 'contain', 'fill'] });
     else add(item.kind === 'text' ? 'Text Color' : 'Fill', 'color', { type: 'color' });
@@ -413,7 +449,7 @@ function field(item, label, key, options) {
     input.onfocus = syncLimits;
   }
   input.value = item[key];
-  if (Object.hasOwn(geometry, key)) input.dataset.inspectorKey = key;
+  input.dataset.inspectorKey = key;
   input.onchange = () => commitField(input, item, key, options.limits?.() ?? options);
   wrap.append(input);
   return wrap;
@@ -778,32 +814,307 @@ function toggleRulers() {
   fitSheet();
 }
 
+const commandDialog = $('command-dialog');
+const commandForm = $('command-form');
+const commandContent = $('command-content');
+function openCommand(title, content, confirm, action) {
+  $('command-heading').textContent = title;
+  commandContent.replaceChildren(...content);
+  $('cancel-command').hidden = !action;
+  $('confirm-command').textContent = confirm;
+  commandForm.onsubmit = (event) => {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(commandForm));
+    commandDialog.close();
+    action?.(data);
+  };
+  commandDialog.showModal();
+}
+function commandField(name, label, value, attributes = {}) {
+  const wrap = node('label', 'field', label);
+  const { type, ...rest } = attributes;
+  const control = node(type === 'textarea' ? 'textarea' : 'input');
+  if (type && type !== 'textarea') control.type = type;
+  Object.assign(control, { name, value, ...rest });
+  wrap.append(control);
+  return wrap;
+}
+$('cancel-command').onclick = () => commandDialog.close();
+
+function saveDocument() {
+  if (save()) announce('Document saved on this device.');
+}
+function saveDocumentCopy(openCopy) {
+  openCommand(openCopy ? 'Save As' : 'Save a Copy', [
+    commandField('title', 'Document title', doc.title.slice(0, 93) + ' copy', { required: true, maxLength: 100 }),
+  ], 'Save', ({ title }) => {
+    const documentId = id();
+    library.documents[documentId] = { ...structuredClone(doc), title: title.trim() || 'Untitled' };
+    if (openCopy) openDocument(documentId);
+    else saveDocument();
+  });
+}
+function documentInfo() {
+  openCommand('File Info', [
+    node('p', '', doc.title),
+    node('p', '', doc.pages.length + (doc.pages.length === 1 ? ' page' : ' pages') + ' · ' + width + ' × ' + height + ' px'),
+  ], 'Done');
+}
+function copyFrame() {
+  const item = selection();
+  if (!item) return;
+  copiedFrame = structuredClone(item);
+  announce('Frame copied.');
+}
+function cutFrame() {
+  copyFrame();
+  deleteFrame(selection());
+}
+function pasteFrame(source = copiedFrame, inPlace = false) {
+  if (!source) return;
+  const item = { ...structuredClone(source), id: id() };
+  if (!inPlace) {
+    const horizontal = positionLimits(item.w, width);
+    const vertical = positionLimits(item.h, height);
+    item.x = clamp(item.x + 12, horizontal.min, horizontal.max);
+    item.y = clamp(item.y + 12, vertical.min, vertical.max);
+  }
+  addFrame(page(), item);
+}
+function deselect() {
+  selected = null;
+  render();
+}
+function findNext() {
+  if (!lastFind?.query) return;
+  const frames = doc.pages.flatMap((entry) => entry.frames.filter((item) => item.kind === 'text')
+    .map((item) => ({ item, pageId: entry.id })));
+  const start = Math.max(0, frames.findIndex(({ item }) => item.id === selected));
+  const query = lastFind.query;
+  for (let i = 0; frames.length && i <= frames.length; i++) {
+    const { item, pageId } = frames[(start + i) % frames.length];
+    const previous = i === 0 && item.id === lastFind.frameId ? lastFind.offset + query.length : 0;
+    const offset = item.text.indexOf(query, previous);
+    if (offset === -1) continue;
+    lastFind = { query, frameId: item.id, offset };
+    activePage = pageId;
+    selected = item.id;
+    panel = 'properties';
+    render();
+    const text = $('panel').querySelector('textarea');
+    text.focus();
+    text.setSelectionRange(offset, offset + query.length);
+    return;
+  }
+  announce('No matching text.');
+}
+function findChange() {
+  openCommand('Find/Change', [
+    commandField('query', 'Find text', lastFind?.query ?? '', { required: true }),
+    commandField('replacement', 'Change to', ''),
+    commandField('replace', 'Replace all matches', 'yes', { type: 'checkbox' }),
+  ], 'Apply', ({ query, replacement, replace }) => {
+    lastFind = { query };
+    if (!replace) {
+      findNext();
+      return;
+    }
+    const matches = doc.pages.flatMap((entry) => entry.frames
+      .filter((item) => item.kind === 'text' && item.text.includes(query)));
+    if (!matches.length) {
+      announce('No matching text.');
+      return;
+    }
+    change(() => {
+      for (const item of matches) item.text = item.text.replaceAll(query, () => replacement);
+    });
+    announce('Text replaced in ' + matches.length + (matches.length === 1 ? ' frame.' : ' frames.'));
+  });
+}
+function goToPageCommand() {
+  openCommand('Go to Page', [
+    commandField('number', 'Page number', doc.pages.indexOf(page()) + 1, { type: 'number', min: 1, max: doc.pages.length, required: true }),
+  ], 'Go', ({ number }) => goToPage(Number(number) - 1));
+}
+function editPageGuides() {
+  openCommand('Margins and Columns', [
+    commandField('margin', 'Margin in pixels', doc.margin ?? 25, { type: 'number', min: 0, max: 250, required: true }),
+    commandField('columns', 'Columns', doc.columns ?? 1, { type: 'number', min: 1, max: 12, required: true }),
+  ], 'Apply', ({ margin, columns }) => {
+    guides = true;
+    change(() => {
+      doc.margin = Number(margin);
+      doc.columns = Number(columns);
+    });
+  });
+}
+function editProperty(key) {
+  showPanel('properties');
+  $('panel').querySelector('[data-inspector-key="' + key + '"]')?.focus();
+}
+function storyEditor() {
+  const item = selection();
+  openCommand('Story Editor', [commandField('text', 'Story text', item.text, { type: 'textarea' })],
+    'Apply', ({ text }) => { if (text !== item.text) change(() => { item.text = text; }); });
+}
+function insertText(symbol) {
+  const item = selection();
+  change(() => { item.text += symbol; });
+}
+
+function tableFrame(x, y, w, h, cells) {
+  return frame('table', x, y, w, h, { cells, size: 16, color: '#ffffff' });
+}
+function insertTable() {
+  openCommand('Insert Table', [
+    commandField('rows', 'Rows', 3, { type: 'number', min: 1, max: tableLimit.rows, required: true }),
+    commandField('columns', 'Columns', 3, { type: 'number', min: 1, max: tableLimit.columns, required: true }),
+  ], 'Insert', ({ rows, columns }) => {
+    const cells = Array.from({ length: Number(rows) }, () => Array(Number(columns)).fill(''));
+    addFrame(page(), tableFrame(50, 60, 300, Math.max(100, Number(rows) * 26), cells));
+    editTable(selection());
+  });
+}
+function editTable(item) {
+  const fields = item.cells.flatMap((row, r) => row.map((value, c) =>
+    commandField(r + '-' + c, 'Row ' + (r + 1) + ', column ' + (c + 1), value)));
+  openCommand('Edit Cells', fields, 'Apply', (values) => {
+    const cells = item.cells.map((row, r) => row.map((_, c) => values[r + '-' + c]));
+    if (JSON.stringify(cells) !== JSON.stringify(item.cells)) change(() => { item.cells = cells; });
+  });
+}
+function textToTable() {
+  const item = selection();
+  const values = item.text.split(/\r?\n/).map((line) => line.split('\t'));
+  const columns = Math.max(...values.map((row) => row.length));
+  if (values.length > tableLimit.rows || columns > tableLimit.columns) {
+    announce('A table can have up to 12 rows and 8 columns.');
+    return;
+  }
+  const cells = values.map((row) => Array.from({ length: columns }, (_, i) => row[i] ?? ''));
+  replaceSelectedFrame(tableFrame(item.x, item.y, item.w, item.h, cells));
+}
+function tableToText() {
+  const item = selection();
+  const text = item.cells.map((row) => row.join('\t')).join('\n');
+  replaceSelectedFrame(textFrame(item.x, item.y, item.w, item.h, text, item.size));
+}
+function replaceSelectedFrame(replacement) {
+  change(() => {
+    const frames = page().frames;
+    const index = frames.indexOf(selection());
+    frames[index] = replacement;
+    selected = replacement.id;
+    activeTool = 'select';
+  });
+}
+function editTableAxis(rows, add) {
+  const item = selection();
+  change(() => {
+    if (rows) {
+      if (add) item.cells.push(Array(item.cells[0].length).fill(''));
+      else item.cells.pop();
+    } else {
+      for (const row of item.cells) {
+        if (add) row.push('');
+        else row.pop();
+      }
+    }
+  });
+}
+
+const shortcuts = [
+  ['S', 'Save', saveDocument],
+  ['Z', 'Undo', () => $('undo').click()],
+  ['Shift+Z', 'Redo', () => $('redo').click()],
+  ['X', 'Cut frame', cutFrame],
+  ['C', 'Copy frame', copyFrame],
+  ['V', 'Paste frame', () => pasteFrame()],
+];
+function showShortcuts() {
+  openCommand('Keyboard Shortcuts', shortcuts.map(([key, label]) => node('p', '', 'Ctrl or ⌘ + ' + key + ' — ' + label)), 'Done');
+}
+function showHelp() {
+  openCommand('Scrimble Help', [
+    node('p', '', 'Use Layout to add or navigate pages. Select a frame to change its position and size.'),
+    node('p', '', 'Use Type to edit text, Table to work with rows and columns, and Window to open panels.'),
+    node('p', '', 'Use File → Export to open print options and save a PDF. Editable layouts are saved on this device.'),
+  ], 'Done');
+}
+
 const click = (id) => () => $(id).click();
 const menus = {
   file: () => [
     ['New Document', click('new-document')],
     ['Open Documents…', click('documents')],
-    ['Place Image…', placeImage],
-    ['Export PDF…', click('export')],
+    ['Save', saveDocument],
+    ['Save As…', () => saveDocumentCopy(true)],
+    ['Save a Copy…', () => saveDocumentCopy(false)],
+    ['Place…', placeImage],
+    ['File Info…', documentInfo],
+    ['Export…', click('export')],
+    ['Print…', click('export')],
   ],
   edit: () => [
     ['Undo', click('undo'), !undo.length],
     ['Redo', click('redo'), !redo.length],
+    ['Cut', cutFrame, !selection()],
+    ['Copy', copyFrame, !selection()],
+    ['Paste', () => pasteFrame(), !copiedFrame],
+    ['Paste in Place', () => pasteFrame(copiedFrame, true), !copiedFrame],
+    ['Clear', () => deleteFrame(selection()), !selection()],
+    ['Duplicate', () => pasteFrame(selection()), !selection()],
+    ['Deselect All', deselect, !selection()],
+    ['Find/Change…', findChange],
+    ['Find Next', findNext, !lastFind?.query],
   ],
   layout: () => [
+    ['Pages', () => showPanel('pages')],
     ['Add Page', addPage],
+    ['Margins and Columns…', editPageGuides],
+    ['Go to Page…', goToPageCommand],
+    ['First Page', () => goToPage(0), $('previous-page').disabled],
     ['Previous Page', click('previous-page'), $('previous-page').disabled],
     ['Next Page', click('next-page'), $('next-page').disabled],
+    ['Last Page', () => goToPage(doc.pages.length - 1), $('next-page').disabled],
+  ],
+  type: () => [
+    ['Font…', () => editProperty('family'), selection()?.kind !== 'text'],
+    ['Character…', () => editProperty('size'), selection()?.kind !== 'text'],
+    ['Paragraph…', () => editProperty('align'), selection()?.kind !== 'text'],
+    ['Story Editor…', storyEditor, selection()?.kind !== 'text'],
+    ['Insert Break Character', () => insertText('\n'), selection()?.kind !== 'text'],
+    ['Insert Em Dash', () => insertText('—'), selection()?.kind !== 'text'],
+    ['Insert Nonbreaking Space', () => insertText('\u00a0'), selection()?.kind !== 'text'],
   ],
   object: () => [
+    ['Transform…', () => editProperty('x'), !selection()],
     ['Bring Forward', () => moveFrame(selection(), 1), !canMoveFrame(selection(), 1)],
     ['Send Backward', () => moveFrame(selection(), -1), !canMoveFrame(selection(), -1)],
+    ['Fitting…', () => editProperty('fit'), selection()?.kind !== 'image'],
+    ['Text Frame Options…', () => editProperty('w'), selection()?.kind !== 'text'],
     ['Delete Frame', () => deleteFrame(selection()), !selection()],
   ],
+  table: () => {
+    const item = selection();
+    const cells = item?.cells;
+    return [
+      ['Insert Table…', insertTable],
+      ['Convert Text to Table', textToTable, item?.kind !== 'text'],
+      ['Convert Table to Text', tableToText, !cells],
+      ['Edit Cells…', () => editTable(item), !cells],
+      ['Insert Row', () => editTableAxis(true, true), !cells || cells.length >= tableLimit.rows],
+      ['Insert Column', () => editTableAxis(false, true), !cells || cells[0].length >= tableLimit.columns],
+      ['Delete Last Row', () => editTableAxis(true, false), !cells || cells.length < 2],
+      ['Delete Last Column', () => editTableAxis(false, false), !cells || cells[0].length < 2],
+      ['Table Options…', () => editProperty('size'), !cells],
+    ];
+  },
   view: () => [
     ['Fit Page in Window', click('fit')],
     ['Zoom In', click('zoom-in')],
     ['Zoom Out', click('zoom-out')],
+    ['Actual Size', () => { zoom = 1; fitSheet(); }],
     [stage.hasAttribute('data-rulers') ? 'Hide Rulers' : 'Show Rulers', toggleRulers],
     [guides ? 'Hide Guides' : 'Show Guides', click('guides')],
     [statusBar.hidden ? 'Show Status Bar' : 'Hide Status Bar', toggleStatusBar],
@@ -812,7 +1123,12 @@ const menus = {
     ['Pages', () => showPanel('pages')],
     ['Layers', () => showPanel('layers')],
     ['Properties', () => showPanel('properties')],
+    ['Color…', () => editProperty('color'), !selection() || selection().kind === 'image'],
     ['Close Panel', () => showPanel(null), !panel],
+  ],
+  help: () => [
+    ['Scrimble Help', showHelp],
+    ['Keyboard Shortcuts', showShortcuts],
   ],
 };
 const popup = $('menu-popup');
@@ -836,7 +1152,9 @@ function openMenu(trigger) {
     return command;
   }));
   popup.hidden = false;
-  popup.style.left = clamp(trigger.offsetLeft, 4, $('application-bar').clientWidth - popup.offsetWidth - 4) + 'px';
+  const bar = $('application-bar');
+  const left = trigger.getBoundingClientRect().left - bar.getBoundingClientRect().left;
+  popup.style.left = clamp(left, 4, bar.clientWidth - popup.offsetWidth - 4) + 'px';
   (popup.querySelector('button:enabled') ?? popup).focus();
 }
 popup.tabIndex = -1;
@@ -857,7 +1175,18 @@ popup.onkeydown = (event) => {
   commands[(commands.indexOf(document.activeElement) + commands.length + offset) % commands.length].focus();
 };
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && menuTrigger) { event.preventDefault(); closeMenu(true); }
+  if (event.key === 'Escape' && menuTrigger) {
+    event.preventDefault();
+    closeMenu(true);
+    return;
+  }
+  if (!(event.ctrlKey || event.metaKey) || event.altKey ||
+    event.target.closest?.('input, textarea, select, [contenteditable], dialog')) return;
+  const command = (event.shiftKey ? 'Shift+' : '') + event.key.toUpperCase();
+  const shortcut = shortcuts.find(([key]) => key === command);
+  if (!shortcut) return;
+  event.preventDefault();
+  shortcut[2]();
 });
 document.addEventListener('pointerdown', (event) => {
   if (!event.target.closest('[data-menu], #menu-popup')) closeMenu();
