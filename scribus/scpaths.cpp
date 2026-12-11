@@ -22,6 +22,13 @@ for which a new license (GPL+exception) is in place.
 #include <CoreFoundation/CoreFoundation.h>
 #endif
 
+#ifdef Q_OS_ANDROID
+// ANDROID PORT 2026-12-11
+#include <dlfcn.h>
+#include <QDirIterator>
+#include <QFile>
+#endif
+
 #ifdef _WIN32
 #include <Windows.h>
 #include <ShlObj.h>
@@ -32,6 +39,76 @@ for which a new license (GPL+exception) is in place.
 const char ScPaths::envPathSeparator = ';';
 #else
 const char ScPaths::envPathSeparator = ':';
+#endif
+
+#ifdef Q_OS_ANDROID
+// ANDROID PORT 2026-12-11: Scribus reads its data files (icons, profiles, dictionaries, swatches, templates...)
+// with ordinary file calls, so the files packed in the APK under assets/scribus are copied once into the app's own
+// storage and used from there. They are copied again whenever the app is rebuilt.
+static QString androidDataRoot()
+{
+	const QString root = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/install/";
+	const QString stampFile = root + ".assets-stamp";
+	const QByteArray wanted = QByteArray(__DATE__ " " __TIME__);
+	QFile stamp(stampFile);
+	if (stamp.open(QIODevice::ReadOnly) && stamp.readAll() == wanted)
+		return root;
+	stamp.close();
+	QDir(root).removeRecursively();
+	const QString assetRoot("assets:/scribus/");
+	QDirIterator it(assetRoot, QDir::Files | QDir::Hidden | QDir::NoDotAndDotDot, QDirIterator::Subdirectories);
+	while (it.hasNext())
+	{
+		const QString src = it.next();
+		const QString dst = root + src.mid(assetRoot.length());
+		QDir().mkpath(QFileInfo(dst).absolutePath());
+		QFile::remove(dst);
+		if (QFile::copy(src, dst))
+			QFile::setPermissions(dst, QFile::ReadOwner | QFile::WriteOwner);
+	}
+	QDir().mkpath(root);
+	if (stamp.open(QIODevice::WriteOnly | QIODevice::Truncate))
+		stamp.write(wanted);
+	return root;
+}
+
+// The folder that holds Scribus's own library, and its plugins next to it. dladdr gives the real path, which may
+// be inside the APK ("base.apk!/lib/arm64-v8a"); dlopen accepts such paths.
+static QString androidNativeLibDir()
+{
+	Dl_info info;
+	if (dladdr(reinterpret_cast<void*>(&androidNativeLibDir), &info) && info.dli_fname)
+	{
+		const QString path = QString::fromLocal8Bit(info.dli_fname);
+		return path.left(path.lastIndexOf('/') + 1);
+	}
+	return QCoreApplication::applicationDirPath() + "/";
+}
+
+// fontconfig has no configuration of its own on Android: write one that lists Android's system fonts,
+// Scribus's own font folder and a cache folder, and point fontconfig at it.
+static void androidSetupFontconfig(const QString& root)
+{
+	const QString cacheDir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + "/fontconfig";
+	const QString userFonts = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/fonts";
+	QDir().mkpath(cacheDir);
+	QDir().mkpath(userFonts);
+	const QString confPath = root + "fonts.conf";
+	QFile conf(confPath);
+	if (conf.open(QIODevice::WriteOnly | QIODevice::Truncate))
+	{
+		QString xml = "<?xml version=\"1.0\"?>\n<!DOCTYPE fontconfig SYSTEM \"fonts.dtd\">\n<fontconfig>\n"
+					  "  <dir>/system/fonts</dir>\n"
+					  "  <dir>/product/fonts</dir>\n"
+					  "  <dir>" + userFonts.toHtmlEscaped() + "</dir>\n"
+					  "  <cachedir>" + cacheDir.toHtmlEscaped() + "</cachedir>\n"
+					  "</fontconfig>\n";
+		conf.write(xml.toUtf8());
+		conf.close();
+	}
+	qputenv("FONTCONFIG_FILE", confPath.toLocal8Bit());
+	qputenv("FONTCONFIG_PATH", root.toLocal8Bit());
+}
 #endif
 
 // Init the singleton's "self" address to nullptr
@@ -56,7 +133,22 @@ ScPaths::ScPaths()
 {
 // On *nix, all paths are initialized to compile-time defaults passed in
 // as preprocessor macros and set by autoconf.
-#if !defined(Q_OS_MACOS) && !defined(_WIN32) && defined(WANT_RELOCATABLE)
+#if defined(Q_OS_ANDROID)
+	// ANDROID PORT 2026-12-11: data files come from the APK's assets (copied into app storage), plugins sit next to Scribus's library.
+	const QString androidRoot = androidDataRoot();
+	androidSetupFontconfig(androidRoot);
+	m_docDir = androidRoot + QString(DOCDIR);
+	m_iconDir = androidRoot + QString(ICONDIR);
+	m_libDir = androidRoot + QString(LIBDIR);
+	m_pagePresetsDir = androidRoot + QString(PAGEPRESETSDIR);
+	m_pluginDir = androidNativeLibDir();
+	m_qmlDir = androidRoot + QString(QMLDIR);
+	m_sampleScriptDir = androidRoot + QString(SAMPLESDIR);
+	m_scriptDir = androidRoot + QString(SCRIPTSDIR);
+	m_shareDir = androidRoot + QString(SHAREDIR);
+	m_templateDir = androidRoot + QString(TEMPLATEDIR);
+	m_fontDir = androidRoot + "fonts/";
+#elif !defined(Q_OS_MACOS) && !defined(_WIN32) && defined(WANT_RELOCATABLE)
 	QString appPath = qApp->applicationDirPath();
 
 	// Sometime, for eg when running scribus as an appimage, the applicationDirPath returned 
@@ -418,6 +510,9 @@ QStringList ScPaths::systemFontDirs()
 	if (d.exists())
 		fontDirs.append(roamingFontDir);
 	fontDirs.append(windowsSpecialDir(CSIDL_FONTS));
+#elif defined(Q_OS_ANDROID)
+	// ANDROID PORT 2026-12-11
+	fontDirs.append("/system/fonts/");
 #endif
 	return fontDirs;
 }

@@ -1,6 +1,6 @@
 # Developer handoff: Scribus Android port (branch android-port)
 
-Last updated: 2026-12-11, 12:55 PM MST.
+Last updated: 2026-12-11, 1:06 PM MST.
 
 ## Goal
 Real Scribus running on Android phones, then an InDesign-style layout: menu bar, toolbox, docked/floating panels,
@@ -27,8 +27,23 @@ the same kind of UI as InDesign." "Scrap whatever needs to go and do that."
 ## Kept as priority
 Linked text frames, paragraph/character styles, master pages, hyphenation, TOC, PDF export (all in Scribus core).
 
+## How the Android app is put together
+- scribus (SHARED library, libscribus.so): all of Scribus. Plugins link to it, as they link to the program on desktop.
+- scribus_app (made by qt_add_executable, a MODULE library on Android): main.cpp only. Gets the apk target.
+  QT_ANDROID_EXTRA_LIBS on it lists libscribus.so and every plugin; QT_ANDROID_PACKAGE_SOURCE_DIR is build/android-package-source.
+- Plugins: scribus/CMakeLists.txt collects all MODULE targets under plugins/ and writes scandroidplugins.h (file names);
+  pluginmanager.cpp loads that list from the app's native library folder (found with dladdr in scpaths.cpp).
+- Data files: the workflow runs cmake --install into a staging folder and copies everything except .so/.a into
+  android-package-source/assets/scribus. On first run (and after each new build) scpaths.cpp copies assets:/scribus
+  into the app's data folder (.../install/) and all Scribus paths point there (WANT_RELOCATABLE=ON).
+- Fonts: scpaths.cpp writes a fonts.conf listing /system/fonts, /product/fonts and the app's fonts folder,
+  and sets FONTCONFIG_FILE before FcInit (main_nix.cpp calls ScPaths::instance() first).
+- Qt-Advanced-Docking-System: its X11/xcb code is skipped on Android (Q_OS_ANDROID added to its Unix checks, CMake skips
+  the linux title bar and the xcb link).
+
 ## State
-- 2026-12-11: first build workflow pushed. Not yet known whether it configures or compiles.
+- Run 1: vcpkg libraries all built for arm64-android. Configure failed (plugins linking to a MODULE library). Fixed in the 1:06 PM push.
+- Run 2: started 1:06 PM.
 
 ## Next
 1. Fix build errors until an APK builds.

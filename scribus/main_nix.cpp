@@ -39,6 +39,7 @@ for which a new license (GPL+exception) is in place.
 #include "scimagecachemanager.h"
 
 #include "scconfig.h"
+#include "scpaths.h"  // ANDROID PORT 2026-12-11
 
 int mainApp(int argc, char **argv);
 void initCrashHandler();
@@ -68,7 +69,9 @@ int mainApp(int argc, char **argv)
 	emergencyActivated = false;
 
 // Fallback if the Linux OS doesn't support wayland
-#if !defined(Q_OS_MACOS)
+// ANDROID PORT 2026-12-11: Android has its own Qt platform plugin, so this is skipped there.
+// #if !defined(Q_OS_MACOS)
+#if !defined(Q_OS_MACOS) && !defined(Q_OS_ANDROID)
 	qputenv("QT_QPA_PLATFORM", "wayland;xcb");
 #endif
 
@@ -78,6 +81,10 @@ int mainApp(int argc, char **argv)
 	initCrashHandler();
 	app.parseCommandLine();
 
+#ifdef Q_OS_ANDROID
+	// ANDROID PORT 2026-12-11: unpack Scribus's data files and point fontconfig at Android's fonts before FcInit().
+	ScPaths::instance();
+#endif
 	FcInit();
 
 	int appRetVal = app.init();

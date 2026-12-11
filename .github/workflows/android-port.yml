@@ -130,7 +130,7 @@ jobs:
             -DCMAKE_CXX_STANDARD_LIBRARIES="-Wl,--start-group $LIBS -Wl,--end-group -latomic -lm" \
             -DCMAKE_C_STANDARD_LIBRARIES="-latomic -lm" \
             -DWANT_NOOSG=1 -DWITH_PODOFO=OFF -DWITH_BOOST=OFF -DWITH_HYPHEN=OFF -DWITH_LIBZIP=OFF \
-            -DWANT_GRAPHICSMAGICK=0 \
+            -DWANT_GRAPHICSMAGICK=0 -DWANT_RELOCATABLE=ON \
             2>&1 | tee "$RUNNER_TEMP/configure.log"
           if grep -q 'CMake Error' "$RUNNER_TEMP/configure.log"; then
             grep -n -A3 'CMake Error' "$RUNNER_TEMP/configure.log" | head -40 | while IFS= read -r l; do echo "::error title=configure::${l:0:900}"; done
@@ -175,6 +175,16 @@ jobs:
         run: |
           echo "Build exit code ${{ steps.build.outputs.rc }} (124 = time limit; ccache is saved)."
           exit 1
+
+      - name: Put the data files in the APK assets
+        run: |
+          # Scribus's data files (icons, colour profiles, dictionaries, swatches, templates, ...) as cmake --install lays them out,
+          # without the libraries (those go into the APK's lib folder through androiddeployqt).
+          cmake --install build --prefix "$RUNNER_TEMP/stage" > "$RUNNER_TEMP/install.log" 2>&1 || { tail -30 "$RUNNER_TEMP/install.log"; exit 1; }
+          mkdir -p build/android-package-source/assets/scribus
+          rsync -a --exclude '*.so' --exclude '*.a' "$RUNNER_TEMP/stage/" build/android-package-source/assets/scribus/
+          du -sh build/android-package-source/assets/scribus
+          ls build/android-package-source/assets/scribus
 
       - name: Make the APK
         run: |

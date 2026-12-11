@@ -128,7 +128,9 @@ set(ads_HEADERS
 )
 
 # Linux and other Unix platforms use a custom floating-window title bar.
-if(UNIX AND NOT APPLE)
+# ANDROID PORT 2026-12-11: not on Android (no X11/xcb there).
+# if(UNIX AND NOT APPLE)
+if(UNIX AND NOT APPLE AND NOT ANDROID)
     list(PREPEND ads_SRCS
         linux/FloatingWidgetTitleBar.cpp
     )
@@ -292,7 +294,9 @@ endif()
 # Platform-specific dependencies
 # ---------------------------------------------------------------------------
 
-if(UNIX AND NOT APPLE)
+# ANDROID PORT 2026-12-11: no xcb on Android.
+# if(UNIX AND NOT APPLE)
+if(UNIX AND NOT APPLE AND NOT ANDROID)
     if(CMAKE_SYSTEM_NAME MATCHES "FreeBSD")
         find_package(X11 REQUIRED)
 
