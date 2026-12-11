@@ -55,7 +55,9 @@ public:
 // 	int position();
 // 	void storeDockPosition();
 // 	void moveDock();
-	void initVisibility();
+	// ANDROID PORT 2026-12-11: visibleByDefault is used when the preferences have no saved value.
+	// void initVisibility();
+	void initVisibility(bool visibleByDefault = true);
 
 public slots:
 	void languageChange();

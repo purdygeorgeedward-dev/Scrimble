@@ -87,6 +87,7 @@ class LayerPalette;
 class MarksManager;
 class Measurements;
 class ModeToolBar;
+class ControlBar; // ANDROID PORT 2026-12-11
 class NodePalette;
 class NotesStylesEditor;
 class OutlinePalette;
@@ -247,6 +248,7 @@ public:
 	EditToolBar *editToolBar {nullptr};
 	FileToolBar *fileToolBar {nullptr};
 	ModeToolBar* modeToolBar {nullptr};
+	ControlBar* controlBar {nullptr}; // ANDROID PORT 2026-12-11: InDesign-style Control bar
 	PDFToolBar* pdfToolBar {nullptr};
 	ViewToolBar* viewToolBar {nullptr};
 	QLabel* mainWindowXPosLabel {nullptr};

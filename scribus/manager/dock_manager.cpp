@@ -238,6 +238,7 @@ void DockManager::configureDock(CDockWidget *dock)
 
 void DockManager::createDefaultWorkspace()
 {
+#if 0 // ANDROID PORT 2026-12-11: original Scribus default layout, kept for reference. Replaced by the InDesign-style layout below.
 	/************************************************************
 	 *
 	 *
@@ -306,6 +307,55 @@ void DockManager::createDefaultWorkspace()
 	areaLeft->setCurrentDockWidget(pagePalette);
 	areaRight->setCurrentDockWidget(propertiesPalette);
 	areaLeftBottom->setCurrentDockWidget(alignDistributePalette);
+
+	// add perspective for a later usage, like reset workspace to default.
+#endif
+
+	/************************************************************
+	 *
+	 *      INDESIGN-STYLE LAYOUT (ANDROID PORT 2026-12-11)
+	 *
+	 *   Tools  |            Document             | Panels | icon
+	 *   (left  |                                 | (open) | strip
+	 *   bar)   |                                 |        |
+	 *
+	 * Tools: the Tools tool bar on the left (scribus.cpp).
+	 * Panels: Properties and Content open, tabbed, on the right.
+	 * The other panels are collapsed to an icon strip on the right edge
+	 * and open over the document when their icon is pressed, like
+	 * InDesign's collapsed panels. On phones (Android) every panel,
+	 * Properties and Content too, is in the icon strip so the page gets
+	 * the whole screen.
+	 *
+	 *************************************************************/
+
+	auto *areaCenter = dockCenter->dockAreaWidget();
+#if defined(Q_OS_ANDROID)
+	const bool compact = true;
+#else
+	const bool compact = false;
+#endif
+
+	CDockAreaWidget *areaRight = nullptr;
+	if (!compact)
+	{
+		areaRight = addDockWidget(RightDockWidgetArea, propertiesPalette, areaCenter);
+		addDockWidgetTabToArea(contentPalette, areaRight);
+		int widthC = areaCenter->width();
+		int panelWidth = 290;
+		setSplitterSizes(areaCenter, {widthC - panelWidth, panelWidth});
+	}
+
+	QList<CDockWidget *> collapsed;
+	if (compact)
+		collapsed << propertiesPalette << contentPalette;
+	collapsed << pagePalette << layerPalette << alignDistributePalette << outlinePalette
+			  << scrapbookPalette << symbolPalette << inlinePalette << bookPalette << undoPalette;
+	for (CDockWidget *dock : collapsed)
+		addAutoHideDockWidget(SideBarRight, dock);
+
+	if (areaRight)
+		areaRight->setCurrentDockWidget(propertiesPalette);
 
 	// add perspective for a later usage, like reset workspace to default.
 	this->addPerspective("Default");

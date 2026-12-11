@@ -77,6 +77,11 @@ int mainApp(int argc, char **argv)
 
 	QImageReader::setAllocationLimit(1024);
 
+#ifdef Q_OS_ANDROID
+	// ANDROID PORT 2026-12-11: keep the menu bar in the window, as in InDesign, instead of
+	// Android's native options menu.
+	QCoreApplication::setAttribute(Qt::AA_DontUseNativeMenuBar);
+#endif
 	ScribusQApp app(argc, argv);
 	initCrashHandler();
 	app.parseCommandLine();

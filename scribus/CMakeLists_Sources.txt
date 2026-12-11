@@ -570,6 +570,7 @@ set(SCRIBUS_SOURCES
 	ui/filetoolbar.cpp
 	ui/helpnavigation.cpp
 	ui/modetoolbar.cpp
+	ui/controlbar.cpp
 	ui/pdftoolbar.cpp
 	ui/viewtoolbar.cpp
 	ui/unicodesearch.cpp
