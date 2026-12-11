@@ -562,7 +562,11 @@ add_subdirectory(resources/pagepresets)
 add_subdirectory(resources/profiles)
 add_subdirectory(resources/swatches)
 add_subdirectory(resources/templates)
-add_subdirectory(resources/translations)
+# ANDROID PORT 2026-12-11: translations need the Qt translation tools, skipped on Android for now.
+# add_subdirectory(resources/translations)
+if (NOT ANDROID)
+	add_subdirectory(resources/translations)
+endif()
 add_subdirectory(resources/unicodemap)
 
 #Install our READMEs etc.

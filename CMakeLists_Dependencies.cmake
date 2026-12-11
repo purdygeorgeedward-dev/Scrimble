@@ -109,9 +109,12 @@ find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Xml)
 include_directories(${Qt6Xml_INCLUDE_DIRS})
 add_definitions(${Qt6Xml_DEFINITIONS})
 
+# ANDROID PORT 2026-12-11: the translation tools are not needed for the first Android builds (translations are skipped there, see CMakeLists.txt).
+if (NOT ANDROID)
 find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS LinguistTools)
 include_directories(${Qt6LinguistTools_INCLUDE_DIRS})
 add_definitions(${Qt6LinguistTools_DEFINITIONS})
+endif()
 
 find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Svg)
 include_directories(${Qt6Svg_INCLUDE_DIRS})
@@ -186,7 +189,12 @@ endif()
 
 #<< PYTHON
 message("Python 3.x Selected")
-find_package (Python3 REQUIRED COMPONENTS Interpreter Development)
+# ANDROID PORT 2026-12-11: there is no Python for the Scripter on Android, so only the build-time interpreter is looked for there.
+if (ANDROID)
+	find_package (Python3 REQUIRED COMPONENTS Interpreter)
+else()
+	find_package (Python3 REQUIRED COMPONENTS Interpreter Development)
+endif()
 if (Python3_Development_FOUND)
 	message("Python 3.x Library Found OK (Version ${Python3_VERSION})")
 	message("Interpreter: ${Python3_EXECUTABLE}")
@@ -217,7 +225,9 @@ endif()
 #>>Render Library
 
 #<<CUPS
-if(NOT WIN32 AND NOT HAIKU)
+# ANDROID PORT 2026-12-11: Android has no CUPS; printing goes through Android later.
+# if(NOT WIN32 AND NOT HAIKU)
+if(NOT WIN32 AND NOT HAIKU AND NOT ANDROID)
 	find_package(Cups REQUIRED)
 	if(CUPS_FOUND)
 		set(HAVE_CUPS ON)

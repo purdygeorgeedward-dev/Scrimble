@@ -1,0 +1,192 @@
+# ANDROID PORT 2026-12-11: builds real Scribus for Android (arm64-v8a) on GitHub Actions.
+# Qt for Android comes from install-qt-action (official Qt binaries, LGPL).
+# The C/C++ libraries Scribus needs (poppler, cairo, harfbuzz, ICU, lcms2, ...) are built with vcpkg
+# for the arm64-android triplet, pinned to one vcpkg commit, and cached between runs.
+# Runs on every push to the android-port branch (the owner allowed as many port builds as the port needs on this branch).
+# A commit message with [skip ci] does not start a run.
+name: Scribus Android port
+
+on:
+  push:
+    branches: [android-port]
+    paths-ignore:
+      - 'docs/**'
+  workflow_dispatch:
+
+concurrency:
+  group: scribus-android-${{ github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  NDK_VERSION: 27.2.12479018
+  QT_VERSION: 6.10.*
+  VCPKG_COMMIT: 79db22a0      # microsoft/vcpkg, Dec 11, 2026
+  ANDROID_PLATFORM: android-28
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build ccache pkg-config autoconf autoconf-archive automake libtool bison flex gperf gettext
+          cmake --version
+
+      - name: Install the Android NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;${NDK_VERSION}" "platforms;android-35" "build-tools;35.0.0" > /dev/null
+          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+
+      - name: Install Qt for Android
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          target: android
+          arch: android_arm64_v8a
+          modules: qt5compat qtimageformats
+          cache: true
+
+      - name: Show Qt
+        run: |
+          echo "QT_ROOT_DIR=$QT_ROOT_DIR"
+          echo "QT_HOST_PATH=$QT_HOST_PATH"
+          ls "$QT_ROOT_DIR/lib/cmake" | tr '\n' ' '
+
+      - name: Get vcpkg
+        run: |
+          git clone https://github.com/microsoft/vcpkg.git "$RUNNER_TEMP/vcpkg"
+          git -C "$RUNNER_TEMP/vcpkg" checkout "$VCPKG_COMMIT"
+          "$RUNNER_TEMP/vcpkg/bootstrap-vcpkg.sh" -disableMetrics
+          echo "VCPKG_ROOT=$RUNNER_TEMP/vcpkg" >> "$GITHUB_ENV"
+          echo "VCPKG_DEFAULT_BINARY_CACHE=$GITHUB_WORKSPACE/.vcpkg-bincache" >> "$GITHUB_ENV"
+          mkdir -p "$GITHUB_WORKSPACE/.vcpkg-bincache"
+
+      - name: Restore vcpkg binary cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .vcpkg-bincache
+          key: vcpkg-${{ env.VCPKG_COMMIT }}-${{ hashFiles('android/vcpkg-packages.txt') }}-${{ github.run_id }}
+          restore-keys: |
+            vcpkg-${{ env.VCPKG_COMMIT }}-${{ hashFiles('android/vcpkg-packages.txt') }}-
+            vcpkg-${{ env.VCPKG_COMMIT }}-
+
+      - name: Build the libraries with vcpkg
+        id: vcpkg
+        run: |
+          set -o pipefail
+          PKGS=$(grep -vE '^\s*(#|$)' android/vcpkg-packages.txt | tr '\n' ' ')
+          echo "Packages: $PKGS"
+          "$VCPKG_ROOT/vcpkg" install --triplet arm64-android --host-triplet x64-linux \
+            --x-install-root="$GITHUB_WORKSPACE/vcpkg_installed" $PKGS 2>&1 | tee "$RUNNER_TEMP/vcpkg.log"
+
+      - name: Save vcpkg binary cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .vcpkg-bincache
+          key: vcpkg-${{ env.VCPKG_COMMIT }}-${{ hashFiles('android/vcpkg-packages.txt') }}-${{ github.run_id }}
+
+      - name: Restore ccache
+        uses: actions/cache/restore@v4
+        with:
+          path: .ccache
+          key: scribus-ccache-${{ github.run_id }}
+          restore-keys: scribus-ccache-
+
+      - name: Configure Scribus
+        id: configure
+        run: |
+          set -o pipefail
+          INST="$GITHUB_WORKSPACE/vcpkg_installed/arm64-android"
+          # Static vcpkg libraries do not bring their own dependencies along, so every one of them is
+          # offered to the linker in one group at the end of every link line; it takes only what is needed.
+          LIBS=$(ls "$INST"/lib/*.a | tr '\n' ' ')
+          export PKG_CONFIG_LIBDIR="$INST/lib/pkgconfig:$INST/share/pkgconfig"
+          export PKG_CONFIG_SYSROOT_DIR=
+          cmake -G Ninja -S . -B build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" \
+            -DVCPKG_CHAINLOAD_TOOLCHAIN_FILE="$QT_ROOT_DIR/lib/cmake/Qt6/qt.toolchain.cmake" \
+            -DVCPKG_TARGET_TRIPLET=arm64-android \
+            -DVCPKG_MANIFEST_MODE=OFF \
+            -DVCPKG_INSTALLED_DIR="$GITHUB_WORKSPACE/vcpkg_installed" \
+            -DQT_HOST_PATH="$QT_HOST_PATH" \
+            -DANDROID_NDK_ROOT="$ANDROID_NDK_ROOT" \
+            -DANDROID_SDK_ROOT="$ANDROID_SDK_ROOT" \
+            -DANDROID_PLATFORM="$ANDROID_PLATFORM" \
+            -DPKG_CONFIG_EXECUTABLE=/usr/bin/pkg-config \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_STANDARD_LIBRARIES="-Wl,--start-group $LIBS -Wl,--end-group -latomic -lm" \
+            -DCMAKE_C_STANDARD_LIBRARIES="-latomic -lm" \
+            -DWANT_NOOSG=1 -DWITH_PODOFO=OFF -DWITH_BOOST=OFF -DWITH_HYPHEN=OFF -DWITH_LIBZIP=OFF \
+            -DWANT_GRAPHICSMAGICK=0 \
+            2>&1 | tee "$RUNNER_TEMP/configure.log"
+          if grep -q 'CMake Error' "$RUNNER_TEMP/configure.log"; then
+            grep -n -A3 'CMake Error' "$RUNNER_TEMP/configure.log" | head -40 | while IFS= read -r l; do echo "::error title=configure::${l:0:900}"; done
+            exit 1
+          fi
+
+      - name: Build Scribus
+        id: build
+        run: |
+          export CCACHE_DIR="$GITHUB_WORKSPACE/.ccache" CCACHE_MAXSIZE=5G CCACHE_COMPRESS=1
+          set +e
+          timeout 290m cmake --build build -- -k 0 2>&1 | tee "$RUNNER_TEMP/build.log"
+          rc=${PIPESTATUS[0]}
+          ccache -s
+          if grep -E ' error: |FAILED: |undefined reference|undefined symbol' "$RUNNER_TEMP/build.log" | grep -q .; then
+            [ "$rc" = 0 ] && rc=1
+            grep -E ' error: |undefined reference|undefined symbol' "$RUNNER_TEMP/build.log" | sort -u | head -40 | while IFS= read -r l; do echo "::error title=build::${l:0:900}"; done
+          fi
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: Save ccache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .ccache
+          key: scribus-ccache-${{ github.run_id }}
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scribus-android-logs
+          path: |
+            ${{ runner.temp }}/*.log
+            build/CMakeCache.txt
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Stop if the build failed
+        if: steps.build.outputs.rc != '0'
+        run: |
+          echo "Build exit code ${{ steps.build.outputs.rc }} (124 = time limit; ccache is saved)."
+          exit 1
+
+      - name: Make the APK
+        run: |
+          set -o pipefail
+          cmake --build build --target apk 2>&1 | tee "$RUNNER_TEMP/apk.log"
+          mkdir -p out
+          find build -name '*.apk' -exec cp {} out/ \;
+          ls -l out
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: scribus-android-apk
+          path: out/*.apk
+          retention-days: 14

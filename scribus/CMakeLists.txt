@@ -153,6 +153,21 @@ if(HAVE_OSG)
 		${GESTURE_FRAME_PREVIEW_SOURCES}
 		${SCRIBUS_PRC_SOURCES}
 	)
+elseif(ANDROID)
+	# ANDROID PORT 2026-12-11: on Android the program is a shared library that Qt's Java side loads.
+	# qt_add_executable makes it one and adds the apk target (androiddeployqt).
+	qt_add_executable(${EXE_NAME}
+		${SCRIBUS_MAIN_CPP}
+		${SCRIBUS_SOURCES}
+		${SCRIBUS_API_SOURCES}
+		${SCRIBUS_COLORMGMT_SOURCES}
+		${SCRIBUS_DESAXE_SOURCES}
+		${SCRIBUS_FONTS_SOURCES}
+		${SCRIBUS_STYLES_SOURCES}
+		${SCRIBUS_TEXT_SOURCES}
+		${SCRIBUS_WIN32_ONLY_SOURCES}
+		${GESTURE_FRAME_PREVIEW_SOURCES}
+	)
 else()
 	add_executable(${EXE_NAME}
 		${SCRIBUS_MAIN_CPP}

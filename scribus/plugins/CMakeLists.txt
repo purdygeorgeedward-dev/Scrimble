@@ -9,7 +9,9 @@ add_subdirectory(picbrowser)
 add_subdirectory(saveastemplateplugin)
 if(NOT WANT_SCRIPTER2)
   #scripter1
-  if(NOT WIN32)
+  # ANDROID PORT 2026-12-11: no Python on Android, so no Scripter there.
+  # if(NOT WIN32)
+  if(NOT WIN32 AND NOT ANDROID)
     message(STATUS "Building with Scripter 1")
     add_subdirectory(scriptplugin)
   endif()

@@ -1,0 +1,15 @@
+# ANDROID PORT 2026-12-11: libraries Scribus needs, built for arm64-android by vcpkg (static).
+# One per line. Read by .github/workflows/android-port.yml.
+poppler[core,private-api,cms,zlib,cairo]
+cairo[core,freetype,fontconfig]
+freetype
+harfbuzz[core,freetype,icu]
+icu
+lcms
+libxml2
+tiff
+libjpeg-turbo
+libpng
+zlib
+hunspell
+fontconfig
