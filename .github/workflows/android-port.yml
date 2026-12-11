@@ -37,7 +37,10 @@ jobs:
 
       - name: Install tools
         run: |
-          sudo apt-get update
+          # The runner's extra Microsoft package source sometimes refuses (403) and is not needed here,
+          # so it is removed first and apt-get update is retried.
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
+          for i in 1 2 3; do sudo apt-get update && break; sleep 20; done
           sudo apt-get install -y ninja-build ccache pkg-config autoconf autoconf-archive automake libtool bison flex gperf gettext
           cmake --version
 
