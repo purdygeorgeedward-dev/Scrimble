@@ -1,6 +1,6 @@
 # Developer handoff: Scribus Android port (branch android-port)
 
-Last updated: 2026-12-11, 1:06 PM MST.
+Last updated: 2026-12-11, 1:20 PM MST.
 
 ## Goal
 Real Scribus running on Android phones, then an InDesign-style layout: menu bar, toolbox, docked/floating panels,
@@ -43,7 +43,8 @@ Linked text frames, paragraph/character styles, master pages, hyphenation, TOC, 
 
 ## State
 - Run 1: vcpkg libraries all built for arm64-android. Configure failed (plugins linking to a MODULE library). Fixed in the 1:06 PM push.
-- Run 2: started 1:06 PM.
+- Run 2: configure failed on generator expressions in QT_ANDROID_EXTRA_LIBS (needs Qt policy QTP0002 NEW). Fixed 1:20 PM.
+- Run 3: started 1:20 PM.
 
 ## Next
 1. Fix build errors until an APK builds.

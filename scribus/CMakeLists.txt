@@ -170,6 +170,8 @@ elseif(ANDROID)
 		${SCRIBUS_WIN32_ONLY_SOURCES}
 		${GESTURE_FRAME_PREVIEW_SOURCES}
 	)
+	# Qt policy QTP0002 NEW: QT_ANDROID_EXTRA_LIBS below holds $<TARGET_FILE:...> generator expressions.
+	qt_policy(SET QTP0002 NEW)
 	qt_add_executable(${EXE_NAME}_app ${SCRIBUS_MAIN_CPP})
 	target_link_libraries(${EXE_NAME}_app PRIVATE ${EXE_NAME} Qt${QT_VERSION_MAJOR}::Widgets)
 else()
