@@ -50,7 +50,9 @@ for which a new license (GPL+exception) is in place.
 
 #include "scribuscore.h"
 #include "scribusdoc.h"
-#ifdef Q_OS_LINUX
+// ANDROID PORT 2026-12-11: no X11 on Android.
+// #ifdef Q_OS_LINUX
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 #include <X11/X.h>
 #include <X11/Xlib.h>
 #endif

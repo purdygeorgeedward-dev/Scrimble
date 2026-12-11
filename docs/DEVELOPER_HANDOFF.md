@@ -1,6 +1,6 @@
 # Developer handoff: Scribus Android port (branch android-port)
 
-Last updated: 2026-12-11, 1:33 PM MST.
+Last updated: 2026-12-11, 1:34 PM MST.
 
 ## Goal
 Real Scribus running on Android phones, then an InDesign-style layout: menu bar, toolbox, docked/floating panels,
@@ -45,7 +45,20 @@ Linked text frames, paragraph/character styles, master pages, hyphenation, TOC, 
 - Run 1: vcpkg libraries all built for arm64-android. Configure failed (plugins linking to a MODULE library). Fixed in the 1:06 PM push.
 - Run 2: configure failed on generator expressions in QT_ANDROID_EXTRA_LIBS (needs Qt policy QTP0002 NEW). Fixed 1:20 PM.
 - Run 3: stopped at apt-get update (runner's Microsoft package source returned 403). Workflow fixed 1:33 PM.
-- Run 4: started 1:33 PM.
+- Run 4: configure passed; 740 of 1057 build steps compiled; only error was X11 headers in scfonts.cpp. Fixed.
+- Run 5: started with the fix and the first InDesign-style layout work.
+
+## InDesign-style layout (work so far)
+- Control bar: ui/controlbar.h/.cpp, a tool bar on its own row under the menu bar (scribus.cpp initToolBars).
+  X, Y, W, H and angle fields mirror the Properties panel's fields (PropertiesPalette_XYZ), so changes go through
+  the panel's own code (units, anchor point, undo, groups). Text frames add font, size and alignment
+  (ScribusDoc::itemSelection_SetFont/SetFontSize/SetAlignment).
+- Panels: DockManager::createDefaultWorkspace (manager/dock_manager.cpp). Properties and Content open on the right;
+  the other panels in the right edge's icon strip (ADS auto-hide), opening over the page. On Android all panels
+  are in the icon strip. The original Scribus layout is kept in the same function under #if 0.
+- Tools: the existing Tools bar on the left. On Android the File, Edit and PDF bars are off by default
+  (ScToolBar::initVisibility(bool visibleByDefault)); their commands are in the menus.
+- Menu bar: kept inside the window on Android (Qt::AA_DontUseNativeMenuBar, main_nix.cpp).
 
 ## Next
 1. Fix build errors until an APK builds.
