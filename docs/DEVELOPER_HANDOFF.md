@@ -48,6 +48,7 @@ Linked text frames, paragraph/character styles, master pages, hyphenation, TOC, 
 - Run 4: configure passed; 740 of 1057 build steps compiled; only error was X11 headers in scfonts.cpp. Fixed.
 - Run 5: everything compiled; linking libscribus.so failed (globals in main_nix.cpp, missing Android docking functions). Dec 11 1:47 PM: port put on hold by owner.
 - Dec 12: owner: "Complete it" and "When you get to the InDesign style layout, stop." Stage 1 only: ported and working with Scribus's own UI. Link fixes pushed; run 6 started.
+- Dec 12, 5:14 AM: paused again by owner. Resume from 1c5c65b: read run 6's result, fix what it shows, get the APK, test on a phone.
 
 ## InDesign-style layout (written Dec 11, switched off Dec 12 by owner's word; not compiled)
 - Control bar: ui/controlbar.h/.cpp, a tool bar on its own row under the menu bar (scribus.cpp initToolBars).
