@@ -238,7 +238,8 @@ void DockManager::configureDock(CDockWidget *dock)
 
 void DockManager::createDefaultWorkspace()
 {
-#if 0 // ANDROID PORT 2026-12-11: original Scribus default layout, kept for reference. Replaced by the InDesign-style layout below.
+// ANDROID PORT 2026-12-12: original Scribus default layout, back in use (InDesign-style layout put off by the owner).
+// #if 0 // ANDROID PORT 2026-12-11: original Scribus default layout, kept for reference. Replaced by the InDesign-style layout below.
 	/************************************************************
 	 *
 	 *
@@ -309,8 +310,18 @@ void DockManager::createDefaultWorkspace()
 	areaLeftBottom->setCurrentDockWidget(alignDistributePalette);
 
 	// add perspective for a later usage, like reset workspace to default.
+// #endif
+
+#if defined(Q_OS_ANDROID)
+	// ANDROID PORT 2026-12-12: a phone screen is too narrow for the panels beside the page,
+	// so on Android every panel starts closed. They open from the Windows menu as usual.
+	pagePalette->closeDockWidget();
+	propertiesPalette->closeDockWidget();
+	contentPalette->closeDockWidget();
+	alignDistributePalette->closeDockWidget();
 #endif
 
+#if 0 // ANDROID PORT 2026-12-12: InDesign-style layout, put off by the owner ("When you get to the InDesign style layout, stop."). Not compiled.
 	/************************************************************
 	 *
 	 *      INDESIGN-STYLE LAYOUT (ANDROID PORT 2026-12-11)
@@ -356,7 +367,7 @@ void DockManager::createDefaultWorkspace()
 
 	if (areaRight)
 		areaRight->setCurrentDockWidget(propertiesPalette);
+#endif // InDesign-style layout
 
-	// add perspective for a later usage, like reset workspace to default.
 	this->addPerspective("Default");
 }

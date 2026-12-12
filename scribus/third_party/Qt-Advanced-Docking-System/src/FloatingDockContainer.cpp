@@ -386,6 +386,11 @@ struct FloatingDockContainerPrivate
 	bool IsResizing = false;
     bool MousePressed = false;
 #endif
+#if defined(Q_OS_ANDROID)
+	// ANDROID PORT 2026-12-12: used by the Android versions of resizeEvent/moveEvent/event below.
+	bool IsResizing = false;
+	bool MousePressed = false;
+#endif
 
 	/**
 	 * Private data constructor
@@ -1692,6 +1697,49 @@ bool CFloatingDockContainer::event(QEvent *e)
 bool CFloatingDockContainer::hasNativeTitleBar()
 {
 	return d->TitleBar == nullptr;
+}
+#endif
+
+// ANDROID PORT 2026-12-12: the header declares resizeEvent, moveEvent and event for every system
+// except macOS. These are the Linux versions above without the X11/Wayland parts.
+#if defined(Q_OS_ANDROID)
+//============================================================================
+void CFloatingDockContainer::resizeEvent(QResizeEvent *event)
+{
+	d->IsResizing = true;
+	Super::resizeEvent(event);
+}
+
+
+//============================================================================
+void CFloatingDockContainer::moveEvent(QMoveEvent *event)
+{
+	Super::moveEvent(event);
+	if (!d->IsResizing && event->spontaneous() && d->MousePressed)
+	{
+		d->setState(DraggingFloatingWidget);
+		d->updateDropOverlays(QCursor::pos());
+	}
+	d->IsResizing = false;
+}
+
+
+//============================================================================
+bool CFloatingDockContainer::event(QEvent *e)
+{
+	bool result = Super::event(e);
+	switch (e->type())
+	{
+	case QEvent::WindowActivate:
+		d->MousePressed = false;
+		break;
+	case QEvent::WindowDeactivate:
+		d->MousePressed = true;
+		break;
+	default:
+		break;
+	}
+	return result;
 }
 #endif
 

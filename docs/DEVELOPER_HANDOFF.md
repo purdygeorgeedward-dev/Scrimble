@@ -1,6 +1,6 @@
 # Developer handoff: Scribus Android port (branch android-port)
 
-Last updated: 2026-12-11, 1:34 PM MST.
+Last updated: 2026-12-12, 5:12 AM MST.
 
 ## Goal
 Real Scribus running on Android phones, then an InDesign-style layout: menu bar, toolbox, docked/floating panels,
@@ -46,9 +46,10 @@ Linked text frames, paragraph/character styles, master pages, hyphenation, TOC, 
 - Run 2: configure failed on generator expressions in QT_ANDROID_EXTRA_LIBS (needs Qt policy QTP0002 NEW). Fixed 1:20 PM.
 - Run 3: stopped at apt-get update (runner's Microsoft package source returned 403). Workflow fixed 1:33 PM.
 - Run 4: configure passed; 740 of 1057 build steps compiled; only error was X11 headers in scfonts.cpp. Fixed.
-- Run 5: started with the fix and the first InDesign-style layout work.
+- Run 5: everything compiled; linking libscribus.so failed (globals in main_nix.cpp, missing Android docking functions). Dec 11 1:47 PM: port put on hold by owner.
+- Dec 12: owner: "Complete it" and "When you get to the InDesign style layout, stop." Stage 1 only: ported and working with Scribus's own UI. Link fixes pushed; run 6 started.
 
-## InDesign-style layout (work so far)
+## InDesign-style layout (written Dec 11, switched off Dec 12 by owner's word; not compiled)
 - Control bar: ui/controlbar.h/.cpp, a tool bar on its own row under the menu bar (scribus.cpp initToolBars).
   X, Y, W, H and angle fields mirror the Properties panel's fields (PropertiesPalette_XYZ), so changes go through
   the panel's own code (units, anchor point, undo, groups). Text frames add font, size and alignment

@@ -60,6 +60,14 @@ for which a new license (GPL+exception) is in place.
 
 //extern ScribusQApp* ScQApp;
 
+#ifdef Q_OS_ANDROID
+// ANDROID PORT 2026-12-12: defined in main_nix.cpp on other systems. On Android main.cpp is in the
+// app library, so the globals the Scribus library uses live here.
+ScribusCore SCRIBUS_API *ScCore = nullptr;
+ScribusQApp SCRIBUS_API *ScQApp = nullptr;
+SCRIBUS_API bool emergencyActivated = false;
+#endif
+
 ScribusCore::ScribusCore() : defaultEngine(ScColorMgmtEngineFactory::createDefaultEngine()),
 							m_iconManager(IconManager::instance()),
 							m_prefsManager(PrefsManager::instance())

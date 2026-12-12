@@ -570,7 +570,7 @@ set(SCRIBUS_SOURCES
 	ui/filetoolbar.cpp
 	ui/helpnavigation.cpp
 	ui/modetoolbar.cpp
-	ui/controlbar.cpp
+	# ui/controlbar.cpp # ANDROID PORT: InDesign-style Control bar, put off 2026-12-12
 	ui/pdftoolbar.cpp
 	ui/viewtoolbar.cpp
 	ui/unicodesearch.cpp

@@ -220,7 +220,7 @@ for which a new license (GPL+exception) is in place.
 #include "ui/markvariabletext.h"
 #include "ui/mergedoc.h"
 #include "ui/modetoolbar.h"
-#include "ui/controlbar.h" // ANDROID PORT 2026-12-11
+// #include "ui/controlbar.h" // ANDROID PORT 2026-12-11 (InDesign-style Control bar, put off 2026-12-12)
 #include "ui/movepage.h"
 #include "ui/multipleduplicate.h"
 #include "ui/newdocdialog.h"
@@ -625,9 +625,10 @@ void ScribusMainWindow::initToolBars()
 	addScToolBar(viewToolBar, viewToolBar->objectName());
 	// ANDROID PORT 2026-12-11: InDesign-style Control bar on its own row under the menu bar and tool bars.
 	// Its fields are made in initPalettes(), once the Properties panel exists.
-	controlBar = new ControlBar(this);
-	addToolBarBreak(Qt::TopToolBarArea);
-	addToolBar(Qt::TopToolBarArea, controlBar);
+	// ANDROID PORT 2026-12-12: put off with the InDesign-style layout.
+	// controlBar = new ControlBar(this);
+	// addToolBarBreak(Qt::TopToolBarArea);
+	// addToolBar(Qt::TopToolBarArea, controlBar);
 	connect(modeToolBar, SIGNAL(visibilityChanged(bool)), scrActions["toolsToolbarTools"], SLOT(setChecked(bool)));
 	connect(scrActions["toolsToolbarPDF"], SIGNAL(toggled(bool)), pdfToolBar, SLOT(setVisible(bool)));
 	connect(pdfToolBar, SIGNAL(visibilityChanged(bool)), scrActions["toolsToolbarPDF"], SLOT(setChecked(bool)));
@@ -741,7 +742,7 @@ void ScribusMainWindow::initPalettes()
 	propertiesPalette = dockManager->propertiesPalette;
 	propertiesPalette->setMainWindow(this);
 	propertiesPalette->setToggleViewAction(scrActions["toolsProperties"]);
-	controlBar->connectToPalettes(); // ANDROID PORT 2026-12-11
+	// controlBar->connectToPalettes(); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
 	emit UpdateRequest(reqDefFontListUpdate);
 	propertiesPalette->installEventFilter(this);
 
@@ -2644,7 +2645,7 @@ void ScribusMainWindow::SwitchWin()
 {
 	updateActiveWindowCaption(doc->documentFileName());
 	propertiesPalette->setDoc(doc);
-	controlBar->setDoc(doc); // ANDROID PORT 2026-12-11
+	// controlBar->setDoc(doc); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
 	contentPalette->setDoc(doc);
 	marksManager->setDoc(doc);
 	nsEditor->setDoc(doc);
@@ -2694,7 +2695,7 @@ void ScribusMainWindow::HaveNewDoc()
 	//Update palettes
 	updateActiveWindowCaption(doc->documentFileName());
 	propertiesPalette->setDoc(doc);
-	controlBar->setDoc(doc); // ANDROID PORT 2026-12-11
+	// controlBar->setDoc(doc); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
 	contentPalette->setDoc(doc);
 	nsEditor->setDoc(doc);
 
@@ -4271,7 +4272,7 @@ bool ScribusMainWindow::DoFileClose()
 		doc->CloseCMSProfiles();
 	//<<Palettes
 	propertiesPalette->unsetDoc();
-	controlBar->unsetDoc(); // ANDROID PORT 2026-12-11
+	// controlBar->unsetDoc(); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
 	contentPalette->unsetDoc();
 	inlinePalette->unsetDoc();
 	symbolPalette->unsetDoc();
@@ -4972,7 +4973,7 @@ void ScribusMainWindow::slotEditPaste(bool forcePlainText)
 	m_styleManager->setDoc(doc);
 	propertiesPalette->unsetDoc();
 	propertiesPalette->setDoc(doc);
-	controlBar->setDoc(doc); // ANDROID PORT 2026-12-11
+	// controlBar->setDoc(doc); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
 	contentPalette->unsetDoc();
 	contentPalette->setDoc(doc);
 	marksManager->setDoc(doc);
@@ -6864,11 +6865,13 @@ int ScribusMainWindow::ShowSubs()
 	// editToolBar->initVisibility();
 	// modeToolBar->initVisibility();
 	// pdfToolBar->initVisibility();
-#if defined(Q_OS_ANDROID)
-	const bool commandBarsByDefault = false;
-#else
+	// ANDROID PORT 2026-12-12: InDesign-style defaults put off; all bars show by default, as in Scribus.
+// #if defined(Q_OS_ANDROID)
+//	const bool commandBarsByDefault = false;
+// #else
+//	const bool commandBarsByDefault = true;
+// #endif
 	const bool commandBarsByDefault = true;
-#endif
 	fileToolBar->initVisibility(commandBarsByDefault);
 	editToolBar->initVisibility(commandBarsByDefault);
 	modeToolBar->initVisibility(true);

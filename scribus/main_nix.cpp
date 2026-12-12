@@ -45,9 +45,15 @@ int mainApp(int argc, char **argv);
 void initCrashHandler();
 static void defaultCrashHandler(int sig);
 
+// ANDROID PORT 2026-12-12: on Android main.cpp is in the app library, apart from the Scribus library
+// that uses these, so they are defined in scribuscore.cpp there.
+#ifndef Q_OS_ANDROID
 ScribusCore SCRIBUS_API *ScCore;
 ScribusQApp SCRIBUS_API *ScQApp;
 bool emergencyActivated;
+#else
+extern SCRIBUS_API bool emergencyActivated;
+#endif
 
 int main(int argc, char *argv[])
 {
