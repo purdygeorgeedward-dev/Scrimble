@@ -107,10 +107,23 @@ jobs:
           key: scribus-ccache-${{ github.run_id }}
           restore-keys: scribus-ccache-
 
+      # ANDROID PORT 2026-12-21: the APK is debug-signed (QT_ANDROID_DEPLOYMENT_TYPE=Debug) so it installs on a phone.
+      # Gradle makes ~/.android/debug.keystore if it is missing; it is cached so every build has the same signature
+      # and a new build installs over the last one without uninstalling.
+      - name: Restore the debug signing key
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: scrimble-debug-keystore-v1
+
       - name: Configure Scribus
         id: configure
         run: |
           set -o pipefail
+          # ANDROID PORT 2026-12-21: build run 6 failed only here: `cmake --build build` also ran the apk target, before
+          # the data-files step below had made build/android-package-source. Now the apk is left out of the main build
+          # (QT_NO_GLOBAL_APK_TARGET_PART_OF_ALL) and the folder exists from the start; the APK is made in "Make the APK".
+          mkdir -p build/android-package-source
           INST="$GITHUB_WORKSPACE/vcpkg_installed/arm64-android"
           # Static vcpkg libraries do not bring their own dependencies along, so every one of them is
           # offered to the linker in one group at the end of every link line; it takes only what is needed.
@@ -134,6 +147,8 @@ jobs:
             -DCMAKE_C_STANDARD_LIBRARIES="-latomic -lm" \
             -DWANT_NOOSG=1 -DWITH_PODOFO=OFF -DWITH_BOOST=OFF -DWITH_HYPHEN=OFF -DWITH_LIBZIP=OFF \
             -DWANT_GRAPHICSMAGICK=0 -DWANT_RELOCATABLE=ON \
+            -DQT_NO_GLOBAL_APK_TARGET_PART_OF_ALL=ON \
+            -DQT_ANDROID_DEPLOYMENT_TYPE=Debug \
             2>&1 | tee "$RUNNER_TEMP/configure.log"
           if grep -q 'CMake Error' "$RUNNER_TEMP/configure.log"; then
             grep -n -A3 'CMake Error' "$RUNNER_TEMP/configure.log" | head -40 | while IFS= read -r l; do echo "::error title=configure::${l:0:900}"; done
@@ -192,10 +207,30 @@ jobs:
       - name: Make the APK
         run: |
           set -o pipefail
+          # ANDROID PORT 2026-12-21: the old APK file is removed first so the apk target always runs again with the new assets.
+          rm -f build/scribus/android-build/scribus_app.apk
           cmake --build build --target apk 2>&1 | tee "$RUNNER_TEMP/apk.log"
           mkdir -p out
-          find build -name '*.apk' -exec cp {} out/ \;
+          # find build -name '*.apk' -exec cp {} out/ \;   (2026-12-21: copied Gradle's in-between APK too; only the final one is kept now)
+          cp build/scribus/android-build/scribus_app.apk "out/scrimble-arm64-debug-run${{ github.run_number }}.apk"
           ls -l out
+
+      - name: Save the debug signing key
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: scrimble-debug-keystore-v1
+        continue-on-error: true
+
+      - name: Upload apk.log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scribus-android-apk-log
+          path: ${{ runner.temp }}/apk.log
+          retention-days: 7
+          if-no-files-found: ignore
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
