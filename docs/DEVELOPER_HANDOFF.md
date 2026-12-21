@@ -1,6 +1,6 @@
 # Developer handoff: Scribus Android port (branch android-port)
 
-Last updated: 2026-12-21, 1:50 PM MST (first APK built, run 7). Previous update: 2026-12-21, 1:00 PM MST.
+Last updated: 2026-12-21, 2:48 PM MST (README written). Previous update: 2026-12-21, 1:50 PM MST (first APK built, run 7).
 
 ## Goal
 Real Scribus running on Android phones, then an InDesign-style layout: menu bar, toolbox, docked/floating panels,
@@ -33,6 +33,13 @@ the same kind of UI as InDesign." "Scrap whatever needs to go and do that."
 - No tags or releases exist in this repo yet.
 - Not yet run on a phone. First things to check: the app opens (first start copies about 83 MB of data files, may take a
   while), fonts list shows Android fonts, File > New makes a page, save a .sla, PDF export.
+
+## README (2026-12-21)
+- Owner (Dec 21, 2:15 PM): "Write a readme for me." README.md on android-port now describes Scrimble: what it is, alpha status,
+  first phone test list, what was dropped on Android, plan, how to get the APK from Actions, build pointers, Scribus credit and GPL notice.
+  Author George Edward Purdy (Purdy Design is his DBA, not credited as the app's maker).
+- Scribus's own README.md moved to docs/README_UPSTREAM.md (git mv, not deleted). The plain README file is Scribus's and untouched.
+- Keep README.md in step with status changes (new builds, layout switched on, app name/package changed, releases).
 
 ## Where things are
 - master = official Scribus at bd7909c7f (Dec 8, 2026), same files. The ChatGPT WebView editor was deleted (9f83620).
