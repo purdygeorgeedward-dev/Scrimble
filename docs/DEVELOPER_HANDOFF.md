@@ -1,6 +1,6 @@
 # Developer handoff: Scribus Android port (branch android-port)
 
-Last updated: 2026-12-21, 3:19 PM MST (compile check of the layout slices: clean; ready for build run 8). Previous update: 2026-12-21 (slice 9).
+Last updated: 2026-12-21, 3:54 PM MST (build run 8 done; debug key fix, not built). Previous update: earlier Dec 21.
 
 ## Goal
 Real Scribus running on Android phones, then an InDesign-style layout: menu bar, toolbox, docked/floating panels,
@@ -19,6 +19,15 @@ the same kind of UI as InDesign." "Scrap whatever needs to go and do that."
   - Biggest job: the touch workspace (Scribus is a mouse-and-keyboard Qt Widgets app).
   - Recommended order: APK fix and first phone test; first-run fixes; InDesign-style touch workspace; on-page text editing by touch; live preflight and Package; GREP/nested styles, object styles; IDML testing; books, footnote span, conditional text, variable fonts; later liquid/Flex, EPUB, scripting.
 - UI mockup for discussion (no code): Claude Duet project files, scrimble/mockups/.
+
+## Build run 8 (2026-12-21)
+- Owner's "Yes and yes" (3:14 PM) to the compile check and build run 8. Started by hand (workflow_dispatch) at 3:20 PM from f1a5b52:
+  dialog fit fix f79378e plus the nine InDesign-style layout slices (Window > InDesign-Style Workspace).
+- Actions run 50913047145: SUCCESS, 33 minutes. APK scrimble-arm64-debug-run8.apk, 188 MB, artifact scribus-android-apk
+  (id 17488838225), kept until Jan 4, 2027.
+- Signing: runs 7 and 8 each had a new debug key (the cache step found no ~/.android/debug.keystore to save), so run 8 does
+  not install over run 7: uninstall run 7 first. Fixed at 3:54 PM MST (workflow makes the key itself and points ANDROID_USER_HOME at it,
+  pushed [skip ci], not built); from the build after that, new builds install over each other while the cache lives.
 
 ## First phone test (2026-12-21, run 7 APK on the owner's Galaxy A26)
 - Owner: "Scrimble showed me a Scribus document that didn't fit on my screen and then did nothing."
