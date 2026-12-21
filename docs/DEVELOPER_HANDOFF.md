@@ -1,11 +1,24 @@
 # Developer handoff: Scribus Android port (branch android-port)
 
-Last updated: 2026-12-12, 5:12 AM MST.
+Last updated: 2026-12-21, 1:00 PM MST (status review, docs only). Previous update: 2026-12-12, 5:12 AM MST.
 
 ## Goal
 Real Scribus running on Android phones, then an InDesign-style layout: menu bar, toolbox, docked/floating panels,
 modeled on InDesign and on the Krimble app's UI. Owner's words (Dec 11, 2026): "Try to convert Scribus so that it uses
 the same kind of UI as InDesign." "Scrap whatever needs to go and do that."
+
+## Status as of 2026-12-21 (read fresh from the repo and the Actions log)
+- Branches: master = official Scribus trunk bd7909c7f (Dec 8, 2026) plus the Dec 11 deletion commit 9f83620; android-port = master + the port (head 6c99a4e, port code at 1c5c65b). android-layout-studio and publishing-workspace hold the old ChatGPT WebView editor (deleted from master Dec 11) and are still on GitHub.
+- Build run 6 (Actions run 48972802441, Dec 12, 2026, commit 1c5c65b) RESULT: configure passed; 1,056 of 1,057 build steps compiled and linked, including libscribus.so, scribus_app and every plugin. The C++ port builds.
+- The one failure, step 1,057 "Creating APK for scribus_app": androiddeployqt said "Cannot find android sources in build/android-package-source". Cause: `cmake --build build` also builds the apk target, but the workflow only creates build/android-package-source in the later step "Put the data files in the APK assets". Fix (not made, needs the owner's OK): create that folder before the build step, or build without the apk target first (for example `cmake --build build --target scribus_app` plus the plugin targets), then run the apk target after the assets step as the workflow already does.
+- Not yet done: no APK has ever been produced, so nothing has run on a phone. First-run code (assets unpacking, fontconfig, plugin loading from the native library folder) is written but untested.
+- InDesign-style layout code (Control bar, right-edge panel strip) is still switched off since Dec 12 by the owner's word.
+- Gap analysis (Scribus vs InDesign, ranked for a phone, with sizes and the files each gap touches): Claude Doc "Scrimble: Scribus to InDesign gap analysis", https://claude.ai/artifact/GcmCnBBdgXikwskqkcSas1 (copy in the Claude Duet project files: scrimble/SCRIBUS_INDESIGN_GAP_2026-12-21.md).
+  - Scribus trunk already has: linked frames, paragraph/character/table/cell styles, master pages, sections, footnotes/endnotes, cross-references and text variables (marks), style-based TOC and index, optical margins, OpenType features, colour management, PDF/X-1a/X-3/X-4, preflight checker, Collect for Output, IDML import (spreads, master spreads, stories, styles, tables).
+  - Missing for InDesign parity (no code found): GREP styles, nested styles, object styles, book files, conditional text, footnotes spanning columns, balanced columns, variable fonts, liquid/Flex layout, EPUB/HTML export.
+  - Biggest job: the touch workspace (Scribus is a mouse-and-keyboard Qt Widgets app).
+  - Recommended order: APK fix and first phone test; first-run fixes; InDesign-style touch workspace; on-page text editing by touch; live preflight and Package; GREP/nested styles, object styles; IDML testing; books, footnote span, conditional text, variable fonts; later liquid/Flex, EPUB, scripting.
+- UI mockup for discussion (no code): Claude Duet project files, scrimble/mockups/.
 
 ## Where things are
 - master = official Scribus at bd7909c7f (Dec 8, 2026), same files. The ChatGPT WebView editor was deleted (9f83620).
@@ -63,6 +76,7 @@ Linked text frames, paragraph/character styles, master pages, hyphenation, TOC, 
 - Menu bar: kept inside the window on Android (Qt::AA_DontUseNativeMenuBar, main_nix.cpp).
 
 ## Next
+0. (Dec 21) Only the APK packaging step is left to fix; see "Status as of 2026-12-21" above.
 1. Fix build errors until an APK builds.
 2. Package resources (icons, profiles, dicts, swatches, templates) and plugins in the APK; make it start and open a document.
 3. InDesign-style layout.
