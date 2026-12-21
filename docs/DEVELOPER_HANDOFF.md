@@ -1,6 +1,6 @@
 # Developer handoff: Scribus Android port (branch android-port)
 
-Last updated: 2026-12-21, 3:02 PM MST (InDesign-style layout slice 3: Control bar; not built). Previous update: 2026-12-21 (slice 2, menu bar).
+Last updated: 2026-12-21, 3:04 PM MST (InDesign-style layout slice 4: toolbox; not built). Previous update: 2026-12-21 (slice 3, Control bar).
 
 ## Goal
 Real Scribus running on Android phones, then an InDesign-style layout: menu bar, toolbox, docked/floating panels,
@@ -87,6 +87,11 @@ the same kind of UI as InDesign." "Scrap whatever needs to go and do that."
   nullptr when the workspace is off, every use is guarded). Two bars: ControlBar (reference point, X, Y, W, H, angle) and
   textBar() (font family + style, size, 4 alignments, paragraph style). setNarrow() puts textBar on its own row when both
   don't fit the window width. File/Edit/PDF/View tool bars hidden at start in the workspace (not saved).
+- Slice 4 (toolbox), workspace only: ui/scrimbletoolbox.* (member scribus.h scrimbleToolbox, nullptr when off). Grid of
+  ScrimbleToolButton, each showing one of a list of Scribus tool actions (DelayedPopup menu for the rest; the action that
+  turns on takes the slot). ModeToolBar still exists but hidden: canvas code reads its SubMode/ShapeVals and it puts the
+  shape picker menu on toolsInsertShape. Swatch reads fillColor()/lineColor() of the first selected item, else
+  itemToolPrefs().shapeFillColor/shapeLineColor; tap triggers toolsProperties.
 
 ## Where things are
 - master = official Scribus at bd7909c7f (Dec 8, 2026), same files. The ChatGPT WebView editor was deleted (9f83620).

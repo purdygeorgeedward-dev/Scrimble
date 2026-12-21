@@ -89,6 +89,7 @@ class Measurements;
 class ModeToolBar;
 // class ControlBar; // ANDROID PORT 2026-12-11 (put off 2026-12-12)
 class ControlBar; // ANDROID PORT 2026-12-21: back on in the Scrimble workspace
+class ScrimbleToolbox; // ANDROID PORT 2026-12-21
 class NodePalette;
 class NotesStylesEditor;
 class OutlinePalette;
@@ -251,6 +252,7 @@ public:
 	ModeToolBar* modeToolBar {nullptr};
 	// ControlBar* controlBar {nullptr}; // ANDROID PORT 2026-12-11: InDesign-style Control bar (put off 2026-12-12)
 	ControlBar* controlBar {nullptr}; // ANDROID PORT 2026-12-21: Scrimble workspace only, else nullptr
+	ScrimbleToolbox* scrimbleToolbox {nullptr}; // ANDROID PORT 2026-12-21: Scrimble workspace only, else nullptr
 	PDFToolBar* pdfToolBar {nullptr};
 	ViewToolBar* viewToolBar {nullptr};
 	QLabel* mainWindowXPosLabel {nullptr};

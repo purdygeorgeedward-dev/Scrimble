@@ -222,6 +222,7 @@ for which a new license (GPL+exception) is in place.
 #include "ui/modetoolbar.h"
 // #include "ui/controlbar.h" // ANDROID PORT 2026-12-11 (InDesign-style Control bar, put off 2026-12-12)
 #include "ui/controlbar.h" // ANDROID PORT 2026-12-21: back on, in the Scrimble workspace only
+#include "ui/scrimbletoolbox.h" // ANDROID PORT 2026-12-21
 #include "ui/scrimbleworkspace.h" // ANDROID PORT 2026-12-21
 #include "ui/movepage.h"
 #include "ui/multipleduplicate.h"
@@ -653,6 +654,10 @@ void ScribusMainWindow::initToolBars()
 		addToolBarBreak(Qt::TopToolBarArea);
 		addToolBar(Qt::TopToolBarArea, controlBar);
 		addToolBar(Qt::TopToolBarArea, controlBar->textBar());
+		// Two-column InDesign-style toolbox on the left, in place of the Tools tool bar (which stays, hidden:
+		// its shape and polygon settings are used by the canvas).
+		scrimbleToolbox = new ScrimbleToolbox(this);
+		addToolBar(Qt::LeftToolBarArea, scrimbleToolbox);
 	}
 	connect(modeToolBar, SIGNAL(visibilityChanged(bool)), scrActions["toolsToolbarTools"], SLOT(setChecked(bool)));
 	connect(scrActions["toolsToolbarPDF"], SIGNAL(toggled(bool)), pdfToolBar, SLOT(setVisible(bool)));
@@ -2774,6 +2779,8 @@ void ScribusMainWindow::SwitchWin()
 	// controlBar->setDoc(doc); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
 	if (controlBar) // ANDROID PORT 2026-12-21: Scrimble workspace only
 		controlBar->setDoc(doc);
+	if (scrimbleToolbox) // ANDROID PORT 2026-12-21: Scrimble workspace only
+		scrimbleToolbox->setDoc(doc);
 	contentPalette->setDoc(doc);
 	marksManager->setDoc(doc);
 	nsEditor->setDoc(doc);
@@ -2826,6 +2833,8 @@ void ScribusMainWindow::HaveNewDoc()
 	// controlBar->setDoc(doc); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
 	if (controlBar) // ANDROID PORT 2026-12-21: Scrimble workspace only
 		controlBar->setDoc(doc);
+	if (scrimbleToolbox) // ANDROID PORT 2026-12-21: Scrimble workspace only
+		scrimbleToolbox->setDoc(doc);
 	contentPalette->setDoc(doc);
 	nsEditor->setDoc(doc);
 
@@ -4405,6 +4414,8 @@ bool ScribusMainWindow::DoFileClose()
 	// controlBar->unsetDoc(); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
 	if (controlBar) // ANDROID PORT 2026-12-21: Scrimble workspace only
 		controlBar->unsetDoc();
+	if (scrimbleToolbox) // ANDROID PORT 2026-12-21: Scrimble workspace only
+		scrimbleToolbox->unsetDoc();
 	contentPalette->unsetDoc();
 	inlinePalette->unsetDoc();
 	symbolPalette->unsetDoc();
@@ -5108,6 +5119,8 @@ void ScribusMainWindow::slotEditPaste(bool forcePlainText)
 	// controlBar->setDoc(doc); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
 	if (controlBar) // ANDROID PORT 2026-12-21: Scrimble workspace only
 		controlBar->setDoc(doc);
+	if (scrimbleToolbox) // ANDROID PORT 2026-12-21: Scrimble workspace only
+		scrimbleToolbox->setDoc(doc);
 	contentPalette->unsetDoc();
 	contentPalette->setDoc(doc);
 	marksManager->setDoc(doc);
@@ -7026,6 +7039,10 @@ int ScribusMainWindow::ShowSubs()
 			bar->connectPrefsSlot(true);
 		}
 		viewToolBar->hide(); // its visibility is not saved
+		// The toolbox takes the Tools bar's place.
+		modeToolBar->connectPrefsSlot(false);
+		modeToolBar->hide();
+		modeToolBar->connectPrefsSlot(true);
 	}
 
 	activateWindow();
