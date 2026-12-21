@@ -1,6 +1,6 @@
 # Developer handoff: Scribus Android port (branch android-port)
 
-Last updated: 2026-12-21, 2:48 PM MST (README written). Previous update: 2026-12-21, 1:50 PM MST (first APK built, run 7).
+Last updated: 2026-12-21, 2:50 PM MST (first phone test, dialog fit fix, not built). Previous update: 2026-12-21, 2:48 PM MST (README written).
 
 ## Goal
 Real Scribus running on Android phones, then an InDesign-style layout: menu bar, toolbox, docked/floating panels,
@@ -19,6 +19,18 @@ the same kind of UI as InDesign." "Scrap whatever needs to go and do that."
   - Biggest job: the touch workspace (Scribus is a mouse-and-keyboard Qt Widgets app).
   - Recommended order: APK fix and first phone test; first-run fixes; InDesign-style touch workspace; on-page text editing by touch; live preflight and Package; GREP/nested styles, object styles; IDML testing; books, footnote span, conditional text, variable fonts; later liquid/Flex, EPUB, scripting.
 - UI mockup for discussion (no code): Claude Duet project files, scrimble/mockups/.
+
+## First phone test (2026-12-21, run 7 APK on the owner's Galaxy A26)
+- Owner: "Scrimble showed me a Scribus document that didn't fit on my screen and then did nothing."
+- Cause (from the code, no screenshot): after the main window, ScribusCore::startGUI opens the New Document start-up
+  dialog (NewDocDialog, modal, exec()). It is laid out for a desktop screen and is bigger than the phone; its OK/Cancel
+  row is off screen, and as a modal dialog it blocks taps on everything else. Android's Back did not close it.
+- Fix (not built yet): scribus/scribusapp.cpp, AndroidDialogFitter, installed on the application in the ScribusQApp
+  constructor (Android only). Any dialog bigger than the screen when shown gets its contents put in a scroll area, its
+  OK/Cancel row (a QDialogButtonBox directly in the dialog's layout) kept below the scroll area, and is sized to the
+  screen. Back cancels the open dialog. This covers every Scribus dialog (Preferences, Document Setup, ...), not only
+  the start-up one. Layout move checked on desktop Qt 6 (PySide6, offscreen): widgets move, buttons stay visible.
+- Next phone test: the start-up dialog fits, scrolls, OK makes a page; Back closes dialogs.
 
 ## First APK (2026-12-21, build run 7)
 - Owner (Dec 21, 1:14 PM): "Fix everything. Make it work."

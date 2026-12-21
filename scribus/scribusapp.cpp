@@ -37,6 +37,17 @@ for which a new license (GPL+exception) is in place.
 
 #include "scribusapp.h"
 
+#ifdef Q_OS_ANDROID
+// ANDROID PORT 2026-12-21
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QKeyEvent>
+#include <QLayout>
+#include <QScreen>
+#include <QScrollArea>
+#include <QVBoxLayout>
+#endif
+
 #include "downloadmanager/scdlmgr.h"
 #include "iconmanager.h"
 #include "langmgr.h"
@@ -96,10 +107,95 @@ extern const char ARG_CONSOLE_SHORT[] = "-cl";
 
 bool ScribusQApp::useGUI = false;
 
+#ifdef Q_OS_ANDROID
+// ANDROID PORT 2026-12-21: first phone test (build run 7) showed the New Document start-up dialog bigger than the
+// phone screen; its OK and Cancel buttons were off screen and, because the dialog is modal, nothing else took a tap.
+// Scribus's dialogs are laid out for desktop screens. This filter, for every dialog that is bigger than the screen
+// when it is shown: puts its contents in a scroll area, keeps its OK/Cancel button row visible under the scroll area,
+// and sizes the dialog to the screen. It also lets Android's Back button close (cancel) the dialog that is open.
+class AndroidDialogFitter : public QObject
+{
+	public:
+		explicit AndroidDialogFitter(QObject* parent) : QObject(parent) {}
+
+	protected:
+		bool eventFilter(QObject* watched, QEvent* event) override
+		{
+			if (event->type() == QEvent::Show && watched->isWidgetType())
+			{
+				QDialog* dialog = qobject_cast<QDialog*>(watched);
+				if (dialog && dialog->isWindow())
+					fitToScreen(dialog);
+			}
+			else if ((event->type() == QEvent::KeyPress || event->type() == QEvent::KeyRelease)
+					 && static_cast<QKeyEvent*>(event)->key() == Qt::Key_Back)
+			{
+				QDialog* dialog = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+				if (dialog == nullptr)
+					dialog = qobject_cast<QDialog*>(QApplication::activeWindow());
+				if (dialog && dialog->isVisible())
+				{
+					if (event->type() == QEvent::KeyRelease)
+						dialog->reject();
+					event->accept();
+					return true;
+				}
+			}
+			return QObject::eventFilter(watched, event);
+		}
+
+	private:
+		static void fitToScreen(QDialog* dialog)
+		{
+			QScreen* screen = dialog->screen() ? dialog->screen() : QGuiApplication::primaryScreen();
+			if (screen == nullptr)
+				return;
+			const QRect avail = screen->availableGeometry();
+			const QSize wanted = dialog->size().expandedTo(dialog->minimumSizeHint());
+			if (wanted.width() <= avail.width() && wanted.height() <= avail.height())
+				return;
+			if (!dialog->property("scAndroidFitted").toBool() && dialog->layout() != nullptr)
+			{
+				dialog->setProperty("scAndroidFitted", true);
+				QLayout* oldLayout = dialog->layout();
+				// The OK/Cancel row stays outside the scroll area when it sits directly in the dialog's layout.
+				QDialogButtonBox* buttons = dialog->findChild<QDialogButtonBox*>(QString(), Qt::FindDirectChildrenOnly);
+				if (buttons && oldLayout->indexOf(buttons) >= 0)
+					oldLayout->removeWidget(buttons);
+				else
+					buttons = nullptr;
+				QWidget* inner = new QWidget();
+				inner->setLayout(oldLayout); // Qt takes the layout from the dialog and moves its widgets to inner
+				QScrollArea* scroll = new QScrollArea(dialog);
+				scroll->setWidgetResizable(true);
+				scroll->setFrameShape(QFrame::NoFrame);
+				scroll->setWidget(inner);
+				QVBoxLayout* fitLayout = new QVBoxLayout(dialog);
+				fitLayout->setContentsMargins(0, 0, 0, 0);
+				fitLayout->addWidget(scroll, 1);
+				if (buttons)
+				{
+					buttons->setParent(dialog);
+					buttons->setContentsMargins(9, 6, 9, 9);
+					fitLayout->addWidget(buttons);
+					buttons->show();
+				}
+			}
+			dialog->setMinimumSize(0, 0);
+			dialog->setMaximumSize(avail.size());
+			dialog->setGeometry(avail);
+		}
+};
+#endif
+
 ScribusQApp::ScribusQApp( int & argc, char ** argv ) : QApplication(argc, argv)
 {
 	ScQApp = this;
 	initDLMgr();
+#ifdef Q_OS_ANDROID
+	// ANDROID PORT 2026-12-21
+	installEventFilter(new AndroidDialogFitter(this));
+#endif
 }
 
 ScribusQApp::~ScribusQApp()
