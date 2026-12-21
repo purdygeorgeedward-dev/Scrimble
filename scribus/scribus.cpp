@@ -221,6 +221,7 @@ for which a new license (GPL+exception) is in place.
 #include "ui/mergedoc.h"
 #include "ui/modetoolbar.h"
 // #include "ui/controlbar.h" // ANDROID PORT 2026-12-11 (InDesign-style Control bar, put off 2026-12-12)
+#include "ui/controlbar.h" // ANDROID PORT 2026-12-21: back on, in the Scrimble workspace only
 #include "ui/scrimbleworkspace.h" // ANDROID PORT 2026-12-21
 #include "ui/movepage.h"
 #include "ui/multipleduplicate.h"
@@ -644,6 +645,15 @@ void ScribusMainWindow::initToolBars()
 	// controlBar = new ControlBar(this);
 	// addToolBarBreak(Qt::TopToolBarArea);
 	// addToolBar(Qt::TopToolBarArea, controlBar);
+	// ANDROID PORT 2026-12-21: back on in the Scrimble workspace (owner approved the layout mockup, Dec 21, 2026).
+	// The text controls are a second bar that wraps to its own row in portrait (ControlBar::setNarrow).
+	if (ScrimbleWorkspace::isEnabled())
+	{
+		controlBar = new ControlBar(this);
+		addToolBarBreak(Qt::TopToolBarArea);
+		addToolBar(Qt::TopToolBarArea, controlBar);
+		addToolBar(Qt::TopToolBarArea, controlBar->textBar());
+	}
 	connect(modeToolBar, SIGNAL(visibilityChanged(bool)), scrActions["toolsToolbarTools"], SLOT(setChecked(bool)));
 	connect(scrActions["toolsToolbarPDF"], SIGNAL(toggled(bool)), pdfToolBar, SLOT(setVisible(bool)));
 	connect(pdfToolBar, SIGNAL(visibilityChanged(bool)), scrActions["toolsToolbarPDF"], SLOT(setChecked(bool)));
@@ -758,6 +768,8 @@ void ScribusMainWindow::initPalettes()
 	propertiesPalette->setMainWindow(this);
 	propertiesPalette->setToggleViewAction(scrActions["toolsProperties"]);
 	// controlBar->connectToPalettes(); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
+	if (controlBar) // ANDROID PORT 2026-12-21: Scrimble workspace only
+		controlBar->connectToPalettes();
 	emit UpdateRequest(reqDefFontListUpdate);
 	propertiesPalette->installEventFilter(this);
 
@@ -2760,6 +2772,8 @@ void ScribusMainWindow::SwitchWin()
 	updateActiveWindowCaption(doc->documentFileName());
 	propertiesPalette->setDoc(doc);
 	// controlBar->setDoc(doc); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
+	if (controlBar) // ANDROID PORT 2026-12-21: Scrimble workspace only
+		controlBar->setDoc(doc);
 	contentPalette->setDoc(doc);
 	marksManager->setDoc(doc);
 	nsEditor->setDoc(doc);
@@ -2810,6 +2824,8 @@ void ScribusMainWindow::HaveNewDoc()
 	updateActiveWindowCaption(doc->documentFileName());
 	propertiesPalette->setDoc(doc);
 	// controlBar->setDoc(doc); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
+	if (controlBar) // ANDROID PORT 2026-12-21: Scrimble workspace only
+		controlBar->setDoc(doc);
 	contentPalette->setDoc(doc);
 	nsEditor->setDoc(doc);
 
@@ -4387,6 +4403,8 @@ bool ScribusMainWindow::DoFileClose()
 	//<<Palettes
 	propertiesPalette->unsetDoc();
 	// controlBar->unsetDoc(); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
+	if (controlBar) // ANDROID PORT 2026-12-21: Scrimble workspace only
+		controlBar->unsetDoc();
 	contentPalette->unsetDoc();
 	inlinePalette->unsetDoc();
 	symbolPalette->unsetDoc();
@@ -5088,6 +5106,8 @@ void ScribusMainWindow::slotEditPaste(bool forcePlainText)
 	propertiesPalette->unsetDoc();
 	propertiesPalette->setDoc(doc);
 	// controlBar->setDoc(doc); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
+	if (controlBar) // ANDROID PORT 2026-12-21: Scrimble workspace only
+		controlBar->setDoc(doc);
 	contentPalette->unsetDoc();
 	contentPalette->setDoc(doc);
 	marksManager->setDoc(doc);
@@ -6992,6 +7012,21 @@ int ScribusMainWindow::ShowSubs()
 	editToolBar->initVisibility(commandBarsByDefault);
 	modeToolBar->initVisibility(true);
 	pdfToolBar->initVisibility(commandBarsByDefault);
+	// ANDROID PORT 2026-12-21: Scrimble workspace, as in the approved mockup: under the menu bar there is only the
+	// Control bar. The File, Edit, PDF and View tool bars start hidden on every start (their commands are in the
+	// menus); Window > Tools bars still shows them for the session.
+	// Hidden without saving it, so Scribus's own layout still shows them when the workspace is switched off.
+	if (ScrimbleWorkspace::isEnabled())
+	{
+		const QList<ScToolBar*> commandBars = { fileToolBar, editToolBar, pdfToolBar };
+		for (ScToolBar* bar : commandBars)
+		{
+			bar->connectPrefsSlot(false);
+			bar->hide();
+			bar->connectPrefsSlot(true);
+		}
+		viewToolBar->hide(); // its visibility is not saved
+	}
 
 	activateWindow();
 	if (!scriptIsRunning())

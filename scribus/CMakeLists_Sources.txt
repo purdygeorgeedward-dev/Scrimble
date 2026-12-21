@@ -571,6 +571,7 @@ set(SCRIBUS_SOURCES
 	ui/helpnavigation.cpp
 	ui/modetoolbar.cpp
 	# ui/controlbar.cpp # ANDROID PORT: InDesign-style Control bar, put off 2026-12-12
+	ui/controlbar.cpp # ANDROID PORT 2026-12-21: back on (Scrimble workspace only)
 	ui/pdftoolbar.cpp
 	ui/viewtoolbar.cpp
 	ui/unicodesearch.cpp

@@ -1,6 +1,6 @@
 # Developer handoff: Scribus Android port (branch android-port)
 
-Last updated: 2026-12-21, 2:59 PM MST (InDesign-style layout slice 2: menu bar; not built). Previous update: 2026-12-21, 2:57 PM MST (slice 1).
+Last updated: 2026-12-21, 3:02 PM MST (InDesign-style layout slice 3: Control bar; not built). Previous update: 2026-12-21 (slice 2, menu bar).
 
 ## Goal
 Real Scribus running on Android phones, then an InDesign-style layout: menu bar, toolbox, docked/floating panels,
@@ -12,7 +12,7 @@ the same kind of UI as InDesign." "Scrap whatever needs to go and do that."
 - Build run 6 (Actions run 48972802441, Dec 12, 2026, commit 1c5c65b) RESULT: configure passed; 1,056 of 1,057 build steps compiled and linked, including libscribus.so, scribus_app and every plugin. The C++ port builds.
 - The one failure, step 1,057 "Creating APK for scribus_app": androiddeployqt said "Cannot find android sources in build/android-package-source". Cause: `cmake --build build` also builds the apk target, but the workflow only creates build/android-package-source in the later step "Put the data files in the APK assets". Fix (not made, needs the owner's OK): create that folder before the build step, or build without the apk target first (for example `cmake --build build --target scribus_app` plus the plugin targets), then run the apk target after the assets step as the workflow already does.
 - Not yet done: no APK has ever been produced, so nothing has run on a phone. First-run code (assets unpacking, fontconfig, plugin loading from the native library folder) is written but untested.
-- InDesign-style layout code (Control bar, right-edge panel strip) is still switched off since Dec 12 by the owner's word.
+- InDesign-style layout code: owner approved the mockup and said to build it (Dec 21); see "InDesign-style layout, phone sizing" below.
 - Gap analysis (Scribus vs InDesign, ranked for a phone, with sizes and the files each gap touches): Claude Doc "Scrimble: Scribus to InDesign gap analysis", https://claude.ai/artifact/GcmCnBBdgXikwskqkcSas1 (copy in the Claude Duet project files: scrimble/SCRIBUS_INDESIGN_GAP_2026-12-21.md).
   - Scribus trunk already has: linked frames, paragraph/character/table/cell styles, master pages, sections, footnotes/endnotes, cross-references and text variables (marks), style-based TOC and index, optical margins, OpenType features, colour management, PDF/X-1a/X-3/X-4, preflight checker, Collect for Output, IDML import (spreads, master spreads, stories, styles, tables).
   - Missing for InDesign parity (no code found): GREP styles, nested styles, object styles, book files, conditional text, footnotes spanning columns, balanced columns, variable fonts, liquid/Flex layout, EPUB/HTML export.
@@ -83,6 +83,10 @@ the same kind of UI as InDesign." "Scrap whatever needs to go and do that."
   list into the menu and would duplicate a submenu). Menu keys are unchanged because plugins add items by key.
   extrasManageImages (Links) moved to Window; its enabled state is set by extrasMenuAboutToShow on Window's aboutToShow.
   Portrait: QMenuBar puts menus that don't fit behind its extension button on the right.
+- Slice 3 (Control bar), workspace only: ui/controlbar.* compiled again; scribus.cpp makes it in initToolBars (controlBar is
+  nullptr when the workspace is off, every use is guarded). Two bars: ControlBar (reference point, X, Y, W, H, angle) and
+  textBar() (font family + style, size, 4 alignments, paragraph style). setNarrow() puts textBar on its own row when both
+  don't fit the window width. File/Edit/PDF/View tool bars hidden at start in the workspace (not saved).
 
 ## Where things are
 - master = official Scribus at bd7909c7f (Dec 8, 2026), same files. The ChatGPT WebView editor was deleted (9f83620).
