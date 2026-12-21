@@ -30,6 +30,10 @@ for which a new license (GPL+exception) is in place.
 
 #include "scribusapi.h"
 
+class QBoxLayout;
+class QListView;
+class QTabWidget;
+class QWidget;
 class ScribusProxyStyle;
 
 namespace ScrimbleWorkspace
@@ -70,6 +74,16 @@ namespace ScrimbleWorkspace
 
 	/// Application style sheet: phone sizing (Android) plus workspace colours (when on).
 	SCRIBUS_API QString styleSheet();
+
+	/// True when the screen is taller than it is wide.
+	SCRIBUS_API bool isPortrait();
+	/// Phones in portrait: a side-by-side window (a list or tree beside the settings) becomes one column.
+	/// The row layout turns into a column; side, if given, gets at most maxSidePercent of the screen height.
+	SCRIBUS_API void stackForPortrait(QBoxLayout* row, QWidget* side = nullptr, int maxSidePercent = 35);
+	/// Phones in portrait: a list of sections down the side becomes a sideways strip along the top.
+	SCRIBUS_API void listAsTabStrip(QListView* list);
+	/// Phones: a tab bar scrolls sideways instead of squeezing its tabs.
+	SCRIBUS_API void tabsForPhone(QTabWidget* tabs);
 }
 
 #endif

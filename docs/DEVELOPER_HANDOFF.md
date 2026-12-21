@@ -1,6 +1,6 @@
 # Developer handoff: Scribus Android port (branch android-port)
 
-Last updated: 2026-12-21, 3:11 PM MST (InDesign-style layout slice 8: touch; not built). Previous update: 2026-12-21 (slice 7, page view).
+Last updated: 2026-12-21, 3:12 PM MST (InDesign-style layout slice 9: phone dialogs; all slices pushed, not built). Previous update: 2026-12-21 (slice 8, touch).
 
 ## Goal
 Real Scribus running on Android phones, then an InDesign-style layout: menu bar, toolbox, docked/floating panels,
@@ -107,6 +107,12 @@ the same kind of UI as InDesign." "Scrap whatever needs to go and do that."
 - Slice 8 (touch): ui/scrimbletouch.* made in ScribusView's constructor on phones. The canvas accepts touch events, so Qt no
   longer makes mouse events from touches there: the controller sends them itself (QCoreApplication::sendEvent of
   QMouseEvent to the canvas). Pinch uses ScribusView::zoom(x, y, scale, true), scroll uses ScribusView::scrollBy.
+- Slice 9 (dialogs, phones): preferencesdialog.cpp, stylemanager.cpp, pdfexportdialog.cpp call the ScrimbleWorkspace
+  helpers right after setupUi / the tab widget is made. Orientation is read when the dialog is built.
+  Not done: New Document (owned by the startup fix work); the individual settings pages are still desktop grids
+  (they fit and scroll through AndroidDialogFitter).
+- All 9 slices pushed 2026-12-21 without a compiler: none of this code has been compiled yet. First build will show
+  compile errors to fix. Workspace off (Window > InDesign-Style Workspace, next start) gives Scribus's own layout.
 
 ## Where things are
 - master = official Scribus at bd7909c7f (Dec 8, 2026), same files. The ChatGPT WebView editor was deleted (9f83620).

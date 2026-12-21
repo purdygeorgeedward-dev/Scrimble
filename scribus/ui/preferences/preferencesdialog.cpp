@@ -13,6 +13,7 @@ for which a new license (GPL+exception) is in place.
 #include <QVBoxLayout>
 
 #include "iconmanager.h"
+#include "ui/scrimbleworkspace.h" // ANDROID PORT 2026-12-21
 #include "pluginmanager.h"
 #include "prefs_pane.h"
 #include "prefsmanager.h"
@@ -27,6 +28,10 @@ PreferencesDialog::PreferencesDialog(QWidget* parent, ApplicationPrefs& prefsDat
 	m_Doc(doc)
 {
 	setupUi(this);
+	// ANDROID PORT 2026-12-21: phones in portrait ("Resize everything for phones."): the section list goes along the
+	// top as a sideways strip and the settings get the full width below it (Preferences and Document Setup).
+	ScrimbleWorkspace::stackForPortrait(horizontalLayout);
+	ScrimbleWorkspace::listAsTabStrip(preferencesTypeList);
 
 	exportButton->hide();
 

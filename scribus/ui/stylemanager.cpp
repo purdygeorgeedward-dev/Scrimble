@@ -14,6 +14,7 @@ for which a new license (GPL+exception) is in place.
 #include <QMessageBox>
 
 #include "commonstrings.h"
+#include "ui/scrimbleworkspace.h" // ANDROID PORT 2026-12-21
 #include "fileloader.h"
 #include "prefsfile.h"
 #include "prefsmanager.h"
@@ -40,6 +41,10 @@ StyleManager::StyleManager(QWidget *parent, const char *name)
 	: ScrPaletteBase(parent, name)
 {
 	setupUi(this);
+	// ANDROID PORT 2026-12-21: phones in portrait: the style list above the style's settings, in one column.
+	ScrimbleWorkspace::stackForPortrait(horizontalLayout, styleView, 30);
+	if (ScrimbleWorkspace::isPhone())
+		leftFrame->setMinimumWidth(0);
 	styleView->hideColumn(SHORTCUT_COL);
 	styleView->setSelectionMode(QAbstractItemView::ExtendedSelection);
 	uniqueLabel->hide();

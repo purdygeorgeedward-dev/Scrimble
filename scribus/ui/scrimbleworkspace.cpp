@@ -11,7 +11,13 @@ for which a new license (GPL+exception) is in place.
 #include "scrimbleworkspace.h"
 
 #include <QApplication>
+#include <QBoxLayout>
+#include <QGuiApplication>
+#include <QListView>
+#include <QScreen>
 #include <QStyleHints>
+#include <QTabBar>
+#include <QTabWidget>
 #include <QtGlobal>
 
 #include "prefscontext.h"
@@ -227,6 +233,53 @@ void applyAppearance(ScribusProxyStyle* style)
 	const QString css = styleSheet();
 	if (!css.isEmpty())
 		qApp->setStyleSheet(css);
+}
+
+bool isPortrait()
+{
+	const QScreen* screen = QGuiApplication::primaryScreen();
+	if (screen == nullptr)
+		return false;
+	const QRect avail = screen->availableGeometry();
+	return avail.height() > avail.width();
+}
+
+void stackForPortrait(QBoxLayout* row, QWidget* side, int maxSidePercent)
+{
+	if (row == nullptr || !isPhone() || !isPortrait())
+		return;
+	row->setDirection(QBoxLayout::TopToBottom);
+	if (side != nullptr)
+	{
+		side->setMinimumWidth(0);
+		const QScreen* screen = QGuiApplication::primaryScreen();
+		if (screen != nullptr)
+			side->setMaximumHeight(screen->availableGeometry().height() * maxSidePercent / 100);
+	}
+}
+
+void listAsTabStrip(QListView* list)
+{
+	if (list == nullptr || !isPhone() || !isPortrait())
+		return;
+	list->setFlow(QListView::LeftToRight);
+	list->setWrapping(false);
+	list->setWordWrap(false);
+	list->setSpacing(4);
+	list->setMinimumWidth(0);
+	list->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+	list->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+	list->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+	list->setFixedHeight(touchSize() + 28); // one row of touch-sized sections plus the scroll bar
+}
+
+void tabsForPhone(QTabWidget* tabs)
+{
+	if (tabs == nullptr || !isPhone())
+		return;
+	tabs->setUsesScrollButtons(true);
+	tabs->setElideMode(Qt::ElideNone);
+	tabs->tabBar()->setExpanding(false);
 }
 
 } // namespace ScrimbleWorkspace
