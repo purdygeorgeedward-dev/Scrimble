@@ -593,6 +593,7 @@ set(SCRIBUS_SOURCES
 	ui/scrimbleworkspace.cpp # ANDROID PORT 2026-12-21: Scrimble workspace switch, colours, phone sizing
 	ui/scrimbletoolbox.cpp # ANDROID PORT 2026-12-21: InDesign-style two-column toolbox
 	ui/scrimblepanelstrip.cpp # ANDROID PORT 2026-12-21: InDesign-style panel strip
+	ui/scrimblestatus.cpp # ANDROID PORT 2026-12-21: live preflight dot, parent page in the status bar
 	ui/widgets/color_button.cpp
 	ui/widgets/color_slider.cpp
 	ui/widgets/combo_blendmode.cpp

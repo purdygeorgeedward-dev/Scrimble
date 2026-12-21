@@ -224,6 +224,7 @@ for which a new license (GPL+exception) is in place.
 #include "ui/controlbar.h" // ANDROID PORT 2026-12-21: back on, in the Scrimble workspace only
 #include "ui/scrimbletoolbox.h" // ANDROID PORT 2026-12-21
 #include "ui/scrimblepanelstrip.h" // ANDROID PORT 2026-12-21
+#include "ui/scrimblestatus.h" // ANDROID PORT 2026-12-21
 #include "ui/scrimbleworkspace.h" // ANDROID PORT 2026-12-21
 #include "ui/movepage.h"
 #include "ui/multipleduplicate.h"
@@ -679,6 +680,10 @@ void ScribusMainWindow::setStyleSheet()
 	if (!loadScribusStyleSheet(stylesheet))
 		return;
 	dockManager->setStyleSheet(stylesheet); // style sheet should be enabled when theme manager is implemented to handle color palettes in css file.
+	// ANDROID PORT 2026-12-21: on phones the status bar's controls keep the app's touch sizes (scribus.css sets them
+	// to 20 px high), so its style sheet is not put on them there.
+	if (!ScrimbleWorkspace::isPhone())
+	{
 	layerMenu->setStyleSheet(stylesheet);
 	layerMenu->view()->setIconSize(layerMenu->iconSize());
 	unitSwitcher->setStyleSheet(stylesheet);
@@ -686,6 +691,7 @@ void ScribusMainWindow::setStyleSheet()
 	zoomInToolbarButton->setStyleSheet(stylesheet);
 	zoomOutToolbarButton->setStyleSheet(stylesheet);
 	zoomSpinBox->setStyleSheet(stylesheet);
+	}
 	fileToolBar->setStyleSheet(stylesheet);
 	editToolBar->setStyleSheet(stylesheet);
 	modeToolBar->setStyleSheet(stylesheet);
@@ -1599,6 +1605,9 @@ void ScribusMainWindow::initStatusBar()
 {
 	QFont fo(font());
 	int posi = fo.pointSize() - (ScCore->isWinGUI() ? 1 : 2);
+	// ANDROID PORT 2026-12-21: on phones the status bar keeps the app's font size ("Resize everything for phones.").
+	if (ScrimbleWorkspace::isPhone())
+		posi = fo.pointSize();
 	fo.setPointSize(posi);
 	unitSwitcher = new QComboBox( this );
 	unitSwitcher->setObjectName("unitSwitcher");
@@ -1700,6 +1709,24 @@ void ScribusMainWindow::initStatusBar()
 	statusBar()->addPermanentWidget(unitSwitcher,0);
 	statusBar()->addPermanentWidget(mainWindowProgressBar, 0);
 	connect(statusBar(), SIGNAL(messageChanged(QString)), this, SLOT(setTempStatusBarText(QString)));
+
+	// ANDROID PORT 2026-12-21: Scrimble workspace status bar, as in the mockup: page, zoom, live preflight dot,
+	// layer, parent page. The preflight dot and parent page go after the layer menu.
+	if (ScrimbleWorkspace::isEnabled())
+	{
+		scrimbleStatus = new ScrimbleStatusItems(this, statusBar());
+		scrimbleStatus->setFont(fo);
+		// Status label 0, spacers 1 and 2, zoom 3, page 4, layer 5: insert after the layer menu.
+		statusBar()->insertPermanentWidget(6, scrimbleStatus, 0);
+		// No mouse pointer on a phone: the pointer position labels only take room there.
+		if (ScrimbleWorkspace::isPhone())
+		{
+			mainWindowXPosLabel->hide();
+			mainWindowXPosDataLabel->hide();
+			mainWindowYPosLabel->hide();
+			mainWindowYPosDataLabel->hide();
+		}
+	}
 
 }
 
@@ -2785,6 +2812,8 @@ void ScribusMainWindow::SwitchWin()
 	// controlBar->setDoc(doc); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
 	if (controlBar) // ANDROID PORT 2026-12-21: Scrimble workspace only
 		controlBar->setDoc(doc);
+	if (scrimbleStatus) // ANDROID PORT 2026-12-21: Scrimble workspace only
+		scrimbleStatus->setDoc(doc);
 	if (scrimbleToolbox) // ANDROID PORT 2026-12-21: Scrimble workspace only
 		scrimbleToolbox->setDoc(doc);
 	contentPalette->setDoc(doc);
@@ -2839,6 +2868,8 @@ void ScribusMainWindow::HaveNewDoc()
 	// controlBar->setDoc(doc); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
 	if (controlBar) // ANDROID PORT 2026-12-21: Scrimble workspace only
 		controlBar->setDoc(doc);
+	if (scrimbleStatus) // ANDROID PORT 2026-12-21: Scrimble workspace only
+		scrimbleStatus->setDoc(doc);
 	if (scrimbleToolbox) // ANDROID PORT 2026-12-21: Scrimble workspace only
 		scrimbleToolbox->setDoc(doc);
 	contentPalette->setDoc(doc);
@@ -4420,6 +4451,8 @@ bool ScribusMainWindow::DoFileClose()
 	// controlBar->unsetDoc(); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
 	if (controlBar) // ANDROID PORT 2026-12-21: Scrimble workspace only
 		controlBar->unsetDoc();
+	if (scrimbleStatus) // ANDROID PORT 2026-12-21: Scrimble workspace only
+		scrimbleStatus->unsetDoc();
 	if (scrimbleToolbox) // ANDROID PORT 2026-12-21: Scrimble workspace only
 		scrimbleToolbox->unsetDoc();
 	contentPalette->unsetDoc();
@@ -5125,6 +5158,8 @@ void ScribusMainWindow::slotEditPaste(bool forcePlainText)
 	// controlBar->setDoc(doc); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
 	if (controlBar) // ANDROID PORT 2026-12-21: Scrimble workspace only
 		controlBar->setDoc(doc);
+	if (scrimbleStatus) // ANDROID PORT 2026-12-21: Scrimble workspace only
+		scrimbleStatus->setDoc(doc);
 	if (scrimbleToolbox) // ANDROID PORT 2026-12-21: Scrimble workspace only
 		scrimbleToolbox->setDoc(doc);
 	contentPalette->unsetDoc();

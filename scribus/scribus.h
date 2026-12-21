@@ -91,6 +91,7 @@ class ModeToolBar;
 class ControlBar; // ANDROID PORT 2026-12-21: back on in the Scrimble workspace
 class ScrimbleToolbox; // ANDROID PORT 2026-12-21
 class ScrimblePanelStrip; // ANDROID PORT 2026-12-21
+class ScrimbleStatusItems; // ANDROID PORT 2026-12-21
 class NodePalette;
 class NotesStylesEditor;
 class OutlinePalette;
@@ -255,6 +256,7 @@ public:
 	ControlBar* controlBar {nullptr}; // ANDROID PORT 2026-12-21: Scrimble workspace only, else nullptr
 	ScrimbleToolbox* scrimbleToolbox {nullptr}; // ANDROID PORT 2026-12-21: Scrimble workspace only, else nullptr
 	ScrimblePanelStrip* scrimblePanelStrip {nullptr}; // ANDROID PORT 2026-12-21: Scrimble workspace only, else nullptr
+	ScrimbleStatusItems* scrimbleStatus {nullptr}; // ANDROID PORT 2026-12-21: Scrimble workspace only, else nullptr
 	PDFToolBar* pdfToolBar {nullptr};
 	ViewToolBar* viewToolBar {nullptr};
 	QLabel* mainWindowXPosLabel {nullptr};
