@@ -1,6 +1,6 @@
 # Developer handoff: Scribus Android port (branch android-port)
 
-Last updated: 2026-12-21, 1:00 PM MST (status review, docs only). Previous update: 2026-12-12, 5:12 AM MST.
+Last updated: 2026-12-21, 1:50 PM MST (first APK built, run 7). Previous update: 2026-12-21, 1:00 PM MST.
 
 ## Goal
 Real Scribus running on Android phones, then an InDesign-style layout: menu bar, toolbox, docked/floating panels,
@@ -19,6 +19,20 @@ the same kind of UI as InDesign." "Scrap whatever needs to go and do that."
   - Biggest job: the touch workspace (Scribus is a mouse-and-keyboard Qt Widgets app).
   - Recommended order: APK fix and first phone test; first-run fixes; InDesign-style touch workspace; on-page text editing by touch; live preflight and Package; GREP/nested styles, object styles; IDML testing; books, footnote span, conditional text, variable fonts; later liquid/Flex, EPUB, scripting.
 - UI mockup for discussion (no code): Claude Duet project files, scrimble/mockups/.
+
+## First APK (2026-12-21, build run 7)
+- Owner (Dec 21, 1:14 PM): "Fix everything. Make it work."
+- Fix pushed 3810095 (workflow only): apk target left out of the main build (-DQT_NO_GLOBAL_APK_TARGET_PART_OF_ALL=ON);
+  build/android-package-source made before configure; APK made only in "Make the APK", after the data files are copied in
+  (old APK removed first so it is always rebuilt). -DQT_ANDROID_DEPLOYMENT_TYPE=Debug so Gradle debug-signs it and it installs.
+  Gradle's debug key (~/.android/debug.keystore) is cached under scrimble-debug-keystore-v1, so later builds should install
+  over it while that cache lives (GitHub drops caches unused for 7 days; a new key means uninstall first).
+- Build run 7 (Actions run 50889704822, commit 3810095): SUCCESS in 26 minutes. vcpkg and ccache caches were still there.
+  APK: scrimble-arm64-debug-run7.apk, 187 MB (assets/scribus 83 MB). Artifact scribus-android-apk (id 17476579335),
+  kept until Jan 4, 2027. Android package name is Qt's default org.qtproject.example.scribus_app; launcher label scribus_app.
+- No tags or releases exist in this repo yet.
+- Not yet run on a phone. First things to check: the app opens (first start copies about 83 MB of data files, may take a
+  while), fonts list shows Android fonts, File > New makes a page, save a .sla, PDF export.
 
 ## Where things are
 - master = official Scribus at bd7909c7f (Dec 8, 2026), same files. The ChatGPT WebView editor was deleted (9f83620).
@@ -76,8 +90,9 @@ Linked text frames, paragraph/character styles, master pages, hyphenation, TOC, 
 - Menu bar: kept inside the window on Android (Qt::AA_DontUseNativeMenuBar, main_nix.cpp).
 
 ## Next
-0. (Dec 21) Only the APK packaging step is left to fix; see "Status as of 2026-12-21" above.
-1. Fix build errors until an APK builds.
+0. (Dec 21) Only the APK packaging step is left to fix; see "Status as of 2026-12-21" above. (Done 3810095, run 7 built the APK.)
+1. Fix build errors until an APK builds. (Done Dec 21, run 7.)
+1a. Phone test of the run 7 APK; fix first-run problems it shows.
 2. Package resources (icons, profiles, dicts, swatches, templates) and plugins in the APK; make it start and open a document.
 3. InDesign-style layout.
 
