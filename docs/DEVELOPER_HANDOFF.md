@@ -1,6 +1,6 @@
 # Developer handoff: Scribus Android port (branch android-port)
 
-Last updated: 2026-12-21, 3:12 PM MST (InDesign-style layout slice 9: phone dialogs; all slices pushed, not built). Previous update: 2026-12-21 (slice 8, touch).
+Last updated: 2026-12-21, 3:19 PM MST (compile check of the layout slices: clean; ready for build run 8). Previous update: 2026-12-21 (slice 9).
 
 ## Goal
 Real Scribus running on Android phones, then an InDesign-style layout: menu bar, toolbox, docked/floating panels,
@@ -111,8 +111,9 @@ the same kind of UI as InDesign." "Scrap whatever needs to go and do that."
   helpers right after setupUi / the tab widget is made. Orientation is read when the dialog is built.
   Not done: New Document (owned by the startup fix work); the individual settings pages are still desktop grids
   (they fit and scroll through AndroidDialogFitter).
-- All 9 slices pushed 2026-12-21 without a compiler: none of this code has been compiled yet. First build will show
-  compile errors to fix. Workspace off (Window > InDesign-Style Workspace, next start) gives Scribus's own layout.
+- All 9 slices pushed 2026-12-21. Compile check the same day (desktop Linux, Qt 6.4.2 with a local Qt::ColorScheme shim):
+  all 20 changed .cpp files compile with no errors or warnings. Not checked there: linking, Android-only lines, Qt 6.10.
+  Workspace off (Window > InDesign-Style Workspace, next start) gives Scribus's own layout.
 
 ## Where things are
 - master = official Scribus at bd7909c7f (Dec 8, 2026), same files. The ChatGPT WebView editor was deleted (9f83620).
