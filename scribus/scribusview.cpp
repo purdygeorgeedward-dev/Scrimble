@@ -22,6 +22,8 @@ for which a new license (GPL+exception) is in place.
  ***************************************************************************/
 
 #include "scribusview.h"
+#include "ui/scrimbletouch.h"     // ANDROID PORT 2026-12-21
+#include "ui/scrimbleworkspace.h" // ANDROID PORT 2026-12-21
 
 #include "scconfig.h"
 #include "sclimits.h"
@@ -136,6 +138,10 @@ ScribusView::ScribusView(QWidget* win, ScribusMainWindow* mw, ScribusDoc *doc) :
 	setWidget(m_canvas);
 	// already done by QScrollArea: widget()->installEventFilter(this)
 	installEventFilter(this); // FIXME:av
+	// ANDROID PORT 2026-12-21: touch on phones: one finger = mouse, press and hold = context menu, two fingers = pinch zoom
+	// and scroll (ui/scrimbletouch.cpp). Installed after the canvas is set, so it sees touch events first.
+	if (ScrimbleWorkspace::isPhone())
+		new ScrimbleTouchController(this);
 	setFocusPolicy(Qt::ClickFocus);
 
 	QFont fo(font());
