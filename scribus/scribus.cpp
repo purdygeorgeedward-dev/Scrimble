@@ -2814,6 +2814,9 @@ void ScribusMainWindow::SwitchWin()
 		controlBar->setDoc(doc);
 	if (scrimbleStatus) // ANDROID PORT 2026-12-21: Scrimble workspace only
 		scrimbleStatus->setDoc(doc);
+	// ANDROID PORT 2026-12-21: on phones frames and handles are picked within 12 px of a finger (Scribus default 4 px).
+	if (ScrimbleWorkspace::isPhone() && doc->guidesPrefs().grabRadius < 12)
+		doc->guidesPrefs().grabRadius = 12;
 	if (scrimbleToolbox) // ANDROID PORT 2026-12-21: Scrimble workspace only
 		scrimbleToolbox->setDoc(doc);
 	contentPalette->setDoc(doc);
@@ -2870,6 +2873,9 @@ void ScribusMainWindow::HaveNewDoc()
 		controlBar->setDoc(doc);
 	if (scrimbleStatus) // ANDROID PORT 2026-12-21: Scrimble workspace only
 		scrimbleStatus->setDoc(doc);
+	// ANDROID PORT 2026-12-21: on phones frames and handles are picked within 12 px of a finger (Scribus default 4 px).
+	if (ScrimbleWorkspace::isPhone() && doc->guidesPrefs().grabRadius < 12)
+		doc->guidesPrefs().grabRadius = 12;
 	if (scrimbleToolbox) // ANDROID PORT 2026-12-21: Scrimble workspace only
 		scrimbleToolbox->setDoc(doc);
 	contentPalette->setDoc(doc);
@@ -5160,6 +5166,9 @@ void ScribusMainWindow::slotEditPaste(bool forcePlainText)
 		controlBar->setDoc(doc);
 	if (scrimbleStatus) // ANDROID PORT 2026-12-21: Scrimble workspace only
 		scrimbleStatus->setDoc(doc);
+	// ANDROID PORT 2026-12-21: on phones frames and handles are picked within 12 px of a finger (Scribus default 4 px).
+	if (ScrimbleWorkspace::isPhone() && doc->guidesPrefs().grabRadius < 12)
+		doc->guidesPrefs().grabRadius = 12;
 	if (scrimbleToolbox) // ANDROID PORT 2026-12-21: Scrimble workspace only
 		scrimbleToolbox->setDoc(doc);
 	contentPalette->unsetDoc();

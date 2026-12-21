@@ -12,6 +12,7 @@
 #include "scpaths.h"
 #include "scribusapp.h"
 #include "util.h"
+#include "ui/scrimbleworkspace.h" // ANDROID PORT 2026-12-21
 #include "vgradient.h"
 
 bool loadScribusStyleSheet(QByteArray& stylesheet)
@@ -112,7 +113,10 @@ void drawPointerHandle(QPainter *painter, QPointF pointer, qreal width, QColor b
 
 void drawSelectionHandle(QPainter *painter, QPointF point, QPen pen, qreal scaleFactor, bool isActive)
 {
-	QRectF handleRect(0, 0, 6 / scaleFactor, 6 / scaleFactor);
+	// ANDROID PORT 2026-12-21: large handles for fingers on phones (approved mockup), 6 px elsewhere.
+	// QRectF handleRect(0, 0, 6 / scaleFactor, 6 / scaleFactor);
+	const qreal handleSide = ScrimbleWorkspace::isPhone() ? 14.0 : 6.0;
+	QRectF handleRect(0, 0, handleSide / scaleFactor, handleSide / scaleFactor);
 	handleRect.moveCenter(point);
 
 	QBrush b = QBrush( (isActive) ? pen.color() : Qt::white );

@@ -15,6 +15,7 @@
 
 
 #include "canvasmode.h"
+#include "ui/scrimbleworkspace.h" // ANDROID PORT 2026-12-21
 
 #include "actionmanager.h"
 #include "appmodes.h"
@@ -198,6 +199,52 @@ void CanvasMode::updateViewMode(CanvasViewMode* viewmode)
 	viewmode->drawFramelinksWithContents = false;	
 }
 
+// ANDROID PORT 2026-12-21: InDesign-style threading ports on a selected text frame (Scrimble workspace, approved
+// mockup): an in port near the top-left corner and an out port near the bottom-right corner. A port with a linked
+// frame shows an arrow; an out port whose text does not fit shows a red plus, as in InDesign.
+static void drawScrimbleThreadPorts(QPainter* psx, const QRectF& frame, const PageItem* item, double scale)
+{
+	const double side = (ScrimbleWorkspace::isPhone() ? 16.0 : 10.0) / scale;
+	const double inset = side * 0.6;
+	const QRectF inPort(frame.left() + inset, frame.top() + inset, side, side);
+	const QRectF outPort(frame.right() - inset - side, frame.bottom() - inset - side, side, side);
+	const QColor portColour = ScrimbleWorkspace::selectionColor();
+
+	QPen pen(portColour, 1.0, Qt::SolidLine, Qt::SquareCap, Qt::MiterJoin);
+	pen.setCosmetic(true);
+	psx->save();
+	psx->setRenderHint(QPainter::Antialiasing, true);
+	psx->setPen(pen);
+	psx->setBrush(Qt::white);
+	psx->drawRect(inPort);
+	psx->drawRect(outPort);
+
+	auto drawArrow = [psx, &portColour](const QRectF& r) {
+		QPolygonF arrow;
+		arrow << QPointF(r.left() + r.width() * 0.3, r.top() + r.height() * 0.2)
+			  << QPointF(r.left() + r.width() * 0.8, r.center().y())
+			  << QPointF(r.left() + r.width() * 0.3, r.bottom() - r.height() * 0.2);
+		psx->setPen(Qt::NoPen);
+		psx->setBrush(portColour);
+		psx->drawPolygon(arrow);
+	};
+	if (item->prevInChain() != nullptr)
+		drawArrow(inPort);
+	if (item->nextInChain() != nullptr)
+		drawArrow(outPort);
+	else if (item->frameOverflows())
+	{
+		QPen plus(QColor(0xe0, 0x20, 0x20), 2.0);
+		plus.setCosmetic(true);
+		psx->setPen(plus);
+		const QPointF c = outPort.center();
+		const double arm = side * 0.3;
+		psx->drawLine(QPointF(c.x() - arm, c.y()), QPointF(c.x() + arm, c.y()));
+		psx->drawLine(QPointF(c.x(), c.y() - arm), QPointF(c.x(), c.y() + arm));
+	}
+	psx->restore();
+}
+
 void CanvasMode::drawSelectionHandles(QPainter *psx, QRectF selectionRect, bool insideGroup)
 {
 	double x = selectionRect.x();
@@ -372,6 +419,9 @@ void CanvasMode::drawSelection(QPainter* psx, bool drawHandles)
 					else
 						drawSelectionHandles(psx, QRectF(x, y, w, h));
 				}
+				// ANDROID PORT 2026-12-21: threading ports, Scrimble workspace only
+				if (ScrimbleWorkspace::isEnabled() && currItem->isTextFrame() && !(m_doc->drawAsPreview && !m_doc->editOnPreview))
+					drawScrimbleThreadPorts(psx, QRectF(x, y, w, h), currItem, m_canvas->scale());
 				if (currItem->isWelded())
 				{
 					for (int i = 0 ; i <  currItem->weldList.count(); i++)
@@ -1732,6 +1782,9 @@ void CanvasMode::setStyle()
 	*/
 
 	m_color["frame-selection"]	= PrefsManager::instance().appPrefs.displayPrefs.frameColor;
+	// ANDROID PORT 2026-12-21: InDesign's blue selection in the Scrimble workspace (the saved preference is untouched).
+	if (ScrimbleWorkspace::isEnabled())
+		m_color["frame-selection"] = ScrimbleWorkspace::selectionColor();
 	m_color["frame-group"]		= PrefsManager::instance().appPrefs.displayPrefs.frameGroupColor;
 	m_color["frame"]			= PrefsManager::instance().appPrefs.displayPrefs.frameNormColor;
 	m_color["frame-move"]		= Qt::gray;

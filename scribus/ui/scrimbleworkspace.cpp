@@ -206,6 +206,9 @@ void applyAppearance(ScribusProxyStyle* style)
 		auto& uiPrefs = prefsManager.appPrefs.uiPrefs;
 		if (uiPrefs.paletteFontSize < uiPrefs.applicationFontSize)
 			uiPrefs.paletteFontSize = uiPrefs.applicationFontSize;
+		// Frames and handles are picked within 12 px of a finger (Scribus default 4 px); new documents copy this.
+		if (prefsManager.appPrefs.guidesPrefs.grabRadius < 12)
+			prefsManager.appPrefs.guidesPrefs.grabRadius = 12;
 	}
 
 	if (isEnabled())

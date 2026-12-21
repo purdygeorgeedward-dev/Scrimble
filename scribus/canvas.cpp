@@ -30,6 +30,7 @@
 
 #include "appmodes.h"
 #include "canvas.h"
+#include "ui/scrimbleworkspace.h" // ANDROID PORT 2026-12-21
 #include "canvasmode.h"
 #include "framelinkrouter.h"
 #include "pageitem_textframe.h"
@@ -1816,11 +1817,16 @@ void Canvas::DrawPageMarginsGridSub(ScPainter *p, const ScPage *page)
 	p->setPen(Qt::black, lineWidth, Qt::SolidLine, Qt::FlatCap, Qt::MiterJoin);
 	if (m_doc->guidesPrefs().marginsShown)
 	{
-		p->setPen(m_doc->guidesPrefs().marginColor);
+		// ANDROID PORT 2026-12-21: InDesign's magenta margins in the Scrimble workspace (the document's own margin colour
+		// is kept in the file and used when the workspace is off).
+		// p->setPen(m_doc->guidesPrefs().marginColor);
+		const QColor marginColour = ScrimbleWorkspace::isEnabled() ? ScrimbleWorkspace::marginColor() : m_doc->guidesPrefs().marginColor;
+		p->setPen(marginColour);
 		if (m_doc->marginColored())
 		{
 			p->setFillMode(ScPainter::Solid);
-			p->setBrush(m_doc->guidesPrefs().marginColor);
+			// p->setBrush(m_doc->guidesPrefs().marginColor);
+			p->setBrush(marginColour);
 			p->drawRect(0, 0, pageWidth, page->Margins.top());
 			p->drawRect(0, page->Margins.top(), page->Margins.left(), pageHeight - page->Margins.top());
 			p->drawRect(page->Margins.left(), pageHeight - page->Margins.bottom(), pageWidth - page->Margins.right() - page->Margins.left(), page->Margins.bottom());

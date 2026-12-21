@@ -1,6 +1,6 @@
 # Developer handoff: Scribus Android port (branch android-port)
 
-Last updated: 2026-12-21, 3:08 PM MST (InDesign-style layout slice 6: status bar; not built). Previous update: 2026-12-21 (slice 5, panel strip).
+Last updated: 2026-12-21, 3:09 PM MST (InDesign-style layout slice 7: page view; not built). Previous update: 2026-12-21 (slice 6, status bar).
 
 ## Goal
 Real Scribus running on Android phones, then an InDesign-style layout: menu bar, toolbox, docked/floating panels,
@@ -100,6 +100,10 @@ the same kind of UI as InDesign." "Scrap whatever needs to go and do that."
 - Slice 6 (status bar), workspace only: ui/scrimblestatus.* (member scrimbleStatus) inserted at permanent index 6 in
   initStatusBar(). Live preflight = DocumentChecker::checkPages/Layers/Items/Styles (not checkDocument(), which updates
   marks), debounced 3 s on ScribusDoc::docChanged. Parent page label polled every 700 ms from doc->currentPage().
+- Slice 7 (page view): handles 14 px on phones (util_gui.cpp), grabRadius raised to 12 on phones (applyAppearance for app
+  prefs; scribus.cpp where each document becomes active, which is saved into that document). Workspace: selection colour
+  and margin colour overridden at draw time only; thread ports drawn by drawScrimbleThreadPorts() in canvasmode.cpp
+  (drawing only; tapping a port to thread is not wired yet).
 
 ## Where things are
 - master = official Scribus at bd7909c7f (Dec 8, 2026), same files. The ChatGPT WebView editor was deleted (9f83620).
