@@ -25,7 +25,9 @@ to the COPYING file provided with the program.
 
 #include "dock_manager.h"
 
+#include <QGuiApplication> // ANDROID PORT 2026-12-21
 #include <QMenu>
+#include <QScreen> // ANDROID PORT 2026-12-21
 #include "third_party/Qt-Advanced-Docking-System/src/DockAreaWidget.h"
 #include "ui/docks/dock_centralwidget.h"
 
@@ -40,6 +42,7 @@ to the COPYING file provided with the program.
 #include "ui/outlinepalette.h"
 #include "ui/pagepalette.h"
 #include "ui/propertiespalette.h"
+#include "ui/scrimbleworkspace.h" // ANDROID PORT 2026-12-21
 #include "ui/scrapbookpalette.h"
 #include "ui/symbolpalette.h"
 #include "undogui.h"
@@ -232,7 +235,17 @@ void DockManager::configureDock(CDockWidget *dock)
 	*/
 
 	dock->setMinimumSizeHintMode(CDockWidget::MinimumSizeHintFromDockWidgetMinimumSize);
-	dock->setMinimumWidth(dock->widget()->minimumSizeHint().width());
+	// ANDROID PORT 2026-12-21: on a phone a panel may not be wider than the screen ("Resize everything for phones.").
+	// Its contents scroll instead.
+	// dock->setMinimumWidth(dock->widget()->minimumSizeHint().width());
+	int dockMinWidth = dock->widget()->minimumSizeHint().width();
+	if (ScrimbleWorkspace::isPhone())
+	{
+		const QScreen* screen = QGuiApplication::primaryScreen();
+		if (screen != nullptr)
+			dockMinWidth = qMin(dockMinWidth, screen->availableGeometry().width() * 9 / 10);
+	}
+	dock->setMinimumWidth(dockMinWidth);
 	connect( dock, &CDockWidget::viewToggled, this, &DockManager::restoreHiddenWorkspace);
 }
 

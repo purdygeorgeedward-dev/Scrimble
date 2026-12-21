@@ -19,6 +19,7 @@
 
 #include "prefsmanager.h"
 #include "scribus.h"
+#include "ui/scrimbleworkspace.h" // ANDROID PORT 2026-12-21
 #include "ui/widgets/color_slider.h"
 #include "util_gui.h"
 
@@ -263,7 +264,9 @@ bool ScribusProxyStyle::eventFilter(QObject *object, QEvent *event)
 {
 	if (object == qApp && event->type() == QEvent::ThemeChange)
 	{
-		if (PrefsManager::instance().appPrefs.uiPrefs.stylePalette == "auto" && !blockRefresh)
+		// ANDROID PORT 2026-12-21: the Scrimble workspace keeps its own palette when the system theme changes.
+		// if (PrefsManager::instance().appPrefs.uiPrefs.stylePalette == "auto" && !blockRefresh)
+		if (PrefsManager::instance().appPrefs.uiPrefs.stylePalette == "auto" && !blockRefresh && !ScrimbleWorkspace::isEnabled())
 			setApplicationTheme(ScribusProxyStyle::ApplicationTheme::System);
 
 		return true;
@@ -339,4 +342,40 @@ void ScribusProxyStyle::setApplicationTheme(ApplicationTheme theme)
 
 	blockRefresh = false;
 #endif
+}
+
+// ANDROID PORT 2026-12-21: phone sizing ("Resize everything for phones."). Scroll bars, check boxes, radio buttons,
+// icons, sliders and splitters get touch sizes here, so the base style still draws them natively.
+int ScribusProxyStyle::pixelMetric(QStyle::PixelMetric metric, const QStyleOption *option, const QWidget *widget) const
+{
+	if (ScrimbleWorkspace::isPhone())
+	{
+		switch (metric)
+		{
+		case PM_ScrollBarExtent:
+			return 14;
+		case PM_IndicatorWidth:
+		case PM_IndicatorHeight:
+		case PM_ExclusiveIndicatorWidth:
+		case PM_ExclusiveIndicatorHeight:
+			return 24;
+		case PM_ToolBarIconSize:
+			return 28;
+		case PM_SmallIconSize:
+		case PM_ButtonIconSize:
+			return 22;
+		case PM_SliderThickness:
+			return 28;
+		case PM_SliderLength:
+			return 24;
+		case PM_SplitterWidth:
+		case PM_DockWidgetSeparatorExtent:
+			return 12;
+		case PM_TabBarScrollButtonWidth:
+			return 36;
+		default:
+			break;
+		}
+	}
+	return QProxyStyle::pixelMetric(metric, option, widget);
 }

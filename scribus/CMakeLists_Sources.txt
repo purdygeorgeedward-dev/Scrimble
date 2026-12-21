@@ -589,6 +589,7 @@ set(SCRIBUS_SOURCES
 	ui/docks/dock_centralwidget.cpp
 	ui/docks/dock_panelbase.cpp
 	ui/factories/scribusproxystyle.cpp
+	ui/scrimbleworkspace.cpp # ANDROID PORT 2026-12-21: Scrimble workspace switch, colours, phone sizing
 	ui/widgets/color_button.cpp
 	ui/widgets/color_slider.cpp
 	ui/widgets/combo_blendmode.cpp

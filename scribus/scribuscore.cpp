@@ -54,6 +54,7 @@ for which a new license (GPL+exception) is in place.
 #include "ui/fsw/firststartwizard.h"
 #include "ui/splash.h"
 #include "ui/factories/scribusproxystyle.h"
+#include "ui/scrimbleworkspace.h" // ANDROID PORT 2026-12-21
 #include "undomanager.h"
 #include "util_debug.h"
 #include "util_ghostscript.h"
@@ -297,6 +298,10 @@ int ScribusCore::initCoreServices(bool showSplash, bool showProfileInfo)
 	if (m_SplashScreen && (stylePalette == "dark" || stylePalette == "light"))
 		m_SplashScreen->setPixmap(scaledSplashPixmap());
 #endif
+
+	// ANDROID PORT 2026-12-21: phone sizing on Android, and the colours of the InDesign-style workspace when it is on.
+	// Done before the icons and the main window are made, so both follow it.
+	ScrimbleWorkspace::applyAppearance(scStyle);
 
 	qApp->installEventFilter(scStyle);
 

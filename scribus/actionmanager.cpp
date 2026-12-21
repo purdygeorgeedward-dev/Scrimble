@@ -1030,6 +1030,10 @@ void ActionManager::initWindowsMenuActions()
 	name = "specialToggleAllPalettes";
 	scrActions->insert(name, new ScrAction("", defaultKey(name), mainWindow));
 	connect( (*scrActions)["specialToggleAllPalettes"], SIGNAL(triggered()), mainWindow, SLOT(ToggleAllPalettes()) );
+	// ANDROID PORT 2026-12-21: switch between Scrimble's InDesign-style workspace and Scribus's own layout (next start).
+	name = "windowsScrimbleWorkspace";
+	scrActions->insert(name, new ScrAction("", defaultKey(name), mainWindow));
+	(*scrActions)[name]->setToggleAction(true);
 }
 
 void ActionManager::initScriptMenuActions()
@@ -1859,6 +1863,7 @@ void ActionManager::languageChange()
 	(*scrActions)["windowsCascade"]->setText( tr("&Cascade"));
 	(*scrActions)["windowsTile"]->setText( tr("&Tile"));
 	(*scrActions)["specialToggleAllPalettes"]->setTexts( tr("Toggle Palettes"));
+	(*scrActions)["windowsScrimbleWorkspace"]->setTexts( tr("InDesign-Style Workspace")); // ANDROID PORT 2026-12-21
 
 	//Help Menu
 	(*scrActions)["helpAboutScribus"]->setTexts( tr("&About Scribus"));
@@ -2498,6 +2503,7 @@ void ActionManager::createDefaultMenus()
 		<< "windowsCascade"
 		<< "windowsTile"
 		<< "specialToggleAllPalettes"
+		<< "windowsScrimbleWorkspace" // ANDROID PORT 2026-12-21
 		<< "toolsProperties"
 		<< "toolsContent"
 		<< "toolsOutline"

@@ -1,0 +1,229 @@
+/*
+For general Scribus (>=1.3.2) copyright and licensing information please refer
+to the COPYING file provided with the program. Following this notice may exist
+a copyright and/or license notice that predates the release of Scribus 1.3.2
+for which a new license (GPL+exception) is in place.
+*/
+/***************************************************************************
+    scrimbleworkspace.cpp - Scrimble's InDesign-style workspace (ANDROID PORT 2026-12-21)
+ ***************************************************************************/
+
+#include "scrimbleworkspace.h"
+
+#include <QApplication>
+#include <QStyleHints>
+#include <QtGlobal>
+
+#include "prefscontext.h"
+#include "prefsfile.h"
+#include "prefsmanager.h"
+#include "ui/factories/scribusproxystyle.h"
+
+namespace
+{
+	const char* const prefsContextName = "scrimble";
+	const char* const prefsKeyWorkspace = "indesignWorkspace";
+
+	bool defaultEnabled()
+	{
+#if defined(Q_OS_ANDROID)
+		return true;
+#else
+		return false;
+#endif
+	}
+
+	QString cssColor(const QColor& c)
+	{
+		return c.name(QColor::HexRgb);
+	}
+}
+
+namespace ScrimbleWorkspace
+{
+
+bool enabledOnNextStart()
+{
+	PrefsFile* prefsFile = PrefsManager::instance().prefsFile;
+	if (prefsFile == nullptr)
+		return defaultEnabled();
+	PrefsContext* context = prefsFile->getContext(prefsContextName);
+	if (context == nullptr)
+		return defaultEnabled();
+	return context->getBool(prefsKeyWorkspace, defaultEnabled());
+}
+
+void setEnabledOnNextStart(bool enabled)
+{
+	PrefsFile* prefsFile = PrefsManager::instance().prefsFile;
+	if (prefsFile == nullptr)
+		return;
+	PrefsContext* context = prefsFile->getContext(prefsContextName);
+	if (context != nullptr)
+		context->set(prefsKeyWorkspace, enabled);
+}
+
+bool isEnabled()
+{
+	// Read once, so the whole run uses one layout even if the switch changes.
+	static int state = -1;
+	if (state < 0)
+	{
+		const QByteArray env = qgetenv("SCRIMBLE_WORKSPACE");
+		if (env == "0" || env == "1")
+			state = (env == "1") ? 1 : 0;
+		else
+			state = enabledOnNextStart() ? 1 : 0;
+	}
+	return state == 1;
+}
+
+bool isPhone()
+{
+#if defined(Q_OS_ANDROID)
+	return true;
+#else
+	// For checking the phone sizing on a desktop: SCRIMBLE_PHONE=1
+	static const bool forced = (qgetenv("SCRIMBLE_PHONE") == "1");
+	return forced;
+#endif
+}
+
+int touchSize()
+{
+	return isPhone() ? 40 : 28;
+}
+
+int fieldHeight()
+{
+	return isPhone() ? 36 : 24;
+}
+
+QColor chromeColor()     { return QColor(0x4f, 0x53, 0x78); }
+QColor controlBarColor() { return QColor(0x45, 0x47, 0x5c); }
+QColor panelStripColor() { return QColor(0x3b, 0x3d, 0x55); }
+QColor fieldColor()      { return QColor(0x2e, 0x30, 0x45); }
+QColor canvasColor()     { return QColor(0x40, 0x40, 0x40); }
+QColor accentColor()     { return QColor(0xff, 0x76, 0x00); }
+QColor textColor()       { return QColor(0xec, 0xee, 0xf8); }
+QColor selectionColor()  { return QColor(0x29, 0xab, 0xe2); }
+QColor marginColor()     { return QColor(0xd6, 0x33, 0xd6); }
+
+QPalette palette()
+{
+	const QColor text = textColor();
+	const QColor disabledText(0x85, 0x88, 0xa6);
+
+	QPalette p;
+	p.setColor(QPalette::Window, chromeColor());
+	p.setColor(QPalette::WindowText, text);
+	p.setColor(QPalette::Base, fieldColor());
+	p.setColor(QPalette::AlternateBase, panelStripColor());
+	p.setColor(QPalette::Button, controlBarColor());
+	p.setColor(QPalette::ButtonText, text);
+	p.setColor(QPalette::Text, text);
+	p.setColor(QPalette::BrightText, Qt::white);
+	p.setColor(QPalette::Light, QColor(0x6c, 0x70, 0x9a));
+	p.setColor(QPalette::Midlight, QColor(0x5d, 0x61, 0x89));
+	p.setColor(QPalette::Mid, panelStripColor());
+	p.setColor(QPalette::Dark, QColor(0x2a, 0x2c, 0x3e));
+	p.setColor(QPalette::Shadow, QColor(0x15, 0x16, 0x1f));
+	p.setColor(QPalette::Highlight, accentColor());
+	p.setColor(QPalette::HighlightedText, QColor(0x1a, 0x1a, 0x1a));
+	p.setColor(QPalette::Link, accentColor());
+	p.setColor(QPalette::LinkVisited, QColor(0xd9, 0x66, 0x1a));
+	p.setColor(QPalette::ToolTipBase, QColor(0x2a, 0x2c, 0x3e));
+	p.setColor(QPalette::ToolTipText, text);
+	p.setColor(QPalette::PlaceholderText, QColor(0x9a, 0x9d, 0xb8));
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 6, 0))
+	p.setColor(QPalette::Accent, accentColor());
+#endif
+	p.setColor(QPalette::Disabled, QPalette::Text, disabledText);
+	p.setColor(QPalette::Disabled, QPalette::WindowText, disabledText);
+	p.setColor(QPalette::Disabled, QPalette::ButtonText, disabledText);
+	p.setColor(QPalette::Disabled, QPalette::Highlight, QColor(0x6b, 0x6e, 0x8c));
+	p.setColor(QPalette::Disabled, QPalette::Base, chromeColor());
+	return p;
+}
+
+QString styleSheet()
+{
+	QString css;
+	const QString touch = QString::number(touchSize());
+	const QString field = QString::number(fieldHeight());
+
+	if (isPhone())
+	{
+		// Phone sizing for every window, dialog, panel, menu and tool bar.
+		// Sizes are logical pixels; Qt scales them by the screen density.
+		// Scroll bars, check boxes, radio buttons, icons and sliders are sized in
+		// ScribusProxyStyle::pixelMetric() so their native drawing is kept.
+		css += QString(
+			"QMenuBar::item { padding: 8px 12px; background: transparent; }\n"
+			"QMenuBar::item:selected, QMenuBar::item:pressed { background: palette(highlight); color: palette(highlighted-text); }\n"
+			"QMenu { background: palette(window); border: 1px solid palette(dark); }\n"
+			"QMenu::item { padding: 10px 32px 10px 32px; }\n"
+			"QMenu::item:selected { background: palette(highlight); color: palette(highlighted-text); }\n"
+			"QMenu::item:disabled { color: palette(mid); }\n"
+			"QMenu::separator { height: 1px; background: palette(mid); margin: 4px 8px; }\n"
+			"QToolButton { min-width: %1px; min-height: %1px; }\n"
+			"QPushButton { min-height: %2px; min-width: 72px; }\n"
+			"QComboBox, QFontComboBox, QSpinBox, QDoubleSpinBox, QLineEdit, QDateEdit, QTimeEdit, QDateTimeEdit { min-height: %2px; }\n"
+			"QComboBox QAbstractItemView { min-width: 160px; }\n"
+			"QCheckBox, QRadioButton { min-height: 32px; spacing: 10px; }\n"
+			"QTabBar::tab { min-height: 36px; min-width: 48px; padding: 0px 14px; border: none; background: palette(button); color: palette(button-text); }\n"
+			"QTabBar::tab:selected { background: palette(window); border-bottom: 3px solid palette(highlight); }\n"
+			"QToolTip { padding: 6px; }\n"
+		).arg(touch, field);
+	}
+
+	if (isEnabled())
+	{
+		// Colours of the approved mockup on the main window's bars.
+		css += QString(
+			"QMenuBar { background: %1; color: %2; }\n"
+			"QToolBar { background: %3; border: none; spacing: 4px; padding: 2px; }\n"
+			"QToolBar QToolButton { background: transparent; border: none; border-radius: 6px; }\n"
+			"QToolBar QToolButton:hover { background: %4; }\n"
+			"QToolBar QToolButton:checked, QToolBar QToolButton:pressed { background: %5; }\n"
+			"QStatusBar { background: %1; color: %2; }\n"
+			"QStatusBar::item { border: none; }\n"
+			"QMdiArea QTabBar::tab { background: %3; }\n"
+			"QMdiArea QTabBar::tab:selected { background: %1; border-bottom: 3px solid %6; }\n"
+		).arg(cssColor(chromeColor()), cssColor(textColor()), cssColor(controlBarColor()),
+			  cssColor(panelStripColor()), cssColor(fieldColor()), cssColor(accentColor()));
+	}
+	return css;
+}
+
+void applyAppearance(ScribusProxyStyle* style)
+{
+	PrefsManager& prefsManager = PrefsManager::instance();
+	if (isPhone())
+	{
+		// Scribus draws its panels in a smaller font than the rest of the app (10 pt by default);
+		// on a phone that is too small to read, so panels use the app's font size.
+		auto& uiPrefs = prefsManager.appPrefs.uiPrefs;
+		if (uiPrefs.paletteFontSize < uiPrefs.applicationFontSize)
+			uiPrefs.paletteFontSize = uiPrefs.applicationFontSize;
+	}
+
+	if (isEnabled())
+	{
+		// Fusion draws the same on every system and takes the mockup's palette fully.
+		if (style != nullptr)
+			style->setBaseStyleName("Fusion");
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 8, 0))
+		// Dark scheme, so Scribus picks its light-on-dark icons.
+		QApplication::styleHints()->setColorScheme(Qt::ColorScheme::Dark);
+#endif
+		qApp->setPalette(palette());
+		prefsManager.appPrefs.displayPrefs.scratchColor = canvasColor();
+	}
+
+	const QString css = styleSheet();
+	if (!css.isEmpty())
+		qApp->setStyleSheet(css);
+}
+
+} // namespace ScrimbleWorkspace

@@ -221,6 +221,7 @@ for which a new license (GPL+exception) is in place.
 #include "ui/mergedoc.h"
 #include "ui/modetoolbar.h"
 // #include "ui/controlbar.h" // ANDROID PORT 2026-12-11 (InDesign-style Control bar, put off 2026-12-12)
+#include "ui/scrimbleworkspace.h" // ANDROID PORT 2026-12-21
 #include "ui/movepage.h"
 #include "ui/multipleduplicate.h"
 #include "ui/newdocdialog.h"
@@ -418,6 +419,20 @@ int ScribusMainWindow::initScMW(bool primaryMainWindow)
 	initMdiArea();
 	initMenuBar();
 	createMenuBar();
+	// ANDROID PORT 2026-12-21: Window > InDesign-Style Workspace. Saved now, used from the next start.
+	{
+		ScrAction* workspaceAction = scrActions["windowsScrimbleWorkspace"];
+		workspaceAction->blockSignals(true);
+		workspaceAction->setChecked(ScrimbleWorkspace::enabledOnNextStart());
+		workspaceAction->blockSignals(false);
+		connect(workspaceAction, &QAction::toggled, this, [this](bool on) {
+			ScrimbleWorkspace::setEnabledOnNextStart(on);
+			m_prefsManager.prefsFile->write();
+			ScMessageBox::information(this, tr("Workspace"),
+				on ? tr("The InDesign-style workspace will be used from the next start of Scrimble.")
+				   : tr("Scribus's own layout will be used from the next start of Scrimble."));
+		});
+	}
 	initToolBars();
 	ScCore->pluginManager->setupPluginActions(this);
 	ScCore->pluginManager->enableOnlyStartupPluginActions(this);
@@ -935,7 +950,10 @@ void ScribusMainWindow::initMdiArea()
 	mdiArea = new QMdiArea(this);
 	mdiArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
 	mdiArea->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-	if (m_prefsManager.appPrefs.uiPrefs.useTabs)
+	// ANDROID PORT 2026-12-21: documents are tabs, as in InDesign, in the Scrimble workspace and on phones
+	// (a phone has no room for floating document windows).
+	// if (m_prefsManager.appPrefs.uiPrefs.useTabs)
+	if (m_prefsManager.appPrefs.uiPrefs.useTabs || ScrimbleWorkspace::isEnabled() || ScrimbleWorkspace::isPhone())
 	{
 		mdiArea->setViewMode(QMdiArea::TabbedView);
 		mdiArea->setTabsClosable(true);
@@ -1429,6 +1447,7 @@ void ScribusMainWindow::addDefaultWindowMenuItems()
 	scrMenuMgr->addMenuItemString("windowsCascade", "Windows");
 	scrMenuMgr->addMenuItemString("windowsTile", "Windows");
 	scrMenuMgr->addMenuItemString("specialToggleAllPalettes", "Windows");
+	scrMenuMgr->addMenuItemString("windowsScrimbleWorkspace", "Windows"); // ANDROID PORT 2026-12-21
 	scrMenuMgr->addMenuItemString("SEPARATOR", "Windows");
 	scrMenuMgr->addMenuItemString("toolsProperties", "Windows");
 	scrMenuMgr->addMenuItemString("toolsContent", "Windows");
@@ -6685,7 +6704,9 @@ void ScribusMainWindow::slotPrefsOrg()
 		QApplication::setFont(apf);
 	}
 	emit UpdateRequest(reqDefFontListUpdate);
-	if (m_prefsManager.appPrefs.uiPrefs.useTabs)
+	// ANDROID PORT 2026-12-21: tabs always in the Scrimble workspace and on phones (see initMdiArea).
+	// if (m_prefsManager.appPrefs.uiPrefs.useTabs)
+	if (m_prefsManager.appPrefs.uiPrefs.useTabs || ScrimbleWorkspace::isEnabled() || ScrimbleWorkspace::isPhone())
 	{
 		mdiArea->setViewMode(QMdiArea::TabbedView);
 		mdiArea->setTabsClosable(true);

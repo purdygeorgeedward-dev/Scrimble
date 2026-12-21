@@ -1,6 +1,6 @@
 # Developer handoff: Scribus Android port (branch android-port)
 
-Last updated: 2026-12-21, 2:50 PM MST (first phone test, dialog fit fix, not built). Previous update: 2026-12-21, 2:48 PM MST (README written).
+Last updated: 2026-12-21, 2:57 PM MST (InDesign-style layout slice 1: switch, colours, phone sizing; not built). Previous update: 2026-12-21, 2:50 PM MST (first phone test, dialog fit fix, not built).
 
 ## Goal
 Real Scribus running on Android phones, then an InDesign-style layout: menu bar, toolbox, docked/floating panels,
@@ -52,6 +52,31 @@ the same kind of UI as InDesign." "Scrap whatever needs to go and do that."
   Author George Edward Purdy (Purdy Design is his DBA, not credited as the app's maker).
 - Scribus's own README.md moved to docs/README_UPSTREAM.md (git mv, not deleted). The plain README file is Scribus's and untouched.
 - Keep README.md in step with status changes (new builds, layout switched on, app name/package changed, releases).
+
+## InDesign-style layout, phone sizing (started 2026-12-21)
+- Owner, Dec 21: "The layouts look great." (mockups in the Claude Duet project files, scrimble/mockups/2026-12-21_scrimble-indesign-layout_*.png),
+  then "Start grinding your way through it." and "Resize everything for phones."
+- Work goes in 9 slices, each pushed to android-port with [skip ci]; no build until the owner asks:
+  1. Switch, colours, phone sizing (done 2:57 PM, see below)
+  2. Menu bar: File Edit Layout Type Object Table View Window Help (regrouping Scribus's menus, nothing removed)
+  3. Control bar (ui/controlbar.*, written Dec 11) back on, plus style, paragraph style, justify, grid button
+  4. Two-column toolbox in InDesign order, long-press flyouts, fill/stroke swatch, undo
+  5. Right-edge panel strip: Pages, Layers, Links, Stroke, Swatches, Styles, Properties, TOC, Preflight; beside the page in landscape, bottom sheet in portrait
+  6. Status bar: spread, zoom, live preflight dot, layer, parent page
+  7. Page view: large handles, magenta margins, thread ports
+  8. Touch: pinch zoom, two-finger pan, long-press menus
+  9. Phone layouts (single column) for New Document, Document Setup, Preferences, Style Manager, PDF Export
+     (on top of AndroidDialogFitter in scribusapp.cpp, which already fits any oversized dialog)
+- Slice 1 code: scribus/ui/scrimbleworkspace.h/.cpp (namespace ScrimbleWorkspace).
+  - isEnabled(): read once per run. Env SCRIMBLE_WORKSPACE=0/1, else prefs context "scrimble" key "indesignWorkspace",
+    else on for Android, off elsewhere. Window > InDesign-Style Workspace (action windowsScrimbleWorkspace) saves the switch
+    for the next start. With it off, Scribus's own layout and colours are used (phone sizing stays on Android).
+  - isPhone(): Android (or SCRIMBLE_PHONE=1 on desktop for testing). touchSize() 40 px, fieldHeight() 36 px (logical px).
+  - applyAppearance(), called in ScribusCore::initCoreServices before icons and the main window: Fusion, dark scheme,
+    mockup palette and scratch (canvas) colour when on; app style sheet; panel font size = app font size on phones.
+  - ScribusProxyStyle::pixelMetric: phone sizes for scroll bars, indicators, icons, sliders, splitters.
+  - Documents always tabbed on phones and in the workspace (initMdiArea and the prefs-change path in scribus.cpp).
+  - dock_manager.cpp configureDock: on phones a panel's minimum width is capped at 90% of the screen.
 
 ## Where things are
 - master = official Scribus at bd7909c7f (Dec 8, 2026), same files. The ChatGPT WebView editor was deleted (9f83620).
