@@ -11,7 +11,7 @@ By George Edward Purdy. Built on the work of the Scribus Team (see [Credits and 
 - **First APK:** build run 7, December 21, 2026 (`scrimble-arm64-debug-run7.apk`, about 187 MB, arm64, debug-signed).
 - **What's inside:** Scribus 1.7.5 trunk (official Scribus at bd7909c7f, December 8, 2026) with every plugin except the
   Python Scripter, running Scribus's own interface.
-- **InDesign-style layout:** written (Control bar, panels on the right edge, in-window menu bar) but switched off for now.
+- **InDesign-style workspace:** on by default on Android (Window > InDesign-Style Workspace switches it, from the next start): menu bar File, Edit, Layout, Type, Object, Table, View, Window, Help; Control bar; two-column toolbox; panel strip on the right edge; status bar with live preflight; touch gestures and phone-sized controls everywhere. Not yet built or tested on a phone.
 - **App name and package:** still Qt's defaults (`scribus_app`, `org.qtproject.example.scribus_app`).
 - **Releases:** none yet. APKs come from the build workflow (see below).
 
