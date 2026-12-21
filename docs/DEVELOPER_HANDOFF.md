@@ -1,6 +1,6 @@
 # Developer handoff: Scribus Android port (branch android-port)
 
-Last updated: 2026-12-21, 3:04 PM MST (InDesign-style layout slice 4: toolbox; not built). Previous update: 2026-12-21 (slice 3, Control bar).
+Last updated: 2026-12-21, 3:07 PM MST (InDesign-style layout slice 5: panel strip; not built). Previous update: 2026-12-21 (slice 4, toolbox).
 
 ## Goal
 Real Scribus running on Android phones, then an InDesign-style layout: menu bar, toolbox, docked/floating panels,
@@ -92,6 +92,11 @@ the same kind of UI as InDesign." "Scrap whatever needs to go and do that."
   turns on takes the slot). ModeToolBar still exists but hidden: canvas code reads its SubMode/ShapeVals and it puts the
   shape picker menu on toolsInsertShape. Swatch reads fillColor()/lineColor() of the first selected item, else
   itemToolPrefs().shapeFillColor/shapeLineColor; tap triggers toolsProperties.
+- Slice 5 (panel strip), workspace only: ui/scrimblepanelstrip.* (member scrimblePanelStrip; setupPanels() after
+  dockManager->initWorkspaces()). Panel entries are ADS dock widgets moved into one panel area made on first open with
+  addDockWidget(Right or Bottom); other panels join it as tabs. Orientation = window height > width. Command entries
+  trigger extrasManageImages, editColorsAndFills, editStyles, extrasGenerateTableOfContents, toolsPreflightVerifier.
+  Scribus has no Swatches/Styles/TOC/Links docks: those are dialogs for now (dock versions would be new work).
 
 ## Where things are
 - master = official Scribus at bd7909c7f (Dec 8, 2026), same files. The ChatGPT WebView editor was deleted (9f83620).

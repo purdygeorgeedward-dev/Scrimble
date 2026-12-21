@@ -223,6 +223,7 @@ for which a new license (GPL+exception) is in place.
 // #include "ui/controlbar.h" // ANDROID PORT 2026-12-11 (InDesign-style Control bar, put off 2026-12-12)
 #include "ui/controlbar.h" // ANDROID PORT 2026-12-21: back on, in the Scrimble workspace only
 #include "ui/scrimbletoolbox.h" // ANDROID PORT 2026-12-21
+#include "ui/scrimblepanelstrip.h" // ANDROID PORT 2026-12-21
 #include "ui/scrimbleworkspace.h" // ANDROID PORT 2026-12-21
 #include "ui/movepage.h"
 #include "ui/multipleduplicate.h"
@@ -453,6 +454,8 @@ int ScribusMainWindow::initScMW(bool primaryMainWindow)
 		ScCore->setSplashStatus( tr("Initializing Workspaces") );
 	initPalettes();
 	dockManager->initWorkspaces();
+	if (scrimblePanelStrip) // ANDROID PORT 2026-12-21: Scrimble workspace only
+		scrimblePanelStrip->setupPanels(dockManager);
 
 	viewToolBar->previewQualitySwitcher->setCurrentIndex(m_prefsManager.appPrefs.itemToolPrefs.imageLowResType);
 	if (primaryMainWindow)
@@ -658,6 +661,9 @@ void ScribusMainWindow::initToolBars()
 		// its shape and polygon settings are used by the canvas).
 		scrimbleToolbox = new ScrimbleToolbox(this);
 		addToolBar(Qt::LeftToolBarArea, scrimbleToolbox);
+		// Panel strip on the right edge; its panels are hooked up after the workspaces exist (setupMainWindow).
+		scrimblePanelStrip = new ScrimblePanelStrip(this);
+		addToolBar(Qt::RightToolBarArea, scrimblePanelStrip);
 	}
 	connect(modeToolBar, SIGNAL(visibilityChanged(bool)), scrActions["toolsToolbarTools"], SLOT(setChecked(bool)));
 	connect(scrActions["toolsToolbarPDF"], SIGNAL(toggled(bool)), pdfToolBar, SLOT(setVisible(bool)));

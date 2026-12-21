@@ -251,6 +251,24 @@ void DockManager::configureDock(CDockWidget *dock)
 
 void DockManager::createDefaultWorkspace()
 {
+	// ANDROID PORT 2026-12-21: Scrimble workspace (approved mockup, Dec 21, 2026). Every panel goes into one area on the
+	// right and starts closed; the panel strip on the right edge (ui/scrimblepanelstrip.cpp) opens one at a time,
+	// beside the page in landscape or as a sheet along the bottom in portrait. The Window menu still opens any panel.
+	if (ScrimbleWorkspace::isEnabled())
+	{
+		auto *areaCenter = dockCenter->dockAreaWidget();
+		auto *areaPanels = addDockWidget(RightDockWidgetArea, propertiesPalette, areaCenter);
+		const QList<CDockWidget*> others = { contentPalette, pagePalette, layerPalette, alignDistributePalette, outlinePalette,
+											 scrapbookPalette, symbolPalette, inlinePalette, bookPalette, undoPalette };
+		for (CDockWidget* dock : others)
+			addDockWidgetTabToArea(dock, areaPanels);
+		propertiesPalette->closeDockWidget();
+		for (CDockWidget* dock : others)
+			dock->closeDockWidget();
+		this->addPerspective("Default");
+		return;
+	}
+
 // ANDROID PORT 2026-12-12: original Scribus default layout, back in use (InDesign-style layout put off by the owner).
 // #if 0 // ANDROID PORT 2026-12-11: original Scribus default layout, kept for reference. Replaced by the InDesign-style layout below.
 	/************************************************************
