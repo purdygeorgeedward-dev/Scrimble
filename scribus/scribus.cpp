@@ -1410,10 +1410,103 @@ void ScribusMainWindow::initMenuBar()
 	scrMenuMgr->addMenuItemString("helpAboutScribus", "Help");
 	scrMenuMgr->addMenuItemString("helpAboutPlugins", "Help");
 	scrMenuMgr->addMenuItemString("helpAboutQt", "Help");
+
+	// ANDROID PORT 2026-12-21: Scrimble workspace menu bar, as in the approved mockup:
+	// File Edit Layout Type Object Table View Window Help.
+	// Scribus's own menus are regrouped, nothing is removed. The menu keys stay the same, because plugins
+	// add their items to menus by key (pluginmanager.cpp rebuilds File, Edit, Insert, Item, Page, ItemTable, Extras).
+	//   Layout = Scribus's Page menu, plus master pages, table of contents and document updates.
+	//   Type   = new menu: styles, text features, links, case, special characters, marks, hyphenation.
+	//   Object = Scribus's Item menu (without the text submenus), with Insert as its first submenu.
+	//   Window = Scribus's Windows menu, plus Links (picture manager).
+	//   Scribus's Extras menu is Layout > Utilities.
+	if (ScrimbleWorkspace::isEnabled())
+	{
+		// Edit: styles and marks go to Type, master pages to Layout.
+		scrMenuMgr->removeMenuItemString("editStyles", "Edit");
+		scrMenuMgr->removeMenuItemString("editMarks", "Edit");
+		scrMenuMgr->removeMenuItemString("editNotesStyles", "Edit");
+		scrMenuMgr->removeMenuItemString("editMasterPages", "Edit");
+
+		// Layout
+		scrMenuMgr->setText("Page", tr("&Layout"));
+		scrMenuMgr->addMenuItemString("SEPARATOR", "Page");
+		scrMenuMgr->addMenuItemString("editMasterPages", "Page");
+		scrMenuMgr->addMenuItemString("SEPARATOR", "Page");
+		scrMenuMgr->removeMenuItemString("extrasGenerateTableOfContents", "Extras");
+		scrMenuMgr->removeMenuItemString("itemUpdateMarks", "Extras");
+		scrMenuMgr->removeMenuItemString("extrasUpdateDocument", "Extras");
+		scrMenuMgr->addMenuItemString("extrasGenerateTableOfContents", "Page");
+		scrMenuMgr->addMenuItemString("itemUpdateMarks", "Page");
+		scrMenuMgr->addMenuItemString("extrasUpdateDocument", "Page");
+		// Scribus's Extras menu (and what plugins add to it) as Layout > Utilities. Not in the Window menu: that
+		// menu's list is re-read when it opens (windowsMenuAboutToShow), which would duplicate a submenu there.
+		scrMenuMgr->addMenuItemString("SEPARATOR", "Page");
+		scrMenuMgr->addMenuItemString("Extras", "Page");
+
+		// Type
+		scrMenuMgr->createMenu("ScrimbleType", tr("&Type"));
+		const QStringList fromItem = { "TextFeatures", "TextTransformation", "TextLinking", "Marks" };
+		for (const QString& name : fromItem)
+			scrMenuMgr->removeMenuItemString(name, "Item");
+		const QStringList fromInsert = { "insertGlyph", "InsertChar", "InsertQuote", "InsertSpace", "InsertLigature", "insertSampleText", "InsertMark" };
+		for (const QString& name : fromInsert)
+			scrMenuMgr->removeMenuItemString(name, "Insert");
+		scrMenuMgr->removeMenuItemString("extrasHyphenateText", "Extras");
+		scrMenuMgr->removeMenuItemString("extrasDeHyphenateText", "Extras");
+		const QStringList typeMenu = {
+			"editStyles", "editNotesStyles", "SEPARATOR",
+			"TextFeatures", "TextTransformation", "SEPARATOR",
+			"TextLinking", "SEPARATOR",
+			"insertGlyph", "InsertChar", "InsertQuote", "InsertSpace", "InsertLigature", "SEPARATOR",
+			"InsertMark", "Marks", "editMarks", "SEPARATOR",
+			"insertSampleText", "SEPARATOR",
+			"extrasHyphenateText", "extrasDeHyphenateText" };
+		for (const QString& name : typeMenu)
+			scrMenuMgr->addMenuItemString(name, "ScrimbleType");
+
+		// Object: Scribus's Insert menu becomes its first submenu.
+		scrMenuMgr->setText("Item", tr("&Object"));
+		scrMenuMgr->addMenuItemStringAfter("SEPARATOR", "", "Item");  // index -1 + 1 = top
+		scrMenuMgr->addMenuItemStringAfter("Insert", "", "Item");
+
+		// Window (see addDefaultWindowMenuItems()) and Utilities
+		scrMenuMgr->setText("Windows", tr("&Window"));
+		scrMenuMgr->setText("Extras", tr("&Utilities"));
+		scrMenuMgr->removeMenuItemString("extrasManageImages", "Extras");
+	}
 }
 
 void ScribusMainWindow::createMenuBar()
 {
+	// ANDROID PORT 2026-12-21: Scrimble workspace menu bar (see the end of initMenuBar()).
+	if (ScrimbleWorkspace::isEnabled())
+	{
+		scrMenuMgr->addMenuStringToMenuBar("File");
+		scrMenuMgr->addMenuItemStringsToMenuBar("File", scrActions);
+		scrMenuMgr->addMenuStringToMenuBar("Edit");
+		scrMenuMgr->addMenuItemStringsToMenuBar("Edit", scrActions);
+		scrMenuMgr->addMenuStringToMenuBar("Page");
+		scrMenuMgr->addMenuItemStringsToMenuBar("Page", scrActions);
+		scrMenuMgr->addMenuStringToMenuBar("ScrimbleType");
+		scrMenuMgr->addMenuItemStringsToMenuBar("ScrimbleType", scrActions);
+		scrMenuMgr->addMenuStringToMenuBar("Item");
+		scrMenuMgr->addMenuItemStringsToMenuBar("Item", scrActions);
+		scrMenuMgr->addMenuStringToMenuBar("ItemTable");
+		scrMenuMgr->addMenuItemStringsToMenuBar("ItemTable", scrActions);
+		scrMenuMgr->addMenuStringToMenuBar("View");
+		scrMenuMgr->addMenuItemStringsToMenuBar("View", scrActions);
+		scrMenuMgr->addMenuStringToMenuBar("Windows", true);
+		addDefaultWindowMenuItems();
+		scrMenuMgr->addMenuStringToMenuBar("Help");
+		scrMenuMgr->addMenuItemStringsToMenuBar("Help", scrActions);
+		connect(scrMenuMgr->getLocalPopupMenu("Extras"), SIGNAL(aboutToShow()), this, SLOT(extrasMenuAboutToShow()));
+		// Links (picture manager) is in the Window menu here; its enabled state is set when the menu opens.
+		connect(scrMenuMgr->getLocalPopupMenu("Windows"), SIGNAL(aboutToShow()), this, SLOT(extrasMenuAboutToShow()));
+		connect(scrMenuMgr->getLocalPopupMenu("Windows"), SIGNAL(aboutToShow()), this, SLOT(windowsMenuAboutToShow()));
+		return;
+	}
+
 	scrMenuMgr->addMenuStringToMenuBar("File");
 	scrMenuMgr->addMenuItemStringsToMenuBar("File", scrActions);
 	scrMenuMgr->addMenuStringToMenuBar("Edit");
@@ -1460,6 +1553,8 @@ void ScribusMainWindow::addDefaultWindowMenuItems()
 	scrMenuMgr->addMenuItemString("toolsBookmarks", "Windows");
 //	scrMenuMgr->addMenuItemString("toolsDownloads", "Windows");
 	scrMenuMgr->addMenuItemString("toolsResources", "Windows");
+	if (ScrimbleWorkspace::isEnabled()) // ANDROID PORT 2026-12-21: Links, as in InDesign's Window menu
+		scrMenuMgr->addMenuItemString("extrasManageImages", "Windows");
 	scrMenuMgr->addMenuItemString("SEPARATOR", "Windows");
 	scrMenuMgr->addMenuItemString("toolsScrapbook", "Windows");
 	scrMenuMgr->addMenuItemString("toolsSymbols", "Windows");

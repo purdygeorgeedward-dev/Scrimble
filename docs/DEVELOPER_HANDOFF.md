@@ -1,6 +1,6 @@
 # Developer handoff: Scribus Android port (branch android-port)
 
-Last updated: 2026-12-21, 2:57 PM MST (InDesign-style layout slice 1: switch, colours, phone sizing; not built). Previous update: 2026-12-21, 2:50 PM MST (first phone test, dialog fit fix, not built).
+Last updated: 2026-12-21, 2:59 PM MST (InDesign-style layout slice 2: menu bar; not built). Previous update: 2026-12-21, 2:57 PM MST (slice 1).
 
 ## Goal
 Real Scribus running on Android phones, then an InDesign-style layout: menu bar, toolbox, docked/floating panels,
@@ -77,6 +77,12 @@ the same kind of UI as InDesign." "Scrap whatever needs to go and do that."
   - ScribusProxyStyle::pixelMetric: phone sizes for scroll bars, indicators, icons, sliders, splitters.
   - Documents always tabbed on phones and in the workspace (initMdiArea and the prefs-change path in scribus.cpp).
   - dock_manager.cpp configureDock: on phones a panel's minimum width is capped at 90% of the screen.
+- Slice 2 (menu bar), only with the workspace on: scribus.cpp end of initMenuBar() regroups the menu strings, createMenuBar()
+  builds File, Edit, Page (titled Layout), ScrimbleType (Type), Item (Object), ItemTable, View, Windows (Window), Help.
+  Insert is Object's first submenu; Extras is Layout > Utilities (not in Window: windowsMenuAboutToShow re-reads the Window
+  list into the menu and would duplicate a submenu). Menu keys are unchanged because plugins add items by key.
+  extrasManageImages (Links) moved to Window; its enabled state is set by extrasMenuAboutToShow on Window's aboutToShow.
+  Portrait: QMenuBar puts menus that don't fit behind its extension button on the right.
 
 ## Where things are
 - master = official Scribus at bd7909c7f (Dec 8, 2026), same files. The ChatGPT WebView editor was deleted (9f83620).

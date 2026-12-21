@@ -334,3 +334,12 @@ void MenuManager::languageChange()
 			m->setTitle(menuStringTexts[menuName]);
 	}
 }
+
+// ANDROID PORT 2026-12-21: take an item or submenu name out of a menu's list, before the menu is built.
+// Used to regroup Scribus's menus into the Scrimble workspace's InDesign-style menu bar.
+bool MenuManager::removeMenuItemString(const QString& s, const QString &parent)
+{
+	if (!menuStrings.contains(parent))
+		return false;
+	return menuStrings[parent].removeOne(s);
+}

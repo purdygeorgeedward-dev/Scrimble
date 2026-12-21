@@ -64,6 +64,8 @@ class SCRIBUS_API MenuManager : public QObject
 		bool empty();
 		bool menuExists(const QString &menuName);
 		void addMenuItemString(const QString& s, const QString &parent);
+		// ANDROID PORT 2026-12-21: take an item or submenu name out of a menu's list (Scrimble workspace regrouping).
+		bool removeMenuItemString(const QString& s, const QString &parent);
 		void addMenuItemStringAfter(const QString &s, const QString &after, const QString &parent);
 		void addMenuItemStringsToMenu(const QString &menuName, QMenu *menuToAddTo, const QMap<QString, QPointer<ScrAction> > &menuActions);
 		void addMenuItemStringsToRememberedMenu(const QString &menuName, const QMap<QString, QPointer<ScrAction> > &menuActions);

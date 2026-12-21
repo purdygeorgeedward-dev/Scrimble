@@ -23,6 +23,7 @@ for which a new license (GPL+exception) is in place.
 
 #include "actionmanager.h"
 #include "ui/scmwmenumanager.h"
+#include "ui/scrimbleworkspace.h" // ANDROID PORT 2026-12-21
 
 ScMWMenuManager::ScMWMenuManager(QMenuBar* mb, QObject *parent) :
 	MenuManager(mb, parent)
@@ -81,6 +82,15 @@ void ScMWMenuManager::languageChange()
 	setText("ViewGrids", tr("Grids and Guides"));
 	setText("Windows", ActionManager::defaultMenuNameEntryTranslated("Windows"));
 	setText("Help", ActionManager::defaultMenuNameEntryTranslated("Help"));
+	// ANDROID PORT 2026-12-21: menu names of the Scrimble workspace (see the end of ScribusMainWindow::initMenuBar()).
+	if (ScrimbleWorkspace::isEnabled())
+	{
+		setText("Page", tr("&Layout"));
+		setText("ScrimbleType", tr("&Type"));
+		setText("Item", tr("&Object"));
+		setText("Windows", tr("&Window"));
+		setText("Extras", tr("&Utilities"));
+	}
 	setText("Alignment", tr("&Alignment"));
 	setText("HelpOnlineTutorials", tr("Online &Tutorials"));
 	MenuManager::languageChange();
