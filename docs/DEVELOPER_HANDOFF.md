@@ -1,11 +1,45 @@
 # Developer handoff: Scribus Android port (branch android-port)
 
-Last updated: 2026-12-21, 3:54 PM MST (build run 8 done; debug key fix, not built). Previous update: earlier Dec 21.
+Last updated: 2026-12-22 (six phone goals pushed, not built; head 160cf6e). Previous update: 2026-12-21, 3:54 PM MST.
 
 ## Goal
 Real Scribus running on Android phones, then an InDesign-style layout: menu bar, toolbox, docked/floating panels,
 modeled on InDesign and on the Krimble app's UI. Owner's words (Dec 11, 2026): "Try to convert Scribus so that it uses
 the same kind of UI as InDesign." "Scrap whatever needs to go and do that."
+
+## Phone goals (2026-12-22, all pushed to android-port with [skip ci], none built)
+- Owner, Dec 22, after run 8: "The test APK is still unusable." Goals: 1 skip all setup screens (US English, light
+  theme, inches); 2 Scribus -> Scrimble everywhere; 3 phone touch targets; 4 red S vertical split icon; 5 whole UI like
+  InDesign in miniature; 6 on-screen keyboard and touch. Approved plan keeps credits/licence and .sla format names as Scribus.
+- e01c3ba goal 1: phones skip FirstStartWizard and the start-up New Document dialog; ScribusMainWindow::newDocFromDefaults()
+  opens a one-page document from docSetupPrefs. ScrimbleWorkspace::applyPhoneDefaults (end of PrefsManager::initDefaults):
+  en_US locale and document language, SC_INCHES, US Letter (defaultSizesList().at(4)), Fusion, stylePalette light, setup
+  screens off. applyPhoneStartupPrefs (after readPrefs): setup screens off every start; defaults put over older saved prefs
+  once (prefs context "scrimble", key phoneDefaultsVersion = 1; raise it to re-apply). Workspace palette is now light
+  (#f0f0f0 chrome, #c8c8c8 pasteboard, orange accent); the dark mockup colours are commented out. File > New still has its dialog.
+- e1aeb7c goal 2: scribusapp.cpp ScrimbleNameTranslator (installed first, so queried last; real translations win) turns the
+  word Scribus into Scrimble in every tr()/translate() string. Kept: context "About", strings with "*." (file filters),
+  "Scribus <digit or <=...>" (versions/formats), Scribus website, scribus.net. applicationDisplayName = Scrimble.
+  Not renamed: swatch set names "Scribus Small"/"Scribus Basic" (also internal keys); PDF/PS Creator/Producer metadata.
+- 4233044 goal 4: android/icon/scrimble-icon-1024.png (his mockup) -> android/icon/make_icons.py -> android/package-source/res
+  (mipmap icons, round, adaptive background/foreground/monochrome). android/package-source/AndroidManifest.xml = Qt 6.10
+  template + roundIcon + windowSoftInputMode adjustResize. scribus/CMakeLists.txt QT_ANDROID_APP_NAME Scrimble,
+  QT_ANDROID_APP_ICON @mipmap/ic_launcher. Workflow copies android/package-source/. into build/android-package-source before
+  configure. Splash: resources/iconsets/1_7_0/images/scrimble_splash_{light,dark}.png (android/icon/make_splash.py), 1_7_0.xml.
+- abf8c53 goal 6: ScrimbleTouchController::updateSoftKeyboard (after taps and ScribusView::requestMode): keyboard shown when
+  a text frame/path text/table is in modeEdit, hidden otherwise. Double tap = MouseButtonDblClick. ScribusView::inputMethodQuery
+  says ImEnabled, ImhNoPredictiveText|ImhMultiLine, empty surrounding text; inputMethodEvent maps deleteSurroundingText to
+  Backspace and "\n" to Return. Back = Escape in non-normal modes. Spin boxes get ImhFormattedNumbersOnly.
+- f7b24a6 goal 5: isEnabled() always true on phones; Window > InDesign-Style Workspace hidden there. Tap on the selected text
+  frame's out port (finger-sized hit area) -> modeLinkFrames (canvasmode_normal.cpp).
+- 160cf6e goal 3: PhoneWidgetFilter (scrimbleworkspace.cpp): QScroller touch scrolling on scroll areas (not ScribusView or
+  text editors), tabsForPhone on every QTabWidget, QFormLayout WrapLongRows, dialogs over 60% of the screen open full screen
+  (QMessageBox and property scrimbleSmallDialog excluded). Item view rows >= 40 px.
+- Compile check (desktop Qt 6.4.2, shim for Qt::ColorScheme, QT_MIN_VERSION patched locally only): all changed files
+  compile; prefsmanager.cpp/scribus.cpp only show their known Qt 6.5+ lines. Nothing linked; nothing run on a device.
+- Next: build (owner says when; next build also changes the debug signing key once, so uninstall the old APK), phone test:
+  opens straight to a Letter page, launcher icon/name, keyboard in a text frame, Backspace, Back, out-port threading,
+  finger scrolling in dialogs and panels.
 
 ## Status as of 2026-12-21 (read fresh from the repo and the Actions log)
 - Branches: master = official Scribus trunk bd7909c7f (Dec 8, 2026) plus the Dec 11 deletion commit 9f83620; android-port = master + the port (head 6c99a4e, port code at 1c5c65b). android-layout-studio and publishing-workspace hold the old ChatGPT WebView editor (deleted from master Dec 11) and are still on GitHub.
