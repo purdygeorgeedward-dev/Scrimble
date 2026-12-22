@@ -153,6 +153,8 @@ public:
 	bool warningVersion(QWidget *parent);
 	void SetShortCut();
 	void startUpDialog();
+	// ANDROID PORT 2026-12-22: phones open straight to a new page from the defaults (US Letter, inches), no New Document dialog.
+	bool newDocFromDefaults();
 	void setDefaultPrinter(const QString&, const QString&, const QString&);
 	void getDefaultPrinter(QString& name, QString& file, QString& command) const;
 

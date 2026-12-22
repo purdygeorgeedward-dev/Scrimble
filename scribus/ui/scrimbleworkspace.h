@@ -15,8 +15,8 @@ for which a new license (GPL+exception) is in place.
       Owner, Dec 21, 2026: "Resize everything for phones."
     - InDesign-style workspace (switch in the Window menu, on by default on
       Android, off on desktop): the layout from the approved mockup
-      (Dec 21, 2026, "The layouts look great."): blue-grey chrome, orange
-      accent, dark canvas, menu bar, control bar, toolbox, panel strip and
+      (Dec 21, 2026, "The layouts look great."): light grey chrome (dark until
+      Dec 22), orange accent, menu bar, control bar, toolbox, panel strip and
       status bar. The switch takes effect on the next start; with it off,
       Scrimble shows Scribus's own layout.
  ***************************************************************************/
@@ -30,6 +30,7 @@ for which a new license (GPL+exception) is in place.
 
 #include "scribusapi.h"
 
+struct ApplicationPrefs;
 class QBoxLayout;
 class QListView;
 class QTabWidget;
@@ -53,14 +54,23 @@ namespace ScrimbleWorkspace
 	/// Height of fields, drop-downs and buttons in logical pixels.
 	SCRIBUS_API int fieldHeight();
 
-	/// Colours from the approved mockup.
-	SCRIBUS_API QColor chromeColor();      ///< menu bar, panels, status bar  #4f5378
-	SCRIBUS_API QColor controlBarColor();  ///< control bar, toolbox          #45475c
-	SCRIBUS_API QColor panelStripColor();  ///< right-edge panel strip        #3b3d55
-	SCRIBUS_API QColor fieldColor();       ///< text fields, lists            #2e3045
-	SCRIBUS_API QColor canvasColor();      ///< pasteboard around the pages   #404040
+	/// Phones (2026-12-22, owner: "Skip all configuration/setup screens completely. Assume American English,
+	/// light theme, inches, etc."): US English, light theme, inches, US Letter, no first start wizard and no
+	/// start-up dialog. Called at the end of PrefsManager::initDefaults(). Does nothing off phones.
+	SCRIBUS_API void applyPhoneDefaults(ApplicationPrefs& prefs);
+	/// Phones: called right after the saved preferences are read. The set-up screens stay off on every start;
+	/// the rest of the phone defaults are put over values an older build saved, once per install.
+	SCRIBUS_API void applyPhoneStartupPrefs(ApplicationPrefs& prefs);
+
+	/// Colours of the workspace. Light theme since 2026-12-22 (owner: "light theme");
+	/// the mockup's dark colours are kept in comments in scrimbleworkspace.cpp.
+	SCRIBUS_API QColor chromeColor();      ///< menu bar, panels, status bar  #f0f0f0
+	SCRIBUS_API QColor controlBarColor();  ///< control bar, toolbox          #e4e4e4
+	SCRIBUS_API QColor panelStripColor();  ///< right-edge panel strip        #d6d6d6
+	SCRIBUS_API QColor fieldColor();       ///< text fields, lists            #ffffff
+	SCRIBUS_API QColor canvasColor();      ///< pasteboard around the pages   #c8c8c8
 	SCRIBUS_API QColor accentColor();      ///< selected tool, active panel   #ff7600
-	SCRIBUS_API QColor textColor();        ///< text on the chrome            #eceef8
+	SCRIBUS_API QColor textColor();        ///< text on the chrome            #1e1e1e
 	SCRIBUS_API QColor selectionColor();   ///< selected frame and handles    #29abe2
 	SCRIBUS_API QColor marginColor();      ///< page margins                  #d633d6
 

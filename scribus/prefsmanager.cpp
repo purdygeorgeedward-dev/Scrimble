@@ -65,6 +65,7 @@ for which a new license (GPL+exception) is in place.
 
 #include "ui/missing.h"
 #include "ui/modetoolbar.h"
+#include "ui/scrimbleworkspace.h" // ANDROID PORT 2026-12-22
 #include "ui/preferences/prefs_keyboardshortcuts.h"
 
 extern bool emergencyActivated;
@@ -588,6 +589,8 @@ void PrefsManager::initDefaults()
 	appPrefs.experimentalFeaturePrefs.notesEnabled = false;
 
 	initDefaultActionKeys();
+	// ANDROID PORT 2026-12-22: Scrimble's phone defaults (US English, light theme, inches, US Letter, no set-up screens).
+	ScrimbleWorkspace::applyPhoneDefaults(appPrefs);
 }
 
 void PrefsManager::initDefaultActionKeys()

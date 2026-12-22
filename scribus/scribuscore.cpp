@@ -128,7 +128,10 @@ int ScribusCore::startGUI(bool showSplash, bool showFontInfo, bool showProfileIn
 	// them, so the theme, script path and experimental settings it collects apply to
 	// this session instead of arriving too late to be used. Note showSplash is a
 	// parameter here and hides the member function of the same name, hence this->.
-	if (usingGUI() && m_Files.isEmpty() && FirstStartWizard::isFirstRun(m_prefsManager.appPrefs))
+	// ANDROID PORT 2026-12-22: no first start wizard on phones; Scrimble's phone defaults are used instead
+	// (ScrimbleWorkspace::applyPhoneDefaults, US English, light theme, inches, US Letter).
+	// if (usingGUI() && m_Files.isEmpty() && FirstStartWizard::isFirstRun(m_prefsManager.appPrefs))
+	if (usingGUI() && m_Files.isEmpty() && !ScrimbleWorkspace::isPhone() && FirstStartWizard::isFirstRun(m_prefsManager.appPrefs))
 	{
 		const bool splashWasVisible = splashShowing();
 		if (splashWasVisible)
@@ -185,9 +188,17 @@ int ScribusCore::startGUI(bool showSplash, bool showFontInfo, bool showProfileIn
 		{
 			if (!scribus->recoverFile(recoverFiles))
 			{
-				if (PrefsManager::instance().appPrefs.uiPrefs.showStartupDialog)
+				// ANDROID PORT 2026-12-22: phones skip the start-up dialog and open a new page.
+				if (ScrimbleWorkspace::isPhone())
+					scribus->newDocFromDefaults();
+				else if (PrefsManager::instance().appPrefs.uiPrefs.showStartupDialog)
 					scribus->startUpDialog();
 			}
+		}
+		// ANDROID PORT 2026-12-22: phones skip the start-up dialog and open straight to a new page.
+		else if (ScrimbleWorkspace::isPhone() && usingGUI())
+		{
+			scribus->newDocFromDefaults();
 		}
 		else
 		{
@@ -243,6 +254,9 @@ int ScribusCore::initCorePrefs(bool showSplash, bool showFontInfo)
 	m_prefsManager.initDefaultActionKeys();
 	setSplashStatus( tr("Reading Preferences") );
 	m_prefsManager.readPrefs();
+	// ANDROID PORT 2026-12-22: phones keep the set-up screens off, and Scrimble's defaults are put over
+	// whatever an older build saved, once per install.
+	ScrimbleWorkspace::applyPhoneStartupPrefs(m_prefsManager.appPrefs);
 
 	return 0;
 }

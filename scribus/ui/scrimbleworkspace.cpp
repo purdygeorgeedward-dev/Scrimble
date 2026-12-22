@@ -22,13 +22,51 @@ for which a new license (GPL+exception) is in place.
 
 #include "prefscontext.h"
 #include "prefsfile.h"
+#include "manager/pagepreset_manager.h"
 #include "prefsmanager.h"
+#include "prefsstructs.h"
+#include "units.h"
 #include "ui/factories/scribusproxystyle.h"
 
 namespace
 {
 	const char* const prefsContextName = "scrimble";
 	const char* const prefsKeyWorkspace = "indesignWorkspace";
+	// Raised when the phone defaults change, so they are put over an older build's saved values once more.
+	const char* const prefsKeyPhoneDefaults = "phoneDefaultsVersion";
+	const int phoneDefaultsVersion = 1;
+
+	// US English, light theme, inches, US Letter (2026-12-22).
+	void setPhoneDocumentDefaults(ApplicationPrefs& prefs)
+	{
+		prefs.uiPrefs.userPreferredLocale = "en_US";
+		prefs.uiPrefs.style = "Fusion";
+		prefs.uiPrefs.stylePalette = "light";
+		prefs.docSetupPrefs.language = "en_US";
+		prefs.docSetupPrefs.docUnitIndex = SC_INCHES;
+		// US Letter, the size Scribus uses for English (LocaleManager, "en").
+		prefs.docSetupPrefs.pageSize = PagePresetManager::defaultSizesList().at(4);
+		PageSizeInfo psi = PagePresetManager::instance().pageInfoByName(prefs.docSetupPrefs.pageSize);
+		if (psi.width > 0 && psi.height > 0)
+		{
+			prefs.docSetupPrefs.pageWidth = psi.width;
+			prefs.docSetupPrefs.pageHeight = psi.height;
+		}
+		else
+		{
+			prefs.docSetupPrefs.pageWidth = 612.0;  // 8.5 in, in points
+			prefs.docSetupPrefs.pageHeight = 792.0; // 11 in
+		}
+		prefs.docSetupPrefs.pageOrientation = 0;
+		prefs.docSetupPrefs.margins = PrefsManager::defaultPageMarginsForUnit(SC_INCHES);
+		prefs.docSetupPrefs.marginPreset = 0;
+	}
+
+	void setNoSetupScreens(ApplicationPrefs& prefs)
+	{
+		prefs.uiPrefs.showFirstStartWizard = false;
+		prefs.uiPrefs.showStartupDialog = false;
+	}
 
 	bool defaultEnabled()
 	{
@@ -105,49 +143,85 @@ int fieldHeight()
 	return isPhone() ? 36 : 24;
 }
 
-QColor chromeColor()     { return QColor(0x4f, 0x53, 0x78); }
-QColor controlBarColor() { return QColor(0x45, 0x47, 0x5c); }
-QColor panelStripColor() { return QColor(0x3b, 0x3d, 0x55); }
-QColor fieldColor()      { return QColor(0x2e, 0x30, 0x45); }
-QColor canvasColor()     { return QColor(0x40, 0x40, 0x40); }
+// 2026-12-22: light theme (owner: "Assume American English, light theme, inches, etc.").
+// The approved mockup's dark colours are kept here, commented out.
+// QColor chromeColor()     { return QColor(0x4f, 0x53, 0x78); }
+// QColor controlBarColor() { return QColor(0x45, 0x47, 0x5c); }
+// QColor panelStripColor() { return QColor(0x3b, 0x3d, 0x55); }
+// QColor fieldColor()      { return QColor(0x2e, 0x30, 0x45); }
+// QColor canvasColor()     { return QColor(0x40, 0x40, 0x40); }
+// QColor textColor()       { return QColor(0xec, 0xee, 0xf8); }
+void applyPhoneDefaults(ApplicationPrefs& prefs)
+{
+	if (!isPhone())
+		return;
+	setPhoneDocumentDefaults(prefs);
+	setNoSetupScreens(prefs);
+}
+
+void applyPhoneStartupPrefs(ApplicationPrefs& prefs)
+{
+	if (!isPhone())
+		return;
+	setNoSetupScreens(prefs);
+	PrefsFile* prefsFile = PrefsManager::instance().prefsFile;
+	PrefsContext* context = (prefsFile != nullptr) ? prefsFile->getContext(prefsContextName) : nullptr;
+	if (context == nullptr)
+		return;
+	if (context->getInt(prefsKeyPhoneDefaults, 0) >= phoneDefaultsVersion)
+		return;
+	// First start of this build's defaults: values saved by an older build (or chosen in the
+	// first start wizard of runs 7 and 8) give way to US English, light theme, inches, US Letter.
+	setPhoneDocumentDefaults(prefs);
+	context->set(prefsKeyPhoneDefaults, phoneDefaultsVersion);
+}
+
+QColor chromeColor()     { return QColor(0xf0, 0xf0, 0xf0); }
+QColor controlBarColor() { return QColor(0xe4, 0xe4, 0xe4); }
+QColor panelStripColor() { return QColor(0xd6, 0xd6, 0xd6); }
+QColor fieldColor()      { return QColor(0xff, 0xff, 0xff); }
+QColor canvasColor()     { return QColor(0xc8, 0xc8, 0xc8); }
 QColor accentColor()     { return QColor(0xff, 0x76, 0x00); }
-QColor textColor()       { return QColor(0xec, 0xee, 0xf8); }
+QColor textColor()       { return QColor(0x1e, 0x1e, 0x1e); }
 QColor selectionColor()  { return QColor(0x29, 0xab, 0xe2); }
 QColor marginColor()     { return QColor(0xd6, 0x33, 0xd6); }
 
 QPalette palette()
 {
 	const QColor text = textColor();
-	const QColor disabledText(0x85, 0x88, 0xa6);
+	// const QColor disabledText(0x85, 0x88, 0xa6); // dark theme (until 2026-12-22)
+	const QColor disabledText(0x9a, 0x9a, 0x9a);
 
 	QPalette p;
 	p.setColor(QPalette::Window, chromeColor());
 	p.setColor(QPalette::WindowText, text);
 	p.setColor(QPalette::Base, fieldColor());
-	p.setColor(QPalette::AlternateBase, panelStripColor());
+	p.setColor(QPalette::AlternateBase, QColor(0xf6, 0xf6, 0xf6));
 	p.setColor(QPalette::Button, controlBarColor());
 	p.setColor(QPalette::ButtonText, text);
 	p.setColor(QPalette::Text, text);
 	p.setColor(QPalette::BrightText, Qt::white);
-	p.setColor(QPalette::Light, QColor(0x6c, 0x70, 0x9a));
-	p.setColor(QPalette::Midlight, QColor(0x5d, 0x61, 0x89));
-	p.setColor(QPalette::Mid, panelStripColor());
-	p.setColor(QPalette::Dark, QColor(0x2a, 0x2c, 0x3e));
-	p.setColor(QPalette::Shadow, QColor(0x15, 0x16, 0x1f));
+	// Dark theme shades (until 2026-12-22): Light #6c709a, Midlight #5d6189, Mid = panel strip, Dark #2a2c3e, Shadow #15161f,
+	// LinkVisited #d9661a, ToolTipBase #2a2c3e, PlaceholderText #9a9db8, disabled Highlight #6b6e8c.
+	p.setColor(QPalette::Light, Qt::white);
+	p.setColor(QPalette::Midlight, QColor(0xf8, 0xf8, 0xf8));
+	p.setColor(QPalette::Mid, QColor(0xb4, 0xb4, 0xb4));
+	p.setColor(QPalette::Dark, QColor(0x9a, 0x9a, 0x9a));
+	p.setColor(QPalette::Shadow, QColor(0x50, 0x50, 0x50));
 	p.setColor(QPalette::Highlight, accentColor());
 	p.setColor(QPalette::HighlightedText, QColor(0x1a, 0x1a, 0x1a));
-	p.setColor(QPalette::Link, accentColor());
-	p.setColor(QPalette::LinkVisited, QColor(0xd9, 0x66, 0x1a));
-	p.setColor(QPalette::ToolTipBase, QColor(0x2a, 0x2c, 0x3e));
+	p.setColor(QPalette::Link, QColor(0xc4, 0x56, 0x00));
+	p.setColor(QPalette::LinkVisited, QColor(0x99, 0x44, 0x00));
+	p.setColor(QPalette::ToolTipBase, QColor(0xff, 0xff, 0xe8));
 	p.setColor(QPalette::ToolTipText, text);
-	p.setColor(QPalette::PlaceholderText, QColor(0x9a, 0x9d, 0xb8));
+	p.setColor(QPalette::PlaceholderText, QColor(0x8a, 0x8a, 0x8a));
 #if (QT_VERSION >= QT_VERSION_CHECK(6, 6, 0))
 	p.setColor(QPalette::Accent, accentColor());
 #endif
 	p.setColor(QPalette::Disabled, QPalette::Text, disabledText);
 	p.setColor(QPalette::Disabled, QPalette::WindowText, disabledText);
 	p.setColor(QPalette::Disabled, QPalette::ButtonText, disabledText);
-	p.setColor(QPalette::Disabled, QPalette::Highlight, QColor(0x6b, 0x6e, 0x8c));
+	p.setColor(QPalette::Disabled, QPalette::Highlight, QColor(0xc8, 0xc8, 0xc8));
 	p.setColor(QPalette::Disabled, QPalette::Base, chromeColor());
 	return p;
 }
@@ -223,8 +297,9 @@ void applyAppearance(ScribusProxyStyle* style)
 		if (style != nullptr)
 			style->setBaseStyleName("Fusion");
 #if (QT_VERSION >= QT_VERSION_CHECK(6, 8, 0))
-		// Dark scheme, so Scribus picks its light-on-dark icons.
-		QApplication::styleHints()->setColorScheme(Qt::ColorScheme::Dark);
+		// Light scheme since 2026-12-22 (owner: "light theme"), so Scribus picks its dark-on-light icons.
+		// QApplication::styleHints()->setColorScheme(Qt::ColorScheme::Dark);
+		QApplication::styleHints()->setColorScheme(Qt::ColorScheme::Light);
 #endif
 		qApp->setPalette(palette());
 		prefsManager.appPrefs.displayPrefs.scratchColor = canvasColor();

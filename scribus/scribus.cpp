@@ -2332,6 +2332,30 @@ void ScribusMainWindow::startUpDialog()
 		slotDocSetup();
 }
 
+// ANDROID PORT 2026-12-22: owner, Dec 22: "Skip all configuration/setup screens completely."
+// Phones start on a new one-page document made from the default document settings
+// (US Letter, inches, margins and layout from preferences), the same values the New Document dialog starts with.
+bool ScribusMainWindow::newDocFromDefaults()
+{
+	const DocumentSetupPrefs& ds = m_prefsManager.appPrefs.docSetupPrefs;
+	const int layout = ds.pagePositioning;
+	const int firstPage = m_prefsManager.appPrefs.pageSets.at(layout).FirstPage;
+	const double columnDistance = 11.0; // points, the New Document dialog's default
+	QSizeF pagesize(ds.pageWidth, ds.pageHeight);
+	if (!doFileNew(ds.pageWidth, ds.pageHeight, ds.margins.top(), ds.margins.left(), ds.margins.right(), ds.margins.bottom(),
+			columnDistance, 1, false, layout, ds.docUnitIndex, firstPage, ds.pageOrientation, 1,
+			pagesize, true, 1, true, ds.marginPreset, ds.bindingDirection))
+		return false;
+	doc->setPageSetFirstPage(layout, firstPage);
+	doc->bleeds()->set(ds.bleeds.top(), ds.bleeds.left(), ds.bleeds.bottom(), ds.bleeds.right());
+	m_mainWindowStatusLabel->setText( tr("Ready"));
+	HaveNewDoc();
+	doc->reformPages(true);
+	doc->setModified(false);
+	updateActiveWindowCaption(doc->documentFileName());
+	return true;
+}
+
 bool ScribusMainWindow::slotFileNew()
 {
 	if (HaveDoc && doc->appMode == modeEditClip)
