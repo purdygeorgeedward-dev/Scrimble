@@ -401,6 +401,10 @@ if(ANDROID)
 	# Data files (icons, profiles, dictionaries, ...) are put under assets/scribus in this folder by the build workflow
 	# (cmake --install, then copy), before the apk target runs.
 	set_property(TARGET ${EXE_NAME}_app PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_BINARY_DIR}/android-package-source")
+	# SCRIMBLE 2026-12-22: launcher name and icon (red S on the black and white split). The manifest and the icon
+	# files are in android/package-source/ in the repo; the workflow copies them into the folder above.
+	set_property(TARGET ${EXE_NAME}_app PROPERTY QT_ANDROID_APP_NAME "Scrimble")
+	set_property(TARGET ${EXE_NAME}_app PROPERTY QT_ANDROID_APP_ICON "@mipmap/ic_launcher")
 endif()
 
 #do we want a lib suffix on osx? doubt it
