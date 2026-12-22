@@ -41,7 +41,7 @@ namespace ScrimbleWorkspace
 {
 	/// True when this run uses the InDesign-style workspace. Read once per run:
 	/// the SCRIMBLE_WORKSPACE environment variable (0 or 1) if set, else the
-	/// saved switch, else on for Android and off elsewhere.
+	/// saved switch, else on for Android and off elsewhere. Always on for phones (2026-12-22).
 	SCRIBUS_API bool isEnabled();
 	/// The saved switch, used from the next start.
 	SCRIBUS_API bool enabledOnNextStart();

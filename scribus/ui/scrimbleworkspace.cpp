@@ -131,6 +131,10 @@ bool isEnabled()
 {
 	// Read once, so the whole run uses one layout even if the switch changes.
 	static int state = -1;
+	// 2026-12-22: on phones it is the only layout (owner: "Make the entire UI work like Adobe InDesign in
+	// miniature (phone screen)"); the saved switch and SCRIMBLE_WORKSPACE apply to desktop only.
+	if (state < 0 && isPhone())
+		state = 1;
 	if (state < 0)
 	{
 		const QByteArray env = qgetenv("SCRIMBLE_WORKSPACE");

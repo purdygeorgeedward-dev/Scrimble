@@ -58,6 +58,7 @@
 #include "ui/contextmenu.h"
 #include "ui/customfdialog.h"
 #include "ui/pageselector.h"
+#include "ui/scrimbleworkspace.h" // SCRIMBLE 2026-12-22
 #include "undomanager.h"
 
 CanvasMode_Normal::CanvasMode_Normal(ScribusView* view) : CanvasMode(view), m_ScMW(view->m_ScMW)
@@ -856,6 +857,33 @@ void CanvasMode_Normal::mousePressEvent(QMouseEvent *m)
 		if (m->modifiers() & Qt::ControlModifier)
 			m_view->DrawNew();
 		return;
+	}
+
+	// SCRIMBLE 2026-12-22: InDesign-style threading. A tap on the out port (bottom right square) of the selected text
+	// frame loads the text: Scribus's Link Text Frames mode, where the next tap on a frame threads it. The ports are
+	// drawn in CanvasMode::drawSelection (drawScrimbleThreadPorts); the hit area is a finger's size.
+	if (ScrimbleWorkspace::isEnabled() && m->button() == Qt::LeftButton && !m_doc->drawAsPreview
+		&& m_doc->m_Selection->count() == 1)
+	{
+		PageItem* sel = m_doc->m_Selection->itemAt(0);
+		if (sel != nullptr && sel->isTextFrame() && !sel->isAnnotation() && !sel->locked() && sel->nextInChain() == nullptr)
+		{
+			const double scale = m_canvas->scale();
+			const double side = (ScrimbleWorkspace::isPhone() ? 16.0 : 10.0) / scale;
+			const double inset = side * 0.6;
+			const double reach = (ScrimbleWorkspace::touchSize() / 2.0) / scale;
+			QTransform toItem;
+			toItem.translate(sel->xPos(), sel->yPos());
+			toItem.rotate(sel->rotation());
+			const QPointF local = toItem.inverted().map(QPointF(mousePointDoc.x(), mousePointDoc.y()));
+			const QRectF outPort(sel->visualWidth() - inset - side, sel->visualHeight() - inset - side, side, side);
+			if (outPort.adjusted(-reach, -reach, reach, reach).contains(local))
+			{
+				m_canvas->m_viewMode.m_MouseButtonPressed = false;
+				m_view->requestMode(modeLinkFrames);
+				return;
+			}
+		}
 	}
 
 	if ((GetItem(&currItem)) && (!m_lastPosWasOverGuide))

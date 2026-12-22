@@ -437,6 +437,10 @@ int ScribusMainWindow::initScMW(bool primaryMainWindow)
 				   : tr("Scribus's own layout will be used from the next start of Scrimble."));
 		});
 	}
+	// SCRIMBLE 2026-12-22: on phones the InDesign-style workspace is the only layout (owner: "Make the entire UI work
+	// like Adobe InDesign in miniature"), so the switch is not offered there.
+	if (ScrimbleWorkspace::isPhone())
+		scrActions["windowsScrimbleWorkspace"]->setVisible(false);
 	initToolBars();
 	ScCore->pluginManager->setupPluginActions(this);
 	ScCore->pluginManager->enableOnlyStartupPluginActions(this);
