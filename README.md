@@ -8,11 +8,23 @@ By George Edward Purdy. Built on the work of the Scribus Team (see [Credits and 
 
 ## Status: alpha
 
-- **First APK:** build run 7, December 21, 2026 (`scrimble-arm64-debug-run7.apk`, about 187 MB, arm64, debug-signed).
+- **Last APK:** build run 8, December 21, 2026 (`scrimble-arm64-debug-run8.apk`, about 188 MB, arm64, debug-signed).
+  The owner found it still unusable on a phone; the December 22 changes below are pushed and not yet built.
 - **What's inside:** Scribus 1.7.5 trunk (official Scribus at bd7909c7f, December 8, 2026) with every plugin except the
-  Python Scripter, running Scribus's own interface.
-- **InDesign-style workspace:** on by default on Android (Window > InDesign-Style Workspace switches it, from the next start): menu bar File, Edit, Layout, Type, Object, Table, View, Window, Help; Control bar; two-column toolbox; panel strip on the right edge; status bar with live preflight; touch gestures and phone-sized controls everywhere. Not yet built or tested on a phone.
-- **App name and package:** still Qt's defaults (`scribus_app`, `org.qtproject.example.scribus_app`).
+  Python Scripter.
+- **December 22, 2026 (not yet built):**
+  - **No setup screens:** opens straight to a new US Letter page; US English, inches, light theme.
+  - **Name:** Scrimble everywhere in the interface (credits, licence and the .sla format names still say Scribus);
+    launcher name Scrimble, new splash screen.
+  - **Icon:** red serif S on a black and white vertical split (launcher, round and adaptive icons).
+  - **Keyboard and touch:** the on-screen keyboard opens when a text frame is edited and the window shrinks to keep the
+    text above it; number fields get the number keyboard; double tap starts typing in a frame; Back ends editing.
+  - **InDesign-style workspace:** the only layout on phones: menu bar File, Edit, Layout, Type, Object, Table, View,
+    Window, Help; Control bar; two-column toolbox; panel strip; status bar with live preflight; tap a text frame's
+    out port to thread it into another frame.
+  - **Phone sizing:** touch-sized controls, list rows and tabs everywhere; lists and scroll areas scroll with a finger;
+    big dialogs open full screen.
+- **App package:** still Qt's default (`org.qtproject.example.scribus_app`).
 - **Releases:** none yet. APKs come from the build workflow (see below).
 
 ### First phone test covers
@@ -40,8 +52,8 @@ PDF/X-1a, X-3 and X-4 export, a preflight checker, Collect for Output, and IDML 
 
 ## Plan
 
-1. Test the first APK on a phone and fix what it shows.
-2. Turn on the InDesign-style touch workspace.
+1. Build and test the December 22 changes on a phone and fix what it shows.
+2. Finish the InDesign-style touch workspace screen by screen.
 3. Touch editing of text on the page.
 4. Features InDesign has and Scribus lacks: GREP and nested styles, object styles, book files, conditional text,
    footnotes across columns, variable fonts, and later liquid layout and EPUB export.

@@ -10,7 +10,14 @@ for which a new license (GPL+exception) is in place.
 
 #include "scrimbleworkspace.h"
 
+#include <QAbstractScrollArea>
 #include <QAbstractSpinBox>
+#include <QDialog>
+#include <QFormLayout>
+#include <QMessageBox>
+#include <QPlainTextEdit>
+#include <QScroller>
+#include <QTextEdit>
 #include <QApplication>
 #include <QEvent>
 #include <QBoxLayout>
@@ -79,19 +86,55 @@ namespace
 #endif
 	}
 
-	// 2026-12-22 (owner: "Assume onscreen virtual keyboard and touchscreen."): number fields bring up the
-	// on-screen keyboard's number layout. Set on every spin box as it is shown for the first time.
-	class InputHintsFilter : public QObject
+	// 2026-12-22, phones (owner: "Assume onscreen virtual keyboard and touchscreen." and "Redesign everything for
+	// phone sized touchscreen targets."). One filter on the application, acting on each widget when Qt polishes it
+	// (the first time it is shown):
+	// - number fields bring up the on-screen keyboard's number layout;
+	// - lists, trees, tables and scroll areas scroll with a finger drag (flick), as phone apps do; the page canvas
+	//   (ScribusView, which has its own touch handling) and text editors (a drag there selects text) are left alone;
+	// - tab bars scroll sideways instead of squeezing their tabs;
+	// - label/field forms put the field under its label when the row is too wide for the phone;
+	// - dialogs (other than small message boxes) open full screen, like a phone app's screens.
+	class PhoneWidgetFilter : public QObject
 	{
 	public:
-		explicit InputHintsFilter(QObject* parent) : QObject(parent) {}
+		explicit PhoneWidgetFilter(QObject* parent) : QObject(parent) {}
 	protected:
 		bool eventFilter(QObject* watched, QEvent* event) override
 		{
-			if (event->type() == QEvent::Polish)
+			if (event->type() == QEvent::Polish && watched->isWidgetType())
 			{
-				if (auto* spin = qobject_cast<QAbstractSpinBox*>(watched))
+				QWidget* w = static_cast<QWidget*>(watched);
+				if (auto* spin = qobject_cast<QAbstractSpinBox*>(w))
 					spin->setInputMethodHints(spin->inputMethodHints() | Qt::ImhFormattedNumbersOnly | Qt::ImhNoPredictiveText);
+				if (auto* area = qobject_cast<QAbstractScrollArea*>(w))
+				{
+					const bool isCanvas = w->inherits("ScribusView");
+					const bool isTextEditor = qobject_cast<QTextEdit*>(w) || qobject_cast<QPlainTextEdit*>(w);
+					if (!isCanvas && !isTextEditor && area->viewport() != nullptr)
+						QScroller::grabGesture(area->viewport(), QScroller::TouchGesture);
+				}
+				if (auto* tabs = qobject_cast<QTabWidget*>(w))
+					ScrimbleWorkspace::tabsForPhone(tabs);
+				if (auto* form = qobject_cast<QFormLayout*>(w->layout()))
+					form->setRowWrapPolicy(QFormLayout::WrapLongRows);
+			}
+			else if (event->type() == QEvent::Show && watched->isWidgetType())
+			{
+				QWidget* w = static_cast<QWidget*>(watched);
+				if (w->isWindow() && qobject_cast<QDialog*>(w) && !qobject_cast<QMessageBox*>(w)
+					&& !w->property("scrimbleSmallDialog").toBool())
+				{
+					const QScreen* screen = w->screen();
+					if (screen != nullptr)
+					{
+						const QRect avail = screen->availableGeometry();
+						// Smaller dialogs (a name, a number) stay their own size; bigger ones take the whole screen.
+						const QSize hint = w->sizeHint();
+						if (hint.width() > avail.width() * 6 / 10 || hint.height() > avail.height() * 6 / 10)
+							w->setGeometry(avail);
+					}
+				}
 			}
 			return QObject::eventFilter(watched, event);
 		}
@@ -274,6 +317,11 @@ QString styleSheet()
 			"QPushButton { min-height: %2px; min-width: 72px; }\n"
 			"QComboBox, QFontComboBox, QSpinBox, QDoubleSpinBox, QLineEdit, QDateEdit, QTimeEdit, QDateTimeEdit { min-height: %2px; }\n"
 			"QComboBox QAbstractItemView { min-width: 160px; }\n"
+			// 2026-12-22: list, tree and drop-down rows a finger can hit
+			"QAbstractItemView::item { min-height: %1px; }\n"
+			"QComboBox QAbstractItemView::item { min-height: %1px; }\n"
+			"QHeaderView::section { min-height: 28px; padding: 4px 8px; }\n"
+			"QSlider { min-height: %1px; }\n"
 			"QCheckBox, QRadioButton { min-height: 32px; spacing: 10px; }\n"
 			"QTabBar::tab { min-height: 36px; min-width: 48px; padding: 0px 14px; border: none; background: palette(button); color: palette(button-text); }\n"
 			"QTabBar::tab:selected { background: palette(window); border-bottom: 3px solid palette(highlight); }\n"
@@ -334,7 +382,7 @@ void applyAppearance(ScribusProxyStyle* style)
 		static bool hintsInstalled = false;
 		if (!hintsInstalled)
 		{
-			qApp->installEventFilter(new InputHintsFilter(qApp));
+			qApp->installEventFilter(new PhoneWidgetFilter(qApp));
 			hintsInstalled = true;
 		}
 	}
