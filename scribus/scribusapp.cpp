@@ -34,6 +34,7 @@ for which a new license (GPL+exception) is in place.
 #include <QStringList>
 #include <QTextStream>
 #include <QTranslator>
+#include <QRegularExpression> // SCRIMBLE 2026-12-22
 
 #include "scribusapp.h"
 
@@ -106,6 +107,46 @@ extern const char ARG_CONSOLE[] =  "--console";
 extern const char ARG_CONSOLE_SHORT[] = "-cl";
 
 bool ScribusQApp::useGUI = false;
+
+// SCRIMBLE 2026-12-22: owner, Dec 22: "Replace every instance of the word "Scribus" with "Scrimble" throughout."
+// Every string the user sees goes through tr() / QCoreApplication::translate (menus, dialogs, .ui files, messages,
+// the window title). This translator turns the word Scribus into Scrimble in all of them, so no upstream string is edited.
+// It is installed before Scribus's own translators, so Qt asks it last: a real translation (desktop, other languages)
+// still wins, and on Android, which ships no translations, every English string passes through it.
+// Kept as Scribus, as the plan he approved says (credits, licence, file formats):
+//  - the About dialog (credits, licence, build information): context "About";
+//  - file type filters ("*." in the text), e.g. "Scribus Documents (*.sla *.sla.gz)";
+//  - Scribus version and format names ("Scribus 1.5.1+ ...", "Scribus <=1.3.2");
+//  - the Scribus website and scribus.net, which are Scribus's own.
+class ScrimbleNameTranslator : public QTranslator
+{
+	public:
+		explicit ScrimbleNameTranslator(QObject* parent) : QTranslator(parent) {}
+
+		bool isEmpty() const override { return false; }
+
+		QString translate(const char* context, const char* sourceText, const char* disambiguation = nullptr, int n = -1) const override
+		{
+			Q_UNUSED(disambiguation);
+			Q_UNUSED(n);
+			if (sourceText == nullptr)
+				return QString();
+			const QString text = QString::fromUtf8(sourceText);
+			if (!text.contains(QLatin1String("Scribus")))
+				return QString(); // nothing to change: Qt uses the next translator or the source text
+			if (context != nullptr && qstrcmp(context, "About") == 0)
+				return QString();
+			if (text.contains(QLatin1String("*.")) || text.contains(QLatin1String("scribus.net"))
+				|| text.contains(QLatin1String("Scribus website")))
+				return QString();
+			static const QRegularExpression word(QStringLiteral("\\bScribus\\b(?!\\s*(?:[0-9]|<=|>=|<|>))"));
+			QString result = text;
+			result.replace(word, QStringLiteral("Scrimble"));
+			if (result == text)
+				return QString();
+			return result;
+		}
+};
 
 #ifdef Q_OS_ANDROID
 // ANDROID PORT 2026-12-21: first phone test (build run 7) showed the New Document start-up dialog bigger than the
@@ -191,6 +232,10 @@ class AndroidDialogFitter : public QObject
 ScribusQApp::ScribusQApp( int & argc, char ** argv ) : QApplication(argc, argv)
 {
 	ScQApp = this;
+	// SCRIMBLE 2026-12-22: the app's name in Qt's own dialogs; Scribus -> Scrimble in every translated string.
+	// (applicationName is left alone: it names the settings and data folders.)
+	setApplicationDisplayName(QStringLiteral("Scrimble"));
+	installTranslator(new ScrimbleNameTranslator(this));
 	initDLMgr();
 #ifdef Q_OS_ANDROID
 	// ANDROID PORT 2026-12-21
