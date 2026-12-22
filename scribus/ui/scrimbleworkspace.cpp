@@ -10,7 +10,9 @@ for which a new license (GPL+exception) is in place.
 
 #include "scrimbleworkspace.h"
 
+#include <QAbstractSpinBox>
 #include <QApplication>
+#include <QEvent>
 #include <QBoxLayout>
 #include <QGuiApplication>
 #include <QListView>
@@ -76,6 +78,24 @@ namespace
 		return false;
 #endif
 	}
+
+	// 2026-12-22 (owner: "Assume onscreen virtual keyboard and touchscreen."): number fields bring up the
+	// on-screen keyboard's number layout. Set on every spin box as it is shown for the first time.
+	class InputHintsFilter : public QObject
+	{
+	public:
+		explicit InputHintsFilter(QObject* parent) : QObject(parent) {}
+	protected:
+		bool eventFilter(QObject* watched, QEvent* event) override
+		{
+			if (event->type() == QEvent::Polish)
+			{
+				if (auto* spin = qobject_cast<QAbstractSpinBox*>(watched))
+					spin->setInputMethodHints(spin->inputMethodHints() | Qt::ImhFormattedNumbersOnly | Qt::ImhNoPredictiveText);
+			}
+			return QObject::eventFilter(watched, event);
+		}
+	};
 
 	QString cssColor(const QColor& c)
 	{
@@ -303,6 +323,16 @@ void applyAppearance(ScribusProxyStyle* style)
 #endif
 		qApp->setPalette(palette());
 		prefsManager.appPrefs.displayPrefs.scratchColor = canvasColor();
+	}
+
+	if (isPhone())
+	{
+		static bool hintsInstalled = false;
+		if (!hintsInstalled)
+		{
+			qApp->installEventFilter(new InputHintsFilter(qApp));
+			hintsInstalled = true;
+		}
 	}
 
 	const QString css = styleSheet();

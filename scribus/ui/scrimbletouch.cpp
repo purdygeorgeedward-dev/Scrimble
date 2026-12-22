@@ -12,6 +12,10 @@ for which a new license (GPL+exception) is in place.
 
 #include <QCoreApplication>
 #include <QEvent>
+#include <QApplication>
+#include <QGuiApplication>
+#include <QInputMethod>
+#include <QStyleHints>
 #include <QLineF>
 #include <QMouseEvent>
 #include <QTimer>
@@ -20,7 +24,12 @@ for which a new license (GPL+exception) is in place.
 #include <QtMath>
 
 #include "canvas.h"
+#include "appmodes.h"
 #include "fpoint.h"
+#include "pageitem.h"
+#include "scribusdoc.h"
+#include "selection.h"
+#include "ui/scrimbleworkspace.h"
 #include "scribusview.h"
 
 namespace
@@ -88,10 +97,22 @@ bool ScrimbleTouchController::handleTouch(QTouchEvent* event)
 	if (event->type() == QEvent::TouchEnd || event->type() == QEvent::TouchCancel)
 	{
 		m_longPressTimer->stop();
-		if (m_state == State::OneFinger && m_pressSent)
+		const bool wasTap = (m_state == State::OneFinger && m_pressSent);
+		if (wasTap)
 			sendMouse(QEvent::MouseButtonRelease, m_lastPos, Qt::LeftButton);
+		// 2026-12-22: remember a short tap that stayed in place, for a double tap.
+		if (wasTap && QLineF(m_startPos, m_lastPos).length() <= touchSlop)
+		{
+			m_lastTapPos = m_lastPos;
+			m_lastTapTimer.start();
+			m_lastTapValid = true;
+		}
+		else
+			m_lastTapValid = false;
 		m_pressSent = false;
 		m_state = State::Idle;
+		// 2026-12-22: open or close the on-screen keyboard for what the tap did.
+		updateSoftKeyboard(m_view);
 		return true;
 	}
 
@@ -119,7 +140,14 @@ bool ScrimbleTouchController::handleTouch(QTouchEvent* event)
 			m_state = State::OneFinger;
 			m_startPos = pos;
 			m_lastPos = pos;
-			sendMouse(QEvent::MouseButtonPress, pos, Qt::LeftButton);
+			// 2026-12-22: a second tap soon after the first and in about the same place is a double click
+			// (Qt's order: press, release, double click, release).
+			const bool doubleTap = m_lastTapValid
+				&& m_lastTapTimer.elapsed() <= QGuiApplication::styleHints()->mouseDoubleClickInterval()
+				&& QLineF(m_lastTapPos, pos).length() <= touchSlop * 2.0;
+			m_lastTapValid = false;
+			// sendMouse(QEvent::MouseButtonPress, pos, Qt::LeftButton);
+			sendMouse(doubleTap ? QEvent::MouseButtonDblClick : QEvent::MouseButtonPress, pos, Qt::LeftButton);
 			m_pressSent = true;
 			m_longPressTimer->start();
 		}
@@ -182,4 +210,31 @@ void ScrimbleTouchController::updateTwoFingers(const QPointF& p1, const QPointF&
 		const FPoint canvasPoint = canvas->localToCanvas(center);
 		m_view->zoom(canvasPoint.x(), canvasPoint.y(), wanted, true);
 	}
+}
+
+// 2026-12-22: owner, Dec 22: "Assume onscreen virtual keyboard and touchscreen."
+void ScrimbleTouchController::updateSoftKeyboard(ScribusView* view)
+{
+	if (view == nullptr || !ScrimbleWorkspace::isPhone())
+		return;
+	QInputMethod* im = QGuiApplication::inputMethod();
+	if (im == nullptr)
+		return;
+	bool editingText = false;
+	ScribusDoc* doc = view->m_doc;
+	if (doc != nullptr && doc->appMode == modeEdit && doc->m_Selection->count() > 0)
+	{
+		PageItem* item = doc->m_Selection->itemAt(0);
+		editingText = (item != nullptr) && (item->isTextFrame() || item->isTable() || item->isPathText());
+	}
+	if (editingText)
+	{
+		// The view takes the typing (ScribusView::inputMethodEvent / keyPressEvent).
+		if (!view->hasFocus())
+			view->setFocus(Qt::OtherFocusReason);
+		im->update(Qt::ImQueryAll);
+		im->show();
+	}
+	else if (im->isVisible() && (view->hasFocus() || view->isAncestorOf(QApplication::focusWidget())))
+		im->hide();
 }

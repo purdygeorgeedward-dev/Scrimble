@@ -502,6 +502,8 @@ void ScribusView::requestMode(int appMode)
 	}
 	if (updateNecessary)
 		updateCanvas();
+	// SCRIMBLE 2026-12-22: phones open the on-screen keyboard when text editing starts and close it when it ends.
+	ScrimbleTouchController::updateSoftKeyboard(this);
 }
 
 void ScribusView::enterEvent(QEnterEvent* e)
@@ -3224,6 +3226,15 @@ void ScribusView::TextToPath()
 
 void ScribusView::keyPressEvent(QKeyEvent *k)
 {
+	// SCRIMBLE 2026-12-22: phones have no Escape key. Android's Back ends text editing or the tool in use
+	// (Scribus's Escape); with nothing to end it goes on to Android as usual.
+	if (k->key() == Qt::Key_Back && m_doc != nullptr && m_doc->appMode != modeNormal && m_canvasMode)
+	{
+		QKeyEvent esc(QEvent::KeyPress, Qt::Key_Escape, Qt::NoModifier);
+		m_canvasMode->keyPressEvent(&esc);
+		k->accept();
+		return;
+	}
 	if (m_canvasMode)
 		m_canvasMode->keyPressEvent(k);
 }
@@ -3240,17 +3251,56 @@ void ScribusView::inputMethodEvent(QInputMethodEvent * event)
 	// #9682 : Avoid parameter type ambiguity in QKeyEvent constructor with Qt3Support enabled Qt builds
 	Qt::KeyboardModifiers modifiers = Qt::NoModifier;
 
+	// SCRIMBLE 2026-12-22: Android's on-screen keyboards delete with "replace the text before the cursor"
+	// (deleteSurroundingText) rather than a Backspace key; this view tells the keyboard no surrounding text,
+	// so a replacement before the cursor is the keyboard's backspace.
+	if (event->replacementLength() > 0 && event->replacementStart() < 0)
+	{
+		for (int i = 0; i < event->replacementLength(); ++i)
+		{
+			QKeyEvent ev(QEvent::KeyPress, Qt::Key_Backspace, modifiers);
+			keyPressEvent(&ev);
+		}
+	}
+
 	const QString& commitString = event->commitString();
 	for (int i = 0; i < commitString.length(); ++i)
 	{
+		// SCRIMBLE 2026-12-22: a new line from the keyboard is Return, which Scribus's text editing takes as a new paragraph.
+		if (commitString.at(i) == QLatin1Char('\n'))
+		{
+			QKeyEvent ev(QEvent::KeyPress, Qt::Key_Return, modifiers, QStringLiteral("\r"));
+			keyPressEvent(&ev);
+			continue;
+		}
 		QKeyEvent ev(QEvent::KeyPress, 0, modifiers, commitString.mid(i, 1));
 		keyPressEvent(&ev);
 	}
+	event->accept();
 }
 
 QVariant ScribusView::inputMethodQuery(Qt::InputMethodQuery query) const
 {
 	//	qDebug() << "IMQ" << query;
+	// SCRIMBLE 2026-12-22: tell the on-screen keyboard this view takes text, and to send each letter as it is
+	// typed (no word suggestions held back until the word is finished: the view shows only committed text).
+	switch (query)
+	{
+		case Qt::ImEnabled:
+			return QVariant(true);
+		case Qt::ImHints:
+			return QVariant(int(Qt::ImhNoPredictiveText | Qt::ImhMultiLine));
+		case Qt::ImSurroundingText:
+		case Qt::ImCurrentSelection:
+		case Qt::ImTextBeforeCursor:
+		case Qt::ImTextAfterCursor:
+			return QVariant(QString());
+		case Qt::ImCursorPosition:
+		case Qt::ImAnchorPosition:
+			return QVariant(0);
+		default:
+			break;
+	}
 	return QVariant();
 }
 
