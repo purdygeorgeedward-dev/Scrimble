@@ -1,6 +1,6 @@
 # Developer handoff: Scribus Android port (branch android-port)
 
-Last updated: 2026-12-23, 11:05 AM MST (scale, toolbox and clean-up; build started). Previous: 2026-12-22. Previous update: 2026-12-21, 3:54 PM MST.
+Last updated: 2026-12-23, 11:05 AM MST (build run 9 succeeded; release not posted). Previous: 2026-12-22. Previous update: 2026-12-21, 3:54 PM MST.
 
 ## Goal
 Real Scribus running on Android phones, then an InDesign-style layout: menu bar, toolbox, docked/floating panels,
@@ -27,7 +27,11 @@ the same kind of UI as InDesign." "Scrap whatever needs to go and do that."
   Producer say Scrimble. Kept: credits, licence, .sla and .sce format names, Scribus version names, internal names,
   Android package org.qtproject.example.scribus_app.
 - Version 0.1.0-alpha.2, versionCode = workflow run number (SCRIMBLE_VERSION_CODE). Artifact scrimble-android-apk.
-- Not compile-checked before the push (no Qt in the session); the Actions build is the first compile.
+- Build run 9 (Actions run 51401771481, commit aafc50b): SUCCESS on the first try. APK
+  scrimble-0.1.0-alpha.2-arm64-debug.apk (136 MB), artifact scrimble-android-apk (id 17692937698), kept to Jan 6, 2027.
+  No cached debug key existed, so it made and cached a new one: uninstall the old app first. Not tested on a phone.
+- Release v0.1.0-alpha.2 NOT posted: release creation and tag push both returned 403 from Claude's session. The tag,
+  title and notes were given to the owner to post.
 
 ## Phone goals (2026-12-22, all pushed to android-port with [skip ci], none built)
 - Owner, Dec 22, after run 8: "The test APK is still unusable." Goals: 1 skip all setup screens (US English, light
