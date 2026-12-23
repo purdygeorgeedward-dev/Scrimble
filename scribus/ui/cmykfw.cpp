@@ -95,7 +95,7 @@ CMYKChoose::CMYKChoose(QWidget* parent, ScribusDoc* doc, const ScColor& orig, co
 	m_CSM.findPaletteLocations();
 	systemSwatches = Swatches->addTopLevelItem( tr("Scribus Swatches"));
 	m_CSM.findPalettes(systemSwatches);
-	Swatches->addSubItem("Scribus Small", systemSwatches);
+	Swatches->addSubItem("Scrimble Small", systemSwatches);
 	systemSwatches->setExpanded(true);
 	userSwatches = Swatches->addTopLevelItem( tr("User Swatches"));
 	m_CSM.findUserPalettes(userSwatches);

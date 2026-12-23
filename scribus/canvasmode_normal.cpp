@@ -871,7 +871,8 @@ void CanvasMode_Normal::mousePressEvent(QMouseEvent *m)
 			const double scale = m_canvas->scale();
 			const double side = (ScrimbleWorkspace::isPhone() ? 16.0 : 10.0) / scale;
 			const double inset = side * 0.6;
-			const double reach = (ScrimbleWorkspace::touchSize() / 2.0) / scale;
+			// const double reach = (ScrimbleWorkspace::touchSize() / 2.0) / scale;   (2026-12-23: the hit area stays finger sized)
+			const double reach = 24.0 / scale;
 			QTransform toItem;
 			toItem.translate(sel->xPos(), sel->yPos());
 			toItem.rotate(sel->rotation());

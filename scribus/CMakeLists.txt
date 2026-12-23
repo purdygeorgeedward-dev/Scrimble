@@ -404,6 +404,12 @@ if(ANDROID)
 	# SCRIMBLE 2026-12-22: launcher name and icon (red S on the black and white split). The manifest and the icon
 	# files are in android/package-source/ in the repo; the workflow copies them into the folder above.
 	set_property(TARGET ${EXE_NAME}_app PROPERTY QT_ANDROID_APP_NAME "Scrimble")
+	# SCRIMBLE 2026-12-23: the version Android shows. The code must go up with every released build.
+	set_property(TARGET ${EXE_NAME}_app PROPERTY QT_ANDROID_VERSION_NAME "0.1.0-alpha.2")
+	if (NOT SCRIMBLE_VERSION_CODE)
+		set(SCRIMBLE_VERSION_CODE 1) # the workflow passes its run number
+	endif()
+	set_property(TARGET ${EXE_NAME}_app PROPERTY QT_ANDROID_VERSION_CODE "${SCRIMBLE_VERSION_CODE}")
 	set_property(TARGET ${EXE_NAME}_app PROPERTY QT_ANDROID_APP_ICON "@mipmap/ic_launcher")
 endif()
 

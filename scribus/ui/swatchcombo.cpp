@@ -82,7 +82,7 @@ void SwatchCombo::setCurrentComboItem(const QString& text)
 	setToolTip(text);
 	QList<QTreeWidgetItem*> lg;
 
-	if (text == "Scribus Small")
+	if (text == "Scrimble Small")
 	{
 		QString elText = fm.elidedText(text, Qt::ElideMiddle, width());
 		setText(elText);
@@ -121,7 +121,7 @@ void SwatchCombo::setCurrentComboItem(const QString& text)
 	}
 
 	if (!dataTree->currentItem())
-		setCurrentComboItem("Scribus Small");
+		setCurrentComboItem("Scrimble Small");
 }
 
 QTreeWidgetItem* SwatchCombo::currentItem()

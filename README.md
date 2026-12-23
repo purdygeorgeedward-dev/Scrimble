@@ -8,11 +8,17 @@ By George Edward Purdy. Built on the work of the Scribus Team (see [Credits and 
 
 ## Status: alpha
 
-- **Last APK:** build run 8, December 21, 2026 (`scrimble-arm64-debug-run8.apk`, about 188 MB, arm64, debug-signed).
-  The owner found it still unusable on a phone; the December 22 changes below are pushed and not yet built.
+- **Version:** 0.1.0-alpha.2 (December 23, 2026), arm64, debug-signed. Not yet tested on a phone.
 - **What's inside:** Scribus 1.7.5 trunk (official Scribus at bd7909c7f, December 8, 2026) with every plugin except the
   Python Scripter.
-- **December 22, 2026 (not yet built):**
+- **December 23, 2026:**
+  - **Scaled down:** the whole interface is drawn at 75 % on phones; Interface size (60 to 100 %) is in the toolbox's
+    settings button and takes effect the next time the app opens.
+  - **Fits the screen:** no start-up splash; the main window, status bar, dialogs and other windows stay inside the screen.
+  - **Toolbox:** InDesign-style icons drawn for Scrimble, 1 to 4 columns, a choice of icon sizes, slides with a finger.
+  - **Scribus leftovers:** the Scribus manual, web links and update checker are out of the phone app; colour sets and
+    PDF metadata say Scrimble. Credits and the licence stay in Help > About Scrimble.
+- **December 22, 2026:**
   - **No setup screens:** opens straight to a new US Letter page; US English, inches, light theme.
   - **Name:** Scrimble everywhere in the interface (credits, licence and the .sla format names still say Scribus);
     launcher name Scrimble, new splash screen.
@@ -20,12 +26,12 @@ By George Edward Purdy. Built on the work of the Scribus Team (see [Credits and 
   - **Keyboard and touch:** the on-screen keyboard opens when a text frame is edited and the window shrinks to keep the
     text above it; number fields get the number keyboard; double tap starts typing in a frame; Back ends editing.
   - **InDesign-style workspace:** the only layout on phones: menu bar File, Edit, Layout, Type, Object, Table, View,
-    Window, Help; Control bar; two-column toolbox; panel strip; status bar with live preflight; tap a text frame's
+    Window, Help; Control bar; toolbox; panel strip; status bar with live preflight; tap a text frame's
     out port to thread it into another frame.
   - **Phone sizing:** touch-sized controls, list rows and tabs everywhere; lists and scroll areas scroll with a finger;
     big dialogs open full screen.
 - **App package:** still Qt's default (`org.qtproject.example.scribus_app`).
-- **Releases:** none yet. APKs come from the build workflow (see below).
+- **Releases:** on the repository's Releases page; every build also leaves its APK on the workflow run (see below).
 
 ### First phone test covers
 
@@ -60,9 +66,9 @@ PDF/X-1a, X-3 and X-4 export, a preflight checker, Collect for Output, and IDML 
 
 ## Getting the APK
 
-1. On GitHub, open **Actions** > **Scribus Android port**.
+1. On GitHub, open **Actions** > **Scrimble Android port**.
 2. Open the newest successful run.
-3. Download the artifact **scribus-android-apk** (a zip holding `scrimble-arm64-debug-run<N>.apk`).
+3. Download the artifact **scrimble-android-apk** (a zip holding the APK).
 4. Unzip it and install the APK on an arm64 Android phone (Android 9 or newer).
 
 Builds are signed with a debug key that the workflow keeps in its cache. If GitHub drops that cache (after 7 days

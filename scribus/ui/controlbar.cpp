@@ -81,7 +81,7 @@ QDoubleSpinBox* ControlBar::addMirror(QDoubleSpinBox* source, QAction** labelAct
 	*labelAction = addWidget(label);
 	auto* mirror = new QDoubleSpinBox(this);
 	mirror->setKeyboardTracking(false);
-	mirror->setMinimumWidth(90);
+	mirror->setMinimumWidth(ScrimbleWorkspace::isPhone() ? 72 : 90); // 90 everywhere until 2026-12-23
 	// ANDROID PORT 2026-12-21: no up/down arrows on phones (as in the mockup); the number is typed or picked.
 	if (ScrimbleWorkspace::isPhone())
 		mirror->setButtonSymbols(QAbstractSpinBox::NoButtons);
@@ -127,7 +127,7 @@ void ControlBar::connectToPalettes()
 	m_refPointButton->setPopupMode(QToolButton::InstantPopup);
 	auto* refPointMenu = new QMenu(m_refPointButton);
 	m_refPointWidget = new BasePointWidget(refPointMenu);
-	const int refPointSize = ScrimbleWorkspace::isPhone() ? 132 : 88;
+	const int refPointSize = ScrimbleWorkspace::isPhone() ? 96 : 88; // phones: 132 until 2026-12-23
 	m_refPointWidget->setFixedSize(refPointSize, refPointSize);
 	auto* refPointAction = new QWidgetAction(refPointMenu);
 	refPointAction->setDefaultWidget(m_refPointWidget);
@@ -168,7 +168,7 @@ void ControlBar::connectToPalettes()
 			grid->addWidget(styleWidget, 0, 4);
 		}
 	}
-	m_fontCombo->setMinimumWidth(ScrimbleWorkspace::isPhone() ? 260 : 300);
+	m_fontCombo->setMinimumWidth(ScrimbleWorkspace::isPhone() ? 180 : 300); // phones: 260 until 2026-12-23
 	m_textActions << m_textBar->addWidget(m_fontCombo);
 	connect(m_fontCombo, &FontComboH::fontSelected, this, &ControlBar::handleFont);
 
@@ -208,7 +208,7 @@ void ControlBar::connectToPalettes()
 	paraLabel->setContentsMargins(6, 0, 2, 0);
 	m_textActions << m_textBar->addWidget(paraLabel);
 	m_paraStyleCombo = new ParaStyleComboBox(m_textBar);
-	m_paraStyleCombo->setMinimumWidth(ScrimbleWorkspace::isPhone() ? 150 : 160);
+	m_paraStyleCombo->setMinimumWidth(ScrimbleWorkspace::isPhone() ? 120 : 160); // phones: 150 until 2026-12-23
 	m_textActions << m_textBar->addWidget(m_paraStyleCombo);
 	connect(m_paraStyleCombo, &ParaStyleComboBox::newStyle, this, &ControlBar::handleParagraphStyle);
 

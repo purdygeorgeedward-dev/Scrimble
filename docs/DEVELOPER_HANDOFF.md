@@ -1,11 +1,33 @@
 # Developer handoff: Scribus Android port (branch android-port)
 
-Last updated: 2026-12-22 (six phone goals pushed, not built; head 160cf6e). Previous update: 2026-12-21, 3:54 PM MST.
+Last updated: 2026-12-23, 11:05 AM MST (scale, toolbox and clean-up; build started). Previous: 2026-12-22. Previous update: 2026-12-21, 3:54 PM MST.
 
 ## Goal
 Real Scribus running on Android phones, then an InDesign-style layout: menu bar, toolbox, docked/floating panels,
 modeled on InDesign and on the Krimble app's UI. Owner's words (Dec 11, 2026): "Try to convert Scribus so that it uses
 the same kind of UI as InDesign." "Scrap whatever needs to go and do that."
+
+## Dec 23: scale everything down, InDesign toolbox, remove Scribus leftovers
+- Owner, Dec 23: "Reduce all gadgets and icons to smaller sizes and enable touchscreen support. Remove startup
+  configuration screens and change every reference from Scribus to Scrimble." / "Convert toolbox icons as we did in
+  Krimble to resemble the InDesign toolbar icons. Make the toolbox a configurable scrolling design with column counts
+  and sizes set by the user." / "Focus on this extensively. I installed the early build and it had a lot of crap load at
+  start which was bigger than my screen. I need everything scaled down and all the Scribus crap removed." Then asked for
+  a build and a release with notes, APK, target and tag.
+- Whole interface: ui/scrimbleuiscale.* sets QT_SCALE_FACTOR (default 75 %) in main_nix.cpp before the app is made;
+  saved in $HOME/scrimble_ui_scale; menu in the toolbox settings button. Smaller per-widget sizes too (touch 34, field
+  30, tool bar icon 22). grabRadius 16 and thread-port reach 24 keep finger hit areas.
+- Too-wide things found at start: splash (490 x 454, now off on phones), status bar (most of it hidden, minimum width 1),
+  saved desktop window size applied after show (skipped on phones, showMaximized). AndroidDialogFitter now also fits
+  non-dialog windows. Panels left open are closed at start.
+- Toolbox: ui/scrimbletoolbox.* (scroll area, own touch handling: tap, slide, press and hold), ui/scrimbletoolicons.*
+  (24 SVG drawings, ours, no Adobe artwork), settings in prefs context "scrimble" (toolboxColumns, toolboxIconSize).
+- Scribus leftovers on phones: Help manual, chat, web links, update check removed; About's Online and Updates tabs
+  hidden; manual not packed; colour sets renamed Scrimble Basic / Scrimble Small (old names migrate); PDF Creator and
+  Producer say Scrimble. Kept: credits, licence, .sla and .sce format names, Scribus version names, internal names,
+  Android package org.qtproject.example.scribus_app.
+- Version 0.1.0-alpha.2, versionCode = workflow run number (SCRIMBLE_VERSION_CODE). Artifact scrimble-android-apk.
+- Not compile-checked before the push (no Qt in the session); the Actions build is the first compile.
 
 ## Phone goals (2026-12-22, all pushed to android-port with [skip ci], none built)
 - Owner, Dec 22, after run 8: "The test APK is still unusable." Goals: 1 skip all setup screens (US English, light

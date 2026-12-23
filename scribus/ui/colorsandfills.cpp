@@ -104,7 +104,7 @@ ColorsAndFillsDialog::ColorsAndFillsDialog(QWidget* parent, QHash<QString, VGrad
 	csm.findPaletteLocations();
 	systemSwatches = LoadColSet->addTopLevelItem( tr("Scribus Swatches"));
 	csm.findPalettes(systemSwatches);
-	LoadColSet->addSubItem("Scribus Small", systemSwatches);
+	LoadColSet->addSubItem("Scrimble Small", systemSwatches);
 	systemSwatches->setExpanded(true);
 	userSwatches = LoadColSet->addTopLevelItem( tr("User Swatches"));
 	csm.findUserPalettes(userSwatches);
@@ -120,7 +120,7 @@ ColorsAndFillsDialog::ColorsAndFillsDialog(QWidget* parent, QHash<QString, VGrad
 	}
 	else
 	{
-		if (docColSet != "Scribus Small")
+		if (docColSet != "Scrimble Small")
 		{
 			QString pfad;
 			if (customColSet.contains(docColSet))
@@ -1863,7 +1863,7 @@ void ColorsAndFillsDialog::loadDefaults(QTreeWidgetItem* item)
 		dialogPatterns.clear();
 	}
 	QString pfadC2;
-	if (item->text(0) == "Scribus Small")
+	if (item->text(0) == "Scrimble Small")
 	{
 		m_colorList.insert("White", ScColor(0, 0, 0, 0));
 		m_colorList.insert("Black", ScColor(0, 0, 0, 255));
@@ -1970,8 +1970,8 @@ QString ColorsAndFillsDialog::getColorSetName()
 {
 	QString NameK;
 	const QTreeWidgetItem* item = LoadColSet->currentItem();
-	if (item->text(0) == "Scribus Small")
-		NameK = "Scribus Small";
+	if (item->text(0) == "Scrimble Small")
+		NameK = "Scrimble Small";
 	else
 		NameK = item->data(0, Qt::UserRole).toString() + "/" + item->text(0);
 	return NameK;

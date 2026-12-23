@@ -58,6 +58,7 @@ for which a new license (GPL+exception) is in place.
 #include "scpaths.h"
 #include "scribuscore.h"
 #include "upgradechecker.h"
+#include "ui/scrimbleworkspace.h" // SCRIMBLE 2026-12-23
 #include "util.h"
 
 #ifdef WITH_TESTS
@@ -134,7 +135,8 @@ class ScrimbleNameTranslator : public QTranslator
 			const QString text = QString::fromUtf8(sourceText);
 			if (!text.contains(QLatin1String("Scribus")))
 				return QString(); // nothing to change: Qt uses the next translator or the source text
-			if (context != nullptr && qstrcmp(context, "About") == 0)
+			// 2026-12-23: the window's title is the app's name; the credits and build lines inside stay.
+			if (context != nullptr && qstrcmp(context, "About") == 0 && !text.startsWith(QLatin1String("About Scribus")))
 				return QString();
 			if (text.contains(QLatin1String("*.")) || text.contains(QLatin1String("scribus.net"))
 				|| text.contains(QLatin1String("Scribus website")))
@@ -164,9 +166,13 @@ class AndroidDialogFitter : public QObject
 		{
 			if (event->type() == QEvent::Show && watched->isWidgetType())
 			{
+				QWidget* window = static_cast<QWidget*>(watched);
 				QDialog* dialog = qobject_cast<QDialog*>(watched);
 				if (dialog && dialog->isWindow())
 					fitToScreen(dialog);
+				// 2026-12-23: every other window too (story editor, help, floating panels), not only dialogs.
+				else if (window->isWindow())
+					fitWindowToScreen(window);
 			}
 			else if ((event->type() == QEvent::KeyPress || event->type() == QEvent::KeyRelease)
 					 && static_cast<QKeyEvent*>(event)->key() == Qt::Key_Back)
@@ -186,6 +192,40 @@ class AndroidDialogFitter : public QObject
 		}
 
 	private:
+		// 2026-12-23: a window that is not a dialog and is bigger than the screen, or hangs off it, is brought inside.
+		// Menus, drop-downs, tool tips and the splash are left alone; so is the main window, which Android maximizes.
+		static void fitWindowToScreen(QWidget* window)
+		{
+			const Qt::WindowType type = window->windowType();
+			if (type != Qt::Window && type != Qt::Tool && type != Qt::Dialog)
+				return;
+			if (window->inherits("ScribusMainWindow"))
+				return;
+			QScreen* screen = window->screen() ? window->screen() : QGuiApplication::primaryScreen();
+			if (screen == nullptr)
+				return;
+			const QRect avail = screen->availableGeometry();
+			const QSize wanted = window->size().expandedTo(window->minimumSizeHint());
+			if (wanted.width() > avail.width() || wanted.height() > avail.height())
+			{
+				window->setMinimumSize(1, 1); // (1,1), not (0,0): the layout's own minimum must not come back
+				window->setMaximumSize(avail.size());
+				window->setGeometry(avail);
+			}
+			else
+				moveInside(window, avail);
+		}
+
+		static void moveInside(QWidget* window, const QRect& avail)
+		{
+			const QRect frame = window->geometry();
+			if (avail.contains(frame))
+				return;
+			const int x = qBound(avail.left(), frame.x(), qMax(avail.left(), avail.right() + 1 - frame.width()));
+			const int y = qBound(avail.top(), frame.y(), qMax(avail.top(), avail.bottom() + 1 - frame.height()));
+			window->move(x, y);
+		}
+
 		static void fitToScreen(QDialog* dialog)
 		{
 			QScreen* screen = dialog->screen() ? dialog->screen() : QGuiApplication::primaryScreen();
@@ -194,7 +234,10 @@ class AndroidDialogFitter : public QObject
 			const QRect avail = screen->availableGeometry();
 			const QSize wanted = dialog->size().expandedTo(dialog->minimumSizeHint());
 			if (wanted.width() <= avail.width() && wanted.height() <= avail.height())
+			{
+				moveInside(dialog, avail); // a saved position from a turned or larger screen
 				return;
+			}
 			if (!dialog->property("scAndroidFitted").toBool() && dialog->layout() != nullptr)
 			{
 				dialog->setProperty("scAndroidFitted", true);
@@ -222,7 +265,8 @@ class AndroidDialogFitter : public QObject
 					buttons->show();
 				}
 			}
-			dialog->setMinimumSize(0, 0);
+			// dialog->setMinimumSize(0, 0);   (2026-12-23: (0,0) lets the layout's minimum come back)
+			dialog->setMinimumSize(1, 1);
 			dialog->setMaximumSize(avail.size());
 			dialog->setGeometry(avail);
 		}
@@ -267,6 +311,10 @@ void ScribusQApp::initDLMgr()
 void ScribusQApp::parseCommandLine()
 {
 	m_showSplash = !neverSplashExists();
+	// SCRIMBLE 2026-12-23: no start-up splash on phones. It is 490 x 454, wider than the screen, and the owner asked for
+	// the start-up clutter to go ("it had a lot of crap load at start which was bigger than my screen").
+	if (ScrimbleWorkspace::isPhone())
+		m_showSplash = false;
 	QString arg;
 	bool usage = false;
 	bool header = false;

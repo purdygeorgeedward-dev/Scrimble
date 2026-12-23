@@ -2707,7 +2707,12 @@ bool PrefsManager::readPref(const QString& filePath)
 		if (dc.tagName() == "DefaultColorSet")
 		{
 			appPrefs.colorPrefs.DColorSet = dc.attribute("Name");
+			// SCRIMBLE 2026-12-23: the built-in sets were renamed; saved preferences keep working.
+			if (appPrefs.colorPrefs.DColorSet == "Scribus Basic")
+				appPrefs.colorPrefs.DColorSet = "Scrimble Basic";
 			if (appPrefs.colorPrefs.DColorSet == "Scribus Small")
+				appPrefs.colorPrefs.DColorSet = "Scrimble Small";
+			if (appPrefs.colorPrefs.DColorSet == "Scrimble Small")
 			{
 				appPrefs.colorPrefs.DColors.clear();
 				appPrefs.colorPrefs.DColors.insert("White", ScColor(0, 0, 0, 0));

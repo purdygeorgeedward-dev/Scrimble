@@ -1081,7 +1081,7 @@ void PDFLibCore::PDF_Begin_Catalog()
 	PutDoc("/UR3\n");
 	PutDoc("<<\n");
 	PutDoc("/M (" + Datum + ")\n");
-	PutDoc("/Name (Scribus " + QString(VERSION) + ")\n");
+	PutDoc("/Name (Scrimble " + QString(VERSION) + ")\n"); // SCRIMBLE 2026-12-23: was Scribus
 	PutDoc("/Reference [\n");
 	PutDoc("<<\n");
 	PutDoc("/TransformParams\n");
@@ -1118,8 +1118,8 @@ void PDFLibCore::PDF_Begin_MetadataAndEncrypt()
 {
 	QString IDg(Datum);
 	IDg += Options.fileName;
-	IDg += "Scribus " + QString(VERSION);
-	IDg += "Scribus PDF Library " + QString(VERSION);
+	IDg += "Scrimble " + QString(VERSION);              // SCRIMBLE 2026-12-23: was "Scribus "
+	IDg += "Scrimble PDF Library " + QString(VERSION);  // was "Scribus PDF Library "
 	IDg += doc.documentInfo().title();
 	IDg += doc.documentInfo().author();
 	IDg += "/False";
@@ -1129,8 +1129,9 @@ void PDFLibCore::PDF_Begin_MetadataAndEncrypt()
 		writer.setEncryption(Options.Version.supports128BitsEncryption(), Pdf::toPdfDocEncoding(Options.PassOwner), Pdf::toPdfDocEncoding(Options.PassUser), Options.Permissions);
 	}
 	writer.startObj(writer.InfoObj);
-	PutDoc("<<\n/Creator " + EncString(QByteArray("Scribus ") + VERSION, writer.InfoObj) + "\n");
-	PutDoc("/Producer " + EncString(QByteArray("Scribus PDF Library ") + VERSION, writer.InfoObj) + "\n");
+	// SCRIMBLE 2026-12-23: the PDF names Scrimble as the program that made it (was Scribus).
+	PutDoc("<<\n/Creator " + EncString(QByteArray("Scrimble ") + VERSION, writer.InfoObj) + "\n");
+	PutDoc("/Producer " + EncString(QByteArray("Scrimble PDF Library ") + VERSION, writer.InfoObj) + "\n");
 	QString docTitle = doc.documentInfo().title();
 	if ((PDF_IsPDFX()) && (docTitle.isEmpty()))
 		PutDoc("/Title " + EncStringUTF16(doc.documentFileName(), writer.InfoObj) + "\n");
@@ -11727,7 +11728,7 @@ void PDFLibCore::generateXMP(const QString& timeStamp)
 	xmpDoc.appendChild(xpacket);
 	QString xNS = "adobe:ns:meta/";
 	QDomElement xmpmeta = xmpDoc.createElementNS(xNS, "x:xmpmeta");
-	xmpmeta.setAttributeNS(xNS, "x:xmptk", "Scribus PDF Library " + QString(VERSION));
+	xmpmeta.setAttributeNS(xNS, "x:xmptk", "Scrimble PDF Library " + QString(VERSION));
 	xmpDoc.appendChild(xmpmeta);
 	QString rdfNS = "http://www.w3.org/1999/02/22-rdf-syntax-ns#";
 	QDomElement rdf = xmpDoc.createElementNS(rdfNS, "rdf:RDF");
@@ -11741,12 +11742,12 @@ void PDFLibCore::generateXMP(const QString& timeStamp)
 	descXMP.setAttributeNS(xmpNS, "xmp:CreateDate", timeStamp);
 	descXMP.setAttribute("xmp:ModifyDate", timeStamp);
 	descXMP.setAttribute("xmp:MetadataDate", timeStamp);
-	descXMP.setAttribute("xmp:CreatorTool", "Scribus " + QString(VERSION));
+	descXMP.setAttribute("xmp:CreatorTool", "Scrimble " + QString(VERSION));
 
 	QDomElement descPDF = desc.cloneNode().toElement();
 	rdf.appendChild(descPDF);
 	QString pdfNS = "http://ns.adobe.com/pdf/1.3/";
-	descPDF.setAttributeNS(pdfNS, "pdf:Producer", "Scribus PDF Library " + QString(VERSION));
+	descPDF.setAttributeNS(pdfNS, "pdf:Producer", "Scrimble PDF Library " + QString(VERSION));
 	descPDF.setAttribute("pdf:Trapped", "False");
 	descPDF.setAttribute("pdf:Keywords", doc.documentInfo().keywords());
 

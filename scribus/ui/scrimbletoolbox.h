@@ -7,6 +7,13 @@ for which a new license (GPL+exception) is in place.
 /***************************************************************************
     scrimbletoolbox.h - InDesign-style toolbox (ANDROID PORT 2026-12-21)
 
+    2026-12-23 (owner: "Make the toolbox a configurable scrolling design with
+    column counts and sizes set by the user."): as in Krimble, 1 to 4 columns
+    and a choice of icon sizes, both saved. The settings button at the bottom,
+    or press and hold on a tool without others behind it, opens the menu. The
+    tools slide with a finger when they don't all fit. Icons are Scrimble's
+    InDesign-style drawings (scrimbletoolicons.cpp).
+
     The Scrimble workspace's toolbox on the left edge, from the approved
     mockup (Dec 21, 2026): two columns of tools in InDesign's order, a small
     arrow on tools that have more tools behind them (press and hold to
@@ -21,6 +28,7 @@ for which a new license (GPL+exception) is in place.
 #define SCRIMBLETOOLBOX_H
 
 #include <QList>
+#include <QPair>
 #include <QPointer>
 #include <QToolBar>
 #include <QToolButton>
@@ -31,6 +39,8 @@ for which a new license (GPL+exception) is in place.
 class QAction;
 class QGridLayout;
 class QMenu;
+class QScrollArea;
+class ScrimbleToolboxTouch;
 class ScribusDoc;
 class ScribusMainWindow;
 
@@ -40,17 +50,26 @@ class SCRIBUS_API ScrimbleToolButton : public QToolButton
 	Q_OBJECT
 
 public:
-	ScrimbleToolButton(const QList<QAction*>& tools, QWidget* parent);
+	/// tools: action name (for the icon) and the action itself.
+	ScrimbleToolButton(const QList<QPair<QString, QAction*>>& tools, QWidget* parent);
 	QAction* currentTool() const { return m_current; }
+	bool hasFlyout() const { return m_flyout != nullptr; }
+	void showFlyout();
+
+protected:
+	void paintEvent(QPaintEvent* event) override;
 
 private slots:
 	void handleClicked();
 	void syncFromCurrent();
+	void syncFlyout();
 
 private:
 	void setCurrentTool(QAction* tool);
 
 	QList<QAction*> m_tools;
+	QStringList m_names;     // action names, in the order of m_tools
+	QList<QAction*> m_rows;  // the flyout's rows, with the toolbox icons
 	QAction* m_current {nullptr};
 	QMenu* m_flyout {nullptr};
 };
@@ -70,6 +89,7 @@ signals:
 
 protected:
 	void paintEvent(QPaintEvent* event) override;
+	void mousePressEvent(QMouseEvent* event) override;
 	void mouseReleaseEvent(QMouseEvent* event) override;
 
 private:
@@ -89,6 +109,9 @@ public:
 	void setDoc(ScribusDoc* doc);
 	void unsetDoc();
 
+	/// Phones: press and hold at a place in the toolbox (a tool's others, or the settings menu).
+	void showOptions(const QPoint& globalPos);
+
 public slots:
 	void updateSwatch();
 	void languageChange();
@@ -97,12 +120,23 @@ protected:
 	void changeEvent(QEvent* e) override;
 
 private:
-	ScrimbleToolButton* addTool(const QStringList& actionNames, int row, int column);
+	// ScrimbleToolButton* addTool(const QStringList& actionNames, int row, int column);   (fixed two columns, until 2026-12-23)
+	ScrimbleToolButton* addTool(const QStringList& actionNames);
+	void applyLayout();
+	void loadSettings();
+	void saveSettings() const;
+	void updateUndoButton();
 
 	ScribusMainWindow* m_ScMW {nullptr};
 	QPointer<ScribusDoc> m_doc;
 	QWidget* m_box {nullptr};
 	QGridLayout* m_grid {nullptr};
+	QScrollArea* m_scroll {nullptr};
+	ScrimbleToolboxTouch* m_touch {nullptr};
+	QList<QToolButton*> m_buttons;   // tools and undo, in order
+	QToolButton* m_optionsButton {nullptr};
+	int m_columns {2};
+	int m_iconSize {22};
 	QToolButton* m_undoButton {nullptr};
 	ScrimbleFillStrokeSwatch* m_swatch {nullptr};
 };

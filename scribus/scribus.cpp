@@ -126,6 +126,7 @@ for which a new license (GPL+exception) is in place.
 #include "localemgr.h"
 #include "loadsaveplugin.h"
 #include "manager/dock_manager.h"
+#include "third_party/Qt-Advanced-Docking-System/src/DockWidget.h" // SCRIMBLE 2026-12-23
 #include "manager/pagepreset_manager.h"
 #include "manager/widget_manager.h"
 #include "margins.h"
@@ -507,7 +508,7 @@ int ScribusMainWindow::initScMW(bool primaryMainWindow)
 		csm.loadPalette(Cpfad, m_doc, m_prefsManager.appPrefs.colorPrefs.DColors, m_prefsManager.appPrefs.defaultGradients, m_prefsManager.appPrefs.defaultPatterns, false);
 	else
 	{
-		if (m_prefsManager.appPrefs.colorPrefs.DColorSet != "Scribus Small")
+		if (m_prefsManager.appPrefs.colorPrefs.DColorSet != "Scrimble Small")
 		{
 			QStringList CustomColorSets = csm.userPaletteNames();
 			if (CustomColorSets.contains(m_prefsManager.appPrefs.colorPrefs.DColorSet))
@@ -574,8 +575,17 @@ void ScribusMainWindow::setupMainWindow()
 	QRect r(0, 0, 0, 0);
 	if (s != nullptr)
 		r = s->geometry();
-	move(r.left() + abs(mainWinSettings.xPosition), r.top() + abs(mainWinSettings.yPosition));
-	resize(mainWinSettings.width, mainWinSettings.height);
+	// SCRIMBLE 2026-12-23: on phones the window is the screen. A saved or default desktop size made it bigger.
+	if (ScrimbleWorkspace::isPhone())
+	{
+		setMinimumSize(1, 1); // no bar or panel may force the window wider than the screen
+		showMaximized();
+	}
+	else
+	{
+		move(r.left() + abs(mainWinSettings.xPosition), r.top() + abs(mainWinSettings.yPosition));
+		resize(mainWinSettings.width, mainWinSettings.height);
+	}
 
 	if (mainWinSettings.maximized)
 		this->setWindowState((this->windowState() & ~(Qt::WindowMinimized | Qt::WindowFullScreen)) | Qt::WindowMaximized);
@@ -1426,20 +1436,29 @@ void ScribusMainWindow::initMenuBar()
 
 	//Help menu
 	scrMenuMgr->createMenu("Help", ActionManager::defaultMenuNameEntryTranslated("Help"));
-	scrMenuMgr->addMenuItemString("helpManual", "Help");
-	scrMenuMgr->addMenuItemString("helpChat", "Help");
-	scrMenuMgr->addMenuItemString("SEPARATOR", "Help");
+	// SCRIMBLE 2026-12-23: the Scribus manual, chat, web pages and update check are left out on phones
+	// (owner: "all the Scribus crap removed"). Desktop keeps them.
+	const bool scribusLinks = !ScrimbleWorkspace::isPhone();
+	if (scribusLinks)
+	{
+		scrMenuMgr->addMenuItemString("helpManual", "Help");
+		scrMenuMgr->addMenuItemString("helpChat", "Help");
+		scrMenuMgr->addMenuItemString("SEPARATOR", "Help");
+	}
 	scrMenuMgr->addMenuItemString("helpActionSearch", "Help");
 	scrMenuMgr->addMenuItemString("helpTooltips", "Help");
 	scrMenuMgr->addMenuItemString("SEPARATOR", "Help");
-	scrMenuMgr->addMenuItemString("helpOnlineWWW", "Help");
-	scrMenuMgr->addMenuItemString("helpOnlineDocs", "Help");
-	scrMenuMgr->addMenuItemString("helpOnlineWiki", "Help");
-	scrMenuMgr->addMenuItemString("HelpOnlineTutorials", "Help");
-	scrMenuMgr->addMenuItemString("helpOnlineTutorial1", "Help");
-	scrMenuMgr->addMenuItemString("SEPARATOR", "Help");
-	scrMenuMgr->addMenuItemString("helpCheckUpdates", "Help");
-	scrMenuMgr->addMenuItemString("SEPARATOR", "Help");
+	if (scribusLinks)
+	{
+		scrMenuMgr->addMenuItemString("helpOnlineWWW", "Help");
+		scrMenuMgr->addMenuItemString("helpOnlineDocs", "Help");
+		scrMenuMgr->addMenuItemString("helpOnlineWiki", "Help");
+		scrMenuMgr->addMenuItemString("HelpOnlineTutorials", "Help");
+		scrMenuMgr->addMenuItemString("helpOnlineTutorial1", "Help");
+		scrMenuMgr->addMenuItemString("SEPARATOR", "Help");
+		scrMenuMgr->addMenuItemString("helpCheckUpdates", "Help");
+		scrMenuMgr->addMenuItemString("SEPARATOR", "Help");
+	}
 	scrMenuMgr->addMenuItemString("helpAboutScribus", "Help");
 	scrMenuMgr->addMenuItemString("helpAboutPlugins", "Help");
 	scrMenuMgr->addMenuItemString("helpAboutQt", "Help");
@@ -1730,6 +1749,23 @@ void ScribusMainWindow::initStatusBar()
 			mainWindowYPosLabel->hide();
 			mainWindowYPosDataLabel->hide();
 		}
+	}
+
+	// SCRIMBLE 2026-12-23: on phones the status bar kept the window wider than the screen. It may now be narrower than
+	// what is in it, and only the zoom box, page selector, preflight dot and parent page are kept.
+	if (ScrimbleWorkspace::isPhone())
+	{
+		statusBar()->setMinimumWidth(1);
+		zoomOutToolbarButton->hide();    // two fingers zoom
+		zoomDefaultToolbarButton->hide();
+		zoomInToolbarButton->hide();
+		unitSwitcher->hide();            // inches
+		layerMenu->hide();               // the Layers panel
+		m_mainWindowStatusLabel->hide();
+		s->hide();
+		s2->hide();
+		s3->hide();
+		mainWindowProgressBar->setFixedWidth(60);
 	}
 
 }
@@ -2440,7 +2476,7 @@ ScribusDoc *ScribusMainWindow::doFileNew(double width, double height, double top
 	}
 	else
 	{
-		if (m_prefsManager.appPrefs.colorPrefs.DColorSet != "Scribus Small")
+		if (m_prefsManager.appPrefs.colorPrefs.DColorSet != "Scrimble Small")
 		{
 			QStringList CustomColorSets = csm.userPaletteNames();
 			if (CustomColorSets.contains(m_prefsManager.appPrefs.colorPrefs.DColorSet))
@@ -2843,8 +2879,8 @@ void ScribusMainWindow::SwitchWin()
 	if (scrimbleStatus) // ANDROID PORT 2026-12-21: Scrimble workspace only
 		scrimbleStatus->setDoc(doc);
 	// ANDROID PORT 2026-12-21: on phones frames and handles are picked within 12 px of a finger (Scribus default 4 px).
-	if (ScrimbleWorkspace::isPhone() && doc->guidesPrefs().grabRadius < 12)
-		doc->guidesPrefs().grabRadius = 12;
+	if (ScrimbleWorkspace::isPhone() && doc->guidesPrefs().grabRadius < 16) // 16 since 2026-12-23: the interface is scaled to 75 %
+		doc->guidesPrefs().grabRadius = 16;
 	if (scrimbleToolbox) // ANDROID PORT 2026-12-21: Scrimble workspace only
 		scrimbleToolbox->setDoc(doc);
 	contentPalette->setDoc(doc);
@@ -2902,8 +2938,8 @@ void ScribusMainWindow::HaveNewDoc()
 	if (scrimbleStatus) // ANDROID PORT 2026-12-21: Scrimble workspace only
 		scrimbleStatus->setDoc(doc);
 	// ANDROID PORT 2026-12-21: on phones frames and handles are picked within 12 px of a finger (Scribus default 4 px).
-	if (ScrimbleWorkspace::isPhone() && doc->guidesPrefs().grabRadius < 12)
-		doc->guidesPrefs().grabRadius = 12;
+	if (ScrimbleWorkspace::isPhone() && doc->guidesPrefs().grabRadius < 16) // 16 since 2026-12-23: the interface is scaled to 75 %
+		doc->guidesPrefs().grabRadius = 16;
 	if (scrimbleToolbox) // ANDROID PORT 2026-12-21: Scrimble workspace only
 		scrimbleToolbox->setDoc(doc);
 	contentPalette->setDoc(doc);
@@ -5195,8 +5231,8 @@ void ScribusMainWindow::slotEditPaste(bool forcePlainText)
 	if (scrimbleStatus) // ANDROID PORT 2026-12-21: Scrimble workspace only
 		scrimbleStatus->setDoc(doc);
 	// ANDROID PORT 2026-12-21: on phones frames and handles are picked within 12 px of a finger (Scribus default 4 px).
-	if (ScrimbleWorkspace::isPhone() && doc->guidesPrefs().grabRadius < 12)
-		doc->guidesPrefs().grabRadius = 12;
+	if (ScrimbleWorkspace::isPhone() && doc->guidesPrefs().grabRadius < 16) // 16 since 2026-12-23: the interface is scaled to 75 %
+		doc->guidesPrefs().grabRadius = 16;
 	if (scrimbleToolbox) // ANDROID PORT 2026-12-21: Scrimble workspace only
 		scrimbleToolbox->setDoc(doc);
 	contentPalette->unsetDoc();
@@ -5429,6 +5465,9 @@ void ScribusMainWindow::slotHelpCheckUpdates()
 
 void ScribusMainWindow::slotOnlineHelp(const QString & jumpToSection, const QString & jumpToFile)
 {
+	// SCRIMBLE 2026-12-23: the manual is Scribus's and is not in the phone app.
+	if (ScrimbleWorkspace::isPhone())
+		return;
 	if (!m_helpBrowser)
 	{
 		m_helpBrowser = new HelpBrowser(nullptr, tr("Scribus Manual"), ScCore->getGuiLanguage(), jumpToSection, jumpToFile);
@@ -7084,6 +7123,17 @@ int ScribusMainWindow::ShowSubs()
 
 	// try to load custom layout from preferences
 	dockManager->restoreWorkspaceFromPrefs();
+	// SCRIMBLE 2026-12-23: phones start with the page clear; no panel left open from last time covers it.
+	// The panel strip on the right opens them.
+	if (ScrimbleWorkspace::isPhone())
+	{
+		const auto docks = dockManager->dockWidgetsMap();
+		for (auto* dock : docks)
+		{
+			if (dock != nullptr && dock->features().testFlag(ads::CDockWidget::DockWidgetClosable) && !dock->isClosed())
+				dock->toggleView(false);
+		}
+	}
 
 	// init the toolbars
 	// ANDROID PORT 2026-12-11: InDesign-style layout. On phones only the Tools bar (left) shows by default;

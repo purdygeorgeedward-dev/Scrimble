@@ -352,27 +352,29 @@ int ScribusProxyStyle::pixelMetric(QStyle::PixelMetric metric, const QStyleOptio
 	{
 		switch (metric)
 		{
+		// 2026-12-23: drawn smaller (the whole interface is also scaled down, ScrimbleUiScale);
+		// the sizes of 2026-12-21 are in the comments.
 		case PM_ScrollBarExtent:
-			return 14;
+			return 10; // 14
 		case PM_IndicatorWidth:
 		case PM_IndicatorHeight:
 		case PM_ExclusiveIndicatorWidth:
 		case PM_ExclusiveIndicatorHeight:
-			return 24;
+			return 20; // 24
 		case PM_ToolBarIconSize:
-			return 28;
+			return 22; // 28
 		case PM_SmallIconSize:
 		case PM_ButtonIconSize:
-			return 22;
+			return 18; // 22
 		case PM_SliderThickness:
-			return 28;
+			return 24; // 28
 		case PM_SliderLength:
-			return 24;
+			return 20; // 24
 		case PM_SplitterWidth:
 		case PM_DockWidgetSeparatorExtent:
-			return 12;
+			return 10; // 12
 		case PM_TabBarScrollButtonWidth:
-			return 36;
+			return 28; // 36
 		default:
 			break;
 		}

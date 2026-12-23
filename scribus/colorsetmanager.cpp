@@ -28,7 +28,7 @@ for which a new license (GPL+exception) is in place.
 
 void ColorSetManager::initialiseDefaultPrefs(struct ApplicationPrefs& appPrefs)
 {
-	QString defaultSwatch = ScPaths::instance().shareDir() + "swatches/" + "Scribus_Basic.xml";
+	QString defaultSwatch = ScPaths::instance().shareDir() + "swatches/" + "Scrimble_Basic.xml"; // SCRIMBLE 2026-12-23: was Scribus_Basic.xml; sets were "Scribus Basic"/"Scribus Small"
 	QFile fiC(defaultSwatch);
 	if (!fiC.exists())
 	{
@@ -43,7 +43,7 @@ void ColorSetManager::initialiseDefaultPrefs(struct ApplicationPrefs& appPrefs)
 		appPrefs.colorPrefs.DColors.insert("Red", ScColor(0, 255, 255, 0));
 		appPrefs.colorPrefs.DColors.insert("Yellow", ScColor(0, 0, 255, 0));
 		appPrefs.colorPrefs.DColors.insert("Magenta", ScColor(0, 255, 0, 0));
-		appPrefs.colorPrefs.DColorSet = "Scribus Small";
+		appPrefs.colorPrefs.DColorSet = "Scrimble Small";
 		return;
 	}
 
@@ -142,7 +142,7 @@ void ColorSetManager::initialiseDefaultPrefs(struct ApplicationPrefs& appPrefs)
 		}
 		fiC.close();
 	}
-	appPrefs.colorPrefs.DColorSet = "Scribus Basic";
+	appPrefs.colorPrefs.DColorSet = "Scrimble Basic";
 }
 
 void ColorSetManager::findPaletteLocations()

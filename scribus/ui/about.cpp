@@ -53,6 +53,8 @@ for which a new license (GPL+exception) is in place.
 #include "iconmanager.h"
 #include "upgradechecker.h"
 #include "langmgr.h"
+#include "ui/scrimbleworkspace.h" // SCRIMBLE 2026-12-23
+#include <QScreen>
 
 /*
 * The content for the About dialog is mostly built from the files in
@@ -131,6 +133,19 @@ About::About( QWidget* parent, AboutMode diaMode ) : QDialog( parent )
 		bool isIntegerRatio = (modf(pixelRatio, &integralPart) == 0.0);
 		splashPixmap = splashPixmap.scaled(w, h, Qt::IgnoreAspectRatio, isIntegerRatio ? Qt::FastTransformation : Qt::SmoothTransformation);
 		splashPixmap.setDevicePixelRatio(pixelRatio);
+	}
+
+	// SCRIMBLE 2026-12-23: on phones the picture is shrunk to the screen.
+	if (ScrimbleWorkspace::isPhone() && screen() != nullptr)
+	{
+		const int maxWidth = screen()->availableGeometry().width() - 60;
+		if (maxWidth > 0 && splashPixmapW > maxWidth)
+		{
+			splashPixmap = splashPixmap.scaledToWidth(qRound(maxWidth * pixelRatio), Qt::SmoothTransformation);
+			splashPixmap.setDevicePixelRatio(pixelRatio);
+			splashPixmapH = splashPixmapH * maxWidth / splashPixmapW;
+			splashPixmapW = maxWidth;
+		}
 	}
 
 	pixmapLabel1 = new QLabel( tab );
@@ -218,6 +233,13 @@ About::About( QWidget* parent, AboutMode diaMode ) : QDialog( parent )
 	textViewBuild = new QTextBrowser( tab_build);
 	buildLayout->addWidget( textViewBuild );
 	textViewBuild->setText(generateBuildInfo());
+	// SCRIMBLE 2026-12-23: phones don't show Scribus's web links or its update checker; credits and licence stay.
+	if (ScrimbleWorkspace::isPhone())
+	{
+		tabWidget2->setTabVisible(tabWidget2->indexOf(tab_4), false); // Online
+		tabWidget2->setTabVisible(tabWidget2->indexOf(tab_5), false); // Updates
+	}
+
 	//Add tab widget to about window
 	aboutLayout->addWidget( tabWidget2 );
 

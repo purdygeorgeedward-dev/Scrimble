@@ -111,7 +111,9 @@ namespace
 				{
 					const bool isCanvas = w->inherits("ScribusView");
 					const bool isTextEditor = qobject_cast<QTextEdit*>(w) || qobject_cast<QPlainTextEdit*>(w);
-					if (!isCanvas && !isTextEditor && area->viewport() != nullptr)
+					// 2026-12-23: the toolbox slides by its own touch handling (ScrimbleToolboxTouch).
+					const bool isToolbox = (w->objectName() == QLatin1String("ScrimbleToolboxScroll"));
+					if (!isCanvas && !isTextEditor && !isToolbox && area->viewport() != nullptr)
 						QScroller::grabGesture(area->viewport(), QScroller::TouchGesture);
 				}
 				if (auto* tabs = qobject_cast<QTabWidget*>(w))
@@ -202,12 +204,12 @@ bool isPhone()
 
 int touchSize()
 {
-	return isPhone() ? 40 : 28;
+	return isPhone() ? 34 : 28; // phones: 40 until 2026-12-23 ("Reduce all gadgets and icons to smaller sizes")
 }
 
 int fieldHeight()
 {
-	return isPhone() ? 36 : 24;
+	return isPhone() ? 30 : 24; // phones: 36 until 2026-12-23
 }
 
 // 2026-12-22: light theme (owner: "Assume American English, light theme, inches, etc.").
@@ -306,24 +308,24 @@ QString styleSheet()
 		// Scroll bars, check boxes, radio buttons, icons and sliders are sized in
 		// ScribusProxyStyle::pixelMetric() so their native drawing is kept.
 		css += QString(
-			"QMenuBar::item { padding: 8px 12px; background: transparent; }\n"
+			"QMenuBar::item { padding: 6px 8px; background: transparent; }\n"
 			"QMenuBar::item:selected, QMenuBar::item:pressed { background: palette(highlight); color: palette(highlighted-text); }\n"
 			"QMenu { background: palette(window); border: 1px solid palette(dark); }\n"
-			"QMenu::item { padding: 10px 32px 10px 32px; }\n"
+			"QMenu::item { padding: 7px 24px 7px 24px; }\n"
 			"QMenu::item:selected { background: palette(highlight); color: palette(highlighted-text); }\n"
 			"QMenu::item:disabled { color: palette(mid); }\n"
 			"QMenu::separator { height: 1px; background: palette(mid); margin: 4px 8px; }\n"
 			"QToolButton { min-width: %1px; min-height: %1px; }\n"
-			"QPushButton { min-height: %2px; min-width: 72px; }\n"
+			"QPushButton { min-height: %2px; min-width: 56px; }\n"
 			"QComboBox, QFontComboBox, QSpinBox, QDoubleSpinBox, QLineEdit, QDateEdit, QTimeEdit, QDateTimeEdit { min-height: %2px; }\n"
-			"QComboBox QAbstractItemView { min-width: 160px; }\n"
+			"QComboBox QAbstractItemView { min-width: 140px; }\n"
 			// 2026-12-22: list, tree and drop-down rows a finger can hit
 			"QAbstractItemView::item { min-height: %1px; }\n"
 			"QComboBox QAbstractItemView::item { min-height: %1px; }\n"
-			"QHeaderView::section { min-height: 28px; padding: 4px 8px; }\n"
+			"QHeaderView::section { min-height: 22px; padding: 3px 6px; }\n"
 			"QSlider { min-height: %1px; }\n"
-			"QCheckBox, QRadioButton { min-height: 32px; spacing: 10px; }\n"
-			"QTabBar::tab { min-height: 36px; min-width: 48px; padding: 0px 14px; border: none; background: palette(button); color: palette(button-text); }\n"
+			"QCheckBox, QRadioButton { min-height: 28px; spacing: 8px; }\n"
+			"QTabBar::tab { min-height: 30px; min-width: 40px; padding: 0px 10px; border: none; background: palette(button); color: palette(button-text); }\n"
 			"QTabBar::tab:selected { background: palette(window); border-bottom: 3px solid palette(highlight); }\n"
 			"QToolTip { padding: 6px; }\n"
 		).arg(touch, field);
@@ -359,8 +361,8 @@ void applyAppearance(ScribusProxyStyle* style)
 		if (uiPrefs.paletteFontSize < uiPrefs.applicationFontSize)
 			uiPrefs.paletteFontSize = uiPrefs.applicationFontSize;
 		// Frames and handles are picked within 12 px of a finger (Scribus default 4 px); new documents copy this.
-		if (prefsManager.appPrefs.guidesPrefs.grabRadius < 12)
-			prefsManager.appPrefs.guidesPrefs.grabRadius = 12;
+		if (prefsManager.appPrefs.guidesPrefs.grabRadius < 16) // 16 since 2026-12-23: the interface is scaled to 75 %
+			prefsManager.appPrefs.guidesPrefs.grabRadius = 16;
 	}
 
 	if (isEnabled())
@@ -427,7 +429,7 @@ void listAsTabStrip(QListView* list)
 	list->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
 	list->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 	list->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-	list->setFixedHeight(touchSize() + 28); // one row of touch-sized sections plus the scroll bar
+	list->setFixedHeight(touchSize() + 24); // one row of touch-sized sections plus the scroll bar
 }
 
 void tabsForPhone(QTabWidget* tabs)
