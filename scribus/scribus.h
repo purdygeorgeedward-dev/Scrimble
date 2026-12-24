@@ -89,6 +89,7 @@ class Measurements;
 class ModeToolBar;
 // class ControlBar; // ANDROID PORT 2026-12-11 (put off 2026-12-12)
 class ControlBar; // ANDROID PORT 2026-12-21: back on in the Scrimble workspace
+class ScrimbleControlPanel; // SCRIMBLE 2026-12-24
 class ScrimbleToolbox; // ANDROID PORT 2026-12-21
 class ScrimblePanelStrip; // ANDROID PORT 2026-12-21
 class ScrimbleStatusItems; // ANDROID PORT 2026-12-21
@@ -255,7 +256,8 @@ public:
 	FileToolBar *fileToolBar {nullptr};
 	ModeToolBar* modeToolBar {nullptr};
 	// ControlBar* controlBar {nullptr}; // ANDROID PORT 2026-12-11: InDesign-style Control bar (put off 2026-12-12)
-	ControlBar* controlBar {nullptr}; // ANDROID PORT 2026-12-21: Scrimble workspace only, else nullptr
+	ControlBar* controlBar {nullptr}; // ANDROID PORT 2026-12-21: Scrimble workspace only, else nullptr (not made since 2026-12-24)
+	ScrimbleControlPanel* controlPanel {nullptr}; // SCRIMBLE 2026-12-24: Scrimble workspace only
 	ScrimbleToolbox* scrimbleToolbox {nullptr}; // ANDROID PORT 2026-12-21: Scrimble workspace only, else nullptr
 	ScrimblePanelStrip* scrimblePanelStrip {nullptr}; // ANDROID PORT 2026-12-21: Scrimble workspace only, else nullptr
 	ScrimbleStatusItems* scrimbleStatus {nullptr}; // ANDROID PORT 2026-12-21: Scrimble workspace only, else nullptr
@@ -375,6 +377,8 @@ public slots:
 	bool loadPage(const QString& fileName, int Nr, bool Mpa, const QString& renamedPageName = QString());
 	void gotoLayer(int l);
 	void slotGetContent();
+	/** SCRIMBLE 2026-12-24: InDesign's Place with nothing selected: pick pictures, then tap or drag on the page. */
+	void scrimblePlaceImages();
 	void slotGetContent2(); // kk2006
 	void slotGetClipboardImage();
 	void toogleInlineState();

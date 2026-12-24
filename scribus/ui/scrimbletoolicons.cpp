@@ -30,7 +30,9 @@ namespace
 		// ANDROID PORT 2026-12-24: Selection: Krimble Shape Select arrow (drawn by Timothee Giet for Krita, CC BY-SA 4.0)
 		{ "toolsSelect", R"svg(<g transform="translate(3 3) scale(0.5625)" fill="INK" stroke="none" stroke-width="1"><g transform="translate(-.375 .036)"><path style="fill:INK;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="M6.375 27.964v-28l19 20h-11z"/><path d="m21.375 29.964-5 2-6-15 5-2" style="fill:INK;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"/></g></g>)svg" },
 		// Direct Selection: hollow arrow
-		{ "toolsEditContents", R"svg(<path d="M6 2.5 L6 19 L10.2 15.3 L13 21.5 L15.9 20.2 L13.1 14.2 L18.8 14 Z" fill="#ffffff"/>)svg" },
+		// { "toolsEditContents", R"svg(<path d="M6 2.5 L6 19 L10.2 15.3 L13 21.5 L15.9 20.2 L13.1 14.2 L18.8 14 Z" fill="#ffffff"/>)svg" },
+		// SCRIMBLE 2026-12-24: hollow on the dark theme too (a white fill would look like Selection's solid arrow).
+		{ "toolsEditContents", R"svg(<path d="M6 2.5 L6 19 L10.2 15.3 L13 21.5 L15.9 20.2 L13.1 14.2 L18.8 14 Z" fill="none"/>)svg" },
 		// Type: serif T
 		// { "toolsInsertTextFrame", R"svg(<path d="M3.5 3.5 H20.5 V9 H19 C18.7 6.7 17.4 5.9 15.2 5.9 H13.5 V18 C13.5 19.1 14.1 19.5 15.8 19.6 V21 H8.2 V19.6 C9.9 19.5 10.5 19.1 10.5 18 V5.9 H8.8 C6.6 5.9 5.3 6.7 5 9 H3.5 Z" fill="INK" stroke="none"/>)svg" },
 		// ANDROID PORT 2026-12-24: Type: Krimble Text tool
@@ -99,6 +101,18 @@ namespace
 		// SCRIMBLE 2026-12-24: application bar
 		{ "home", R"svg(<path d="M3.5 11.5 L12 4 L20.5 11.5 M6 10 V20 H10 V14.5 H14 V20 H18 V10"/>)svg" },
 		{ "search", R"svg(<circle cx="10" cy="10" r="6"/><path d="M14.5 14.5 L20.5 20.5" stroke-width="2.4"/>)svg" },
+		// SCRIMBLE 2026-12-24: Control panel
+		{ "referencePoint", R"svg(<path d="M4 4h4v4h-4z M10 4h4v4h-4z M16 4h4v4h-4z M4 10h4v4h-4z M10 10h4v4h-4z M16 10h4v4h-4z M4 16h4v4h-4z M10 16h4v4h-4z M16 16h4v4h-4z" stroke-width="1.2"/>)svg" },
+		{ "rotateCw", R"svg(<path d="M19 12 A7 7 0 1 1 12 5"/><path d="M11 1.5 L17 5 L11 8.5 Z" fill="INK" stroke="none"/>)svg" },
+		{ "rotateCcw", R"svg(<path d="M5 12 A7 7 0 1 0 12 5"/><path d="M13 1.5 L7 5 L13 8.5 Z" fill="INK" stroke="none"/>)svg" },
+		{ "flipH", R"svg(<path d="M12 3 V21" stroke-dasharray="2 2"/><path d="M9 7 L3.5 17 H9 Z"/><path d="M15 7 L20.5 17 H15 Z" fill="INK"/>)svg" },
+		{ "flipV", R"svg(<path d="M3 12 H21" stroke-dasharray="2 2"/><path d="M7 9 L17 3.5 V9 Z"/><path d="M7 15 L17 20.5 V15 Z" fill="INK"/>)svg" },
+		{ "wrapNone", R"svg(<path d="M3 4 H21 M3 8 H21 M3 12 H21 M3 16 H21 M3 20 H21"/>)svg" },
+		{ "wrapBox", R"svg(<path d="M3 4 H21 M3 20 H21 M3 8 H5 M3 12 H5 M3 16 H5 M19 8 H21 M19 12 H21 M19 16 H21"/><rect x="8" y="8" width="8" height="8" fill="INK"/>)svg" },
+		{ "wrapShape", R"svg(<path d="M3 4 H21 M3 20 H21 M3 8 H7 M3 12 H5.5 M3 16 H7 M17 8 H21 M18.5 12 H21 M17 16 H21"/><circle cx="12" cy="12" r="4.5" fill="INK"/>)svg" },
+		{ "fitFrame", R"svg(<rect x="4" y="4" width="16" height="16" stroke-dasharray="3 2"/><path d="M8 8 L11 11 M16 8 L13 11 M8 16 L11 13 M16 16 L13 13" stroke-width="2"/>)svg" },
+		{ "fitContent", R"svg(<rect x="4" y="4" width="16" height="16"/><path d="M11 11 L7 7 M13 11 L17 7 M11 13 L7 17 M13 13 L17 17" stroke-width="2"/>)svg" },
+		{ "fitText", R"svg(<rect x="4" y="3" width="16" height="18"/><path d="M7 7 H17 M7 10 H17 M12 13 V18 M9.5 15.5 L12 18.5 L14.5 15.5"/>)svg" },
 		// Undo
 		// { "undo", R"svg(<path d="M9 4.5 L4 9.5 L9 14.5"/><path d="M4 9.5 H14.5 C18 9.5 20.3 11.8 20.3 14.8 C20.3 17.8 18 20 14.5 20 H10"/>)svg" },
 		// ANDROID PORT 2026-12-24: Undo: the owner's UNDO lettering from the Krimble toolbox button

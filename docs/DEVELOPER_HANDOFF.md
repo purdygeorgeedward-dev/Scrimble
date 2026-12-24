@@ -1,11 +1,42 @@
 # Developer handoff: Scribus Android port (branch android-port)
 
-Last updated: 2026-12-24, 2:02 PM MST (InDesign interface list, items 1-10, not built). Previous: 2026-12-24, 12:50 PM MST (Krimble icons, not built). Previous: 2026-12-24, 6:45 AM MST (banner splash, version 0.1.0-alpha.3, build asked for). Previous: 2026-12-23, 11:05 AM MST. Previous update: 2026-12-21, 3:54 PM MST.
+Last updated: 2026-12-24, 2:38 PM MST (InDesign interface list, items 11-20, and Adobe theme, not built). Previous: 2026-12-24, 2:02 PM MST (items 1-10). Previous: 2026-12-24, 12:50 PM MST (Krimble icons, not built). Previous: 2026-12-24, 6:45 AM MST (banner splash, version 0.1.0-alpha.3, build asked for). Previous: 2026-12-23, 11:05 AM MST. Previous update: 2026-12-21, 3:54 PM MST.
 
 ## Goal
 Real Scribus running on Android phones, then an InDesign-style layout: menu bar, toolbox, docked/floating panels,
 modeled on InDesign and on the Krimble app's UI. Owner's words (Dec 11, 2026): "Try to convert Scribus so that it uses
 the same kind of UI as InDesign." "Scrap whatever needs to go and do that."
+
+## Dec 24: InDesign interface list, batch 2 (items 11-20) and Adobe theme (pushed, not built)
+- Owner: "Go down your list and implement ten items at a time and report after each ten." / "Change theme to match
+  Adobe." The theme request replaces the earlier light-theme ask; small icons and gadgets stay.
+- Theme: medium dark grey taken from Adobe's help pages ("Interface preferences", updated Jun 2, 2026, lists Dark,
+  Medium Dark, Medium Light, Light; colours sampled from the default-screen picture on "Create and manage
+  workspaces"): chrome #535353, app bar #4a4a4a, tab strip #424242, fields #454545, selected tool #323232, blue
+  #1473e6, light text (ui/scrimbleworkspace.cpp, old light colours commented out). Installs that already stored
+  phone defaults (version 1) get only the theme changed (phoneDefaultsVersion 2). Direct Selection arrow is now hollow.
+- (11) One Control panel in place of the two Control bars (new ui/scrimblecontrolpanel.*; ui/controlbar.* kept, no
+  longer created). It follows the selection and is blank with none (fixes the leftover -3236.3455). It slides
+  sideways when it does not fit. (12) rotate 90 and flip. (13) fill and stroke. (14) stroke weight and type.
+  (15) opacity. (16) text wrap: none, box, shape. (17) frame fitting. (18) leading (0 = Auto) and tracking.
+  (19) character style, paragraph style, caps, columns. (20) Properties panel with nothing selected: document size
+  and orientation, facing pages, margins, page, rulers and grids, guides, Place Image (new
+  ui/scrimbledocumentpanel.*).
+- Size and orientation changes from that panel apply to every page and have no undo (as in Document Setup). Margins
+  apply to the current page and can be undone.
+- Crash fixed (canvasmode_imageimport.cpp): importing one picture with nothing selected crashed on the empty
+  selection. Found through the new Place Image button.
+- Tried (desktop phone-sized copy only, portrait and landscape): values follow the selection, rotate, wrap, fit frame
+  to content, text size, auto leading, tracking, caps, columns, centre alignment, weight, dashed line, opacity, fill,
+  stroke, orientation, linked margins, facing pages, placing a picture, File menu and file dialog in the dark theme.
+- Not tried: Android build, any phone, finger sliding of the Control panel (only its thin slide bar with a mouse),
+  flip, style lists, New/Delete/Edit Page and Document Setup buttons from the new panel, the other dialogs.
+- Seen, not fixed: in landscape the bottom of the tool column and of the right panel strip is off screen (the tool
+  column scrolls; the strip shows an arrow). The file dialog has two rows of OK/Cancel buttons and its preview box
+  covers part of the list.
+- Not done from step 2 of the study, for later batches: Contextual Task Bar, scale/shear, corners, kerning (Scribus
+  has no separate setting), indents. Also still left from the first screen: Type on a Path, anchor point tools,
+  ellipse/polygon frames, scissors, gradient swatch tool.
 
 ## Dec 24: InDesign interface list, batch 1 (items 1-10, pushed, not built)
 - Owner: "I want an InDesign user to open this app and recognize it right away." / "Go down your list and implement ten

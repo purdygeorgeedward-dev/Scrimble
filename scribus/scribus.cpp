@@ -225,6 +225,7 @@ for which a new license (GPL+exception) is in place.
 #include "ui/controlbar.h" // ANDROID PORT 2026-12-21: back on, in the Scrimble workspace only
 #include "ui/scrimbletoolbox.h" // ANDROID PORT 2026-12-21
 #include "ui/scrimbleappbar.h" // SCRIMBLE 2026-12-24
+#include "ui/scrimblecontrolpanel.h" // SCRIMBLE 2026-12-24
 #include "ui/scrimblepanelstrip.h" // ANDROID PORT 2026-12-21
 #include "ui/scrimblestatus.h" // ANDROID PORT 2026-12-21
 #include "ui/scrimbleworkspace.h" // ANDROID PORT 2026-12-21
@@ -681,16 +682,17 @@ void ScribusMainWindow::initToolBars()
 			}
 			if (scrimbleToolbox)
 				scrimbleToolbox->show();
-			if (controlBar)
-			{
-				controlBar->show();
-				controlBar->textBar()->show();
-			}
+			if (controlPanel)
+				controlPanel->show();
 		});
-		controlBar = new ControlBar(this);
+		// SCRIMBLE 2026-12-24: the two-row InDesign-style Control panel takes the place of the two bars.
+		// controlBar = new ControlBar(this);
+		// addToolBarBreak(Qt::TopToolBarArea);
+		// addToolBar(Qt::TopToolBarArea, controlBar);
+		// addToolBar(Qt::TopToolBarArea, controlBar->textBar());
+		controlPanel = new ScrimbleControlPanel(this);
 		addToolBarBreak(Qt::TopToolBarArea);
-		addToolBar(Qt::TopToolBarArea, controlBar);
-		addToolBar(Qt::TopToolBarArea, controlBar->textBar());
+		addToolBar(Qt::TopToolBarArea, controlPanel);
 		// Two-column InDesign-style toolbox on the left, in place of the Tools tool bar (which stays, hidden:
 		// its shape and polygon settings are used by the canvas).
 		scrimbleToolbox = new ScrimbleToolbox(this);
@@ -818,8 +820,9 @@ void ScribusMainWindow::initPalettes()
 	propertiesPalette->setMainWindow(this);
 	propertiesPalette->setToggleViewAction(scrActions["toolsProperties"]);
 	// controlBar->connectToPalettes(); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
-	if (controlBar) // ANDROID PORT 2026-12-21: Scrimble workspace only
-		controlBar->connectToPalettes();
+	// if (controlBar) controlBar->connectToPalettes();   (until 2026-12-24)
+	if (controlPanel)
+		controlPanel->connectToPalettes();
 	emit UpdateRequest(reqDefFontListUpdate);
 	propertiesPalette->installEventFilter(this);
 
@@ -2902,8 +2905,8 @@ void ScribusMainWindow::SwitchWin()
 	updateActiveWindowCaption(doc->documentFileName());
 	propertiesPalette->setDoc(doc);
 	// controlBar->setDoc(doc); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
-	if (controlBar) // ANDROID PORT 2026-12-21: Scrimble workspace only
-		controlBar->setDoc(doc);
+	if (controlPanel) // SCRIMBLE 2026-12-24 (was controlBar)
+		controlPanel->setDoc(doc);
 	if (scrimbleStatus) // ANDROID PORT 2026-12-21: Scrimble workspace only
 		scrimbleStatus->setDoc(doc);
 	// ANDROID PORT 2026-12-21: on phones frames and handles are picked within 12 px of a finger (Scribus default 4 px).
@@ -2961,8 +2964,8 @@ void ScribusMainWindow::HaveNewDoc()
 	updateActiveWindowCaption(doc->documentFileName());
 	propertiesPalette->setDoc(doc);
 	// controlBar->setDoc(doc); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
-	if (controlBar) // ANDROID PORT 2026-12-21: Scrimble workspace only
-		controlBar->setDoc(doc);
+	if (controlPanel) // SCRIMBLE 2026-12-24 (was controlBar)
+		controlPanel->setDoc(doc);
 	if (scrimbleStatus) // ANDROID PORT 2026-12-21: Scrimble workspace only
 		scrimbleStatus->setDoc(doc);
 	// ANDROID PORT 2026-12-21: on phones frames and handles are picked within 12 px of a finger (Scribus default 4 px).
@@ -4205,6 +4208,29 @@ void ScribusMainWindow::slotGetContent()
 	}
 }
 
+// SCRIMBLE 2026-12-24
+void ScribusMainWindow::scrimblePlaceImages()
+{
+	if (!HaveDoc)
+		return;
+	const QString formatD(FormatsManager::instance()->fileDialogFormatList(FormatsManager::IMAGESIMGFRAME));
+	const QString prefsDocDir = m_prefsManager.documentDir();
+	PrefsContext* dirsContext = m_prefsManager.prefsFile->getContext("dirs");
+	const QString docDir = dirsContext->get("images", prefsDocDir.isEmpty() ? "." : prefsDocDir);
+
+	QStringList fileNames;
+	CustomFDialog dia(this, docDir, tr("Open"), formatD, fdShowPreview | fdExistingFilesI | fdDisableOk, contextImages);
+	if (dia.exec() == QDialog::Accepted)
+		fileNames = dia.selectedFiles();
+	if (fileNames.isEmpty())
+		return;
+	dirsContext->set("images", fileNames[0].left(fileNames[0].lastIndexOf("/")));
+	view->requestMode(modeImportImage);
+	CanvasMode_ImageImport* cii = qobject_cast<CanvasMode_ImageImport*>(view->canvasMode());
+	if (cii)
+		cii->setImageList(fileNames);
+}
+
 void ScribusMainWindow::updateFromDrop()
 {
 	m_styleManager->setDoc(doc);
@@ -4550,8 +4576,8 @@ bool ScribusMainWindow::DoFileClose()
 	//<<Palettes
 	propertiesPalette->unsetDoc();
 	// controlBar->unsetDoc(); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
-	if (controlBar) // ANDROID PORT 2026-12-21: Scrimble workspace only
-		controlBar->unsetDoc();
+	if (controlPanel) // SCRIMBLE 2026-12-24 (was controlBar)
+		controlPanel->unsetDoc();
 	if (scrimbleStatus) // ANDROID PORT 2026-12-21: Scrimble workspace only
 		scrimbleStatus->unsetDoc();
 	if (scrimbleToolbox) // ANDROID PORT 2026-12-21: Scrimble workspace only
@@ -5257,8 +5283,8 @@ void ScribusMainWindow::slotEditPaste(bool forcePlainText)
 	propertiesPalette->unsetDoc();
 	propertiesPalette->setDoc(doc);
 	// controlBar->setDoc(doc); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
-	if (controlBar) // ANDROID PORT 2026-12-21: Scrimble workspace only
-		controlBar->setDoc(doc);
+	if (controlPanel) // SCRIMBLE 2026-12-24 (was controlBar)
+		controlPanel->setDoc(doc);
 	if (scrimbleStatus) // ANDROID PORT 2026-12-21: Scrimble workspace only
 		scrimbleStatus->setDoc(doc);
 	// ANDROID PORT 2026-12-21: on phones frames and handles are picked within 12 px of a finger (Scribus default 4 px).

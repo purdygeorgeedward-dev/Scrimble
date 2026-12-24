@@ -40,6 +40,8 @@ for which a new license (GPL+exception) is in place.
 #include "propertiespalette_shadow.h"
 #include "propertiespalette_shape.h"
 #include "propertiespalette_xyz.h"
+#include "scrimbledocumentpanel.h" // SCRIMBLE 2026-12-24
+#include "scrimbleworkspace.h"     // SCRIMBLE 2026-12-24
 #include "scribus.h"
 #include "scribusview.h"
 #include "selection.h"
@@ -105,6 +107,7 @@ PropertiesPalette::PropertiesPalette(QWidget *parent) : DockPanelBase("Propertie
 	lyt->addWidget(scShadow);
 	lyt->addWidget(scAttributes);
 	lyt->addStretch(1);
+	m_sectionLayout = lyt; // SCRIMBLE 2026-12-24
 
 	QWidget * wdg = new QWidget();
 	wdg->setLayout(lyt);
@@ -162,6 +165,27 @@ void PropertiesPalette::setMainWindow(ScribusMainWindow* mw)
 	this->attributesPal->setMainWindow(mw);
 
 	connect(m_ScMW->appModeHelper, SIGNAL(AppModeChanged(int,int)), this, SLOT(AppModeChanged()));
+
+	// SCRIMBLE 2026-12-24: InDesign's "No Selection" view, above the object sections.
+	if (ScrimbleWorkspace::isEnabled() && m_documentPanel == nullptr)
+	{
+		m_documentPanel = new ScrimbleDocumentPanel(mw, this);
+		m_documentPanel->hide();
+		m_sectionLayout->insertWidget(0, m_documentPanel);
+	}
+}
+
+// SCRIMBLE 2026-12-24
+void PropertiesPalette::updateDocumentPanel()
+{
+	if (m_documentPanel == nullptr)
+		return;
+	const bool show = m_haveDoc && m_doc && m_doc->m_Selection->isEmpty();
+	if (show)
+		m_documentPanel->refresh(m_doc);
+	m_documentPanel->setVisible(show);
+	for (SectionContainer* section : { scXYZ, scShape, scFill, scLine, scShadow, scAttributes })
+		section->setVisible(!show);
 }
 
 void PropertiesPalette::setDoc(ScribusDoc *d)
@@ -231,6 +255,7 @@ void PropertiesPalette::unsetDoc()
 
 	m_haveItem = false;
 	enablePalettes(false);
+	updateDocumentPanel(); // SCRIMBLE 2026-12-24
 }
 
 void PropertiesPalette::unsetItem()
@@ -357,6 +382,8 @@ void PropertiesPalette::handleSelectionChanged()
 {
 	if (!m_haveDoc || !m_ScMW || m_ScMW->scriptIsRunning())
 		return;
+
+	updateDocumentPanel(); // SCRIMBLE 2026-12-24
 
 	PageItem* currItem = currentItemFromSelection();
 	if (m_doc->m_Selection->count() > 1)

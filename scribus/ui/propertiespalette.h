@@ -44,6 +44,7 @@ class PropertiesPalette_Shadow;
 class PropertiesPalette_Shape;
 class PropertiesPalette_Table;
 class PropertiesPalette_XYZ;
+class ScrimbleDocumentPanel; // SCRIMBLE 2026-12-24
 class ScribusDoc;
 class ScribusMainWindow;
 class Selection;
@@ -84,6 +85,10 @@ protected:
 private:
 	PageItem* currentItemFromSelection();
 	void enablePalettes(bool enable);
+	/// SCRIMBLE 2026-12-24: with nothing selected, shows the document settings in place of the object sections.
+	void updateDocumentPanel();
+	ScrimbleDocumentPanel* m_documentPanel {nullptr};
+	QVBoxLayout* m_sectionLayout {nullptr};
 	
 public slots:
 	void setMainWindow(ScribusMainWindow *mw);

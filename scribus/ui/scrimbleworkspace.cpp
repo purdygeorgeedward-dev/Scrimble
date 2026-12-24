@@ -43,14 +43,16 @@ namespace
 	const char* const prefsKeyWorkspace = "indesignWorkspace";
 	// Raised when the phone defaults change, so they are put over an older build's saved values once more.
 	const char* const prefsKeyPhoneDefaults = "phoneDefaultsVersion";
-	const int phoneDefaultsVersion = 1;
+	// const int phoneDefaultsVersion = 1;
+	const int phoneDefaultsVersion = 2; // 2 (2026-12-24): the theme only
 
 	// US English, light theme, inches, US Letter (2026-12-22).
 	void setPhoneDocumentDefaults(ApplicationPrefs& prefs)
 	{
 		prefs.uiPrefs.userPreferredLocale = "en_US";
 		prefs.uiPrefs.style = "Fusion";
-		prefs.uiPrefs.stylePalette = "light";
+		// prefs.uiPrefs.stylePalette = "light";   (until 2026-12-24)
+		prefs.uiPrefs.stylePalette = "dark"; // SCRIMBLE 2026-12-24: "Change theme to match Adobe."
 		prefs.docSetupPrefs.language = "en_US";
 		prefs.docSetupPrefs.docUnitIndex = SC_INCHES;
 		// US Letter, the size Scribus uses for English (LocaleManager, "en").
@@ -237,21 +239,41 @@ void applyPhoneStartupPrefs(ApplicationPrefs& prefs)
 	PrefsContext* context = (prefsFile != nullptr) ? prefsFile->getContext(prefsContextName) : nullptr;
 	if (context == nullptr)
 		return;
-	if (context->getInt(prefsKeyPhoneDefaults, 0) >= phoneDefaultsVersion)
+	const int applied = context->getInt(prefsKeyPhoneDefaults, 0);
+	if (applied >= phoneDefaultsVersion)
 		return;
+	if (applied == 1)
+	{
+		// SCRIMBLE 2026-12-24: an installed copy keeps its other settings; only the theme changes.
+		prefs.uiPrefs.stylePalette = "dark";
+		context->set(prefsKeyPhoneDefaults, phoneDefaultsVersion);
+		return;
+	}
 	// First start of this build's defaults: values saved by an older build (or chosen in the
 	// first start wizard of runs 7 and 8) give way to US English, light theme, inches, US Letter.
 	setPhoneDocumentDefaults(prefs);
 	context->set(prefsKeyPhoneDefaults, phoneDefaultsVersion);
 }
 
-QColor chromeColor()     { return QColor(0xf0, 0xf0, 0xf0); }
-QColor controlBarColor() { return QColor(0xe4, 0xe4, 0xe4); }
-QColor panelStripColor() { return QColor(0xd6, 0xd6, 0xd6); }
-QColor fieldColor()      { return QColor(0xff, 0xff, 0xff); }
-QColor canvasColor()     { return QColor(0xc8, 0xc8, 0xc8); }
-QColor accentColor()     { return QColor(0xff, 0x76, 0x00); }
-QColor textColor()       { return QColor(0x1e, 0x1e, 0x1e); }
+// Until 2026-12-24 (the light theme of 2026-12-22):
+// QColor chromeColor()     { return QColor(0xf0, 0xf0, 0xf0); }
+// QColor controlBarColor() { return QColor(0xe4, 0xe4, 0xe4); }
+// QColor panelStripColor() { return QColor(0xd6, 0xd6, 0xd6); }
+// QColor fieldColor()      { return QColor(0xff, 0xff, 0xff); }
+// QColor canvasColor()     { return QColor(0xc8, 0xc8, 0xc8); }
+// QColor accentColor()     { return QColor(0xff, 0x76, 0x00); }
+// QColor textColor()       { return QColor(0x1e, 0x1e, 0x1e); }
+// QColor selectionColor()  { return QColor(0x29, 0xab, 0xe2); }
+// QColor marginColor()     { return QColor(0xd6, 0x33, 0xd6); }
+// SCRIMBLE 2026-12-24 (owner: "Change theme to match Adobe."): InDesign's gray theme, the colours sampled from
+// Adobe's picture of the default screen (help page "Create and manage workspaces").
+QColor chromeColor()     { return QColor(0x53, 0x53, 0x53); }
+QColor controlBarColor() { return QColor(0x53, 0x53, 0x53); }
+QColor panelStripColor() { return QColor(0x4a, 0x4a, 0x4a); }
+QColor fieldColor()      { return QColor(0x45, 0x45, 0x45); }
+QColor canvasColor()     { return QColor(0x53, 0x53, 0x53); } // pasteboard matched to the theme
+QColor accentColor()     { return QColor(0x14, 0x73, 0xe6); } // Adobe blue
+QColor textColor()       { return QColor(0xe6, 0xe6, 0xe6); }
 QColor selectionColor()  { return QColor(0x29, 0xab, 0xe2); }
 QColor marginColor()     { return QColor(0xd6, 0x33, 0xd6); }
 
@@ -259,38 +281,38 @@ QPalette palette()
 {
 	const QColor text = textColor();
 	// const QColor disabledText(0x85, 0x88, 0xa6); // dark theme (until 2026-12-22)
-	const QColor disabledText(0x9a, 0x9a, 0x9a);
+	const QColor disabledText(0x8c, 0x8c, 0x8c); // light theme: 0x9a9a9a
 
 	QPalette p;
 	p.setColor(QPalette::Window, chromeColor());
 	p.setColor(QPalette::WindowText, text);
 	p.setColor(QPalette::Base, fieldColor());
-	p.setColor(QPalette::AlternateBase, QColor(0xf6, 0xf6, 0xf6));
+	p.setColor(QPalette::AlternateBase, QColor(0x4a, 0x4a, 0x4a));
 	p.setColor(QPalette::Button, controlBarColor());
 	p.setColor(QPalette::ButtonText, text);
 	p.setColor(QPalette::Text, text);
 	p.setColor(QPalette::BrightText, Qt::white);
 	// Dark theme shades (until 2026-12-22): Light #6c709a, Midlight #5d6189, Mid = panel strip, Dark #2a2c3e, Shadow #15161f,
 	// LinkVisited #d9661a, ToolTipBase #2a2c3e, PlaceholderText #9a9db8, disabled Highlight #6b6e8c.
-	p.setColor(QPalette::Light, Qt::white);
-	p.setColor(QPalette::Midlight, QColor(0xf8, 0xf8, 0xf8));
-	p.setColor(QPalette::Mid, QColor(0xb4, 0xb4, 0xb4));
-	p.setColor(QPalette::Dark, QColor(0x9a, 0x9a, 0x9a));
-	p.setColor(QPalette::Shadow, QColor(0x50, 0x50, 0x50));
+	p.setColor(QPalette::Light, QColor(0x74, 0x74, 0x74));
+	p.setColor(QPalette::Midlight, QColor(0x60, 0x60, 0x60));
+	p.setColor(QPalette::Mid, QColor(0x6a, 0x6a, 0x6a));
+	p.setColor(QPalette::Dark, QColor(0x3a, 0x3a, 0x3a));
+	p.setColor(QPalette::Shadow, QColor(0x1f, 0x1f, 0x1f));
 	p.setColor(QPalette::Highlight, accentColor());
-	p.setColor(QPalette::HighlightedText, QColor(0x1a, 0x1a, 0x1a));
-	p.setColor(QPalette::Link, QColor(0xc4, 0x56, 0x00));
-	p.setColor(QPalette::LinkVisited, QColor(0x99, 0x44, 0x00));
-	p.setColor(QPalette::ToolTipBase, QColor(0xff, 0xff, 0xe8));
+	p.setColor(QPalette::HighlightedText, Qt::white);
+	p.setColor(QPalette::Link, QColor(0x6c, 0xb0, 0xff));
+	p.setColor(QPalette::LinkVisited, QColor(0xb0, 0x9c, 0xff));
+	p.setColor(QPalette::ToolTipBase, QColor(0x2e, 0x2e, 0x2e));
 	p.setColor(QPalette::ToolTipText, text);
-	p.setColor(QPalette::PlaceholderText, QColor(0x8a, 0x8a, 0x8a));
+	p.setColor(QPalette::PlaceholderText, QColor(0x9a, 0x9a, 0x9a));
 #if (QT_VERSION >= QT_VERSION_CHECK(6, 6, 0))
 	p.setColor(QPalette::Accent, accentColor());
 #endif
 	p.setColor(QPalette::Disabled, QPalette::Text, disabledText);
 	p.setColor(QPalette::Disabled, QPalette::WindowText, disabledText);
 	p.setColor(QPalette::Disabled, QPalette::ButtonText, disabledText);
-	p.setColor(QPalette::Disabled, QPalette::Highlight, QColor(0xc8, 0xc8, 0xc8));
+	p.setColor(QPalette::Disabled, QPalette::Highlight, QColor(0x6a, 0x6a, 0x6a));
 	p.setColor(QPalette::Disabled, QPalette::Base, chromeColor());
 	return p;
 }
@@ -339,11 +361,17 @@ QString styleSheet()
 			"QToolBar { background: %3; border: none; spacing: 4px; padding: 2px; }\n"
 			"QToolBar QToolButton { background: transparent; border: none; border-radius: 6px; }\n"
 			"QToolBar QToolButton:hover { background: %4; }\n"
-			"QToolBar QToolButton:checked, QToolBar QToolButton:pressed { background: %5; }\n"
+			// "QToolBar QToolButton:checked, QToolBar QToolButton:pressed { background: %5; }\n"   (light theme)
+			"QToolBar QToolButton:checked, QToolBar QToolButton:pressed { background: #323232; }\n"
+			// SCRIMBLE 2026-12-24: InDesign's darker application bar.
+			"QToolBar#ScrimbleAppBar { background: %4; }\n"
 			"QStatusBar { background: %1; color: %2; }\n"
 			"QStatusBar::item { border: none; }\n"
-			"QMdiArea QTabBar::tab { background: %3; }\n"
-			"QMdiArea QTabBar::tab:selected { background: %1; border-bottom: 3px solid %6; }\n"
+			// "QMdiArea QTabBar::tab { background: %3; }\n"
+			// "QMdiArea QTabBar::tab:selected { background: %1; border-bottom: 3px solid %6; }\n"   (light theme)
+			"QMdiArea QTabBar { background: #424242; }\n"
+			"QMdiArea QTabBar::tab { background: #424242; color: #b4b4b4; }\n"
+			"QMdiArea QTabBar::tab:selected { background: %1; color: %2; border: none; }\n"
 		).arg(cssColor(chromeColor()), cssColor(textColor()), cssColor(controlBarColor()),
 			  cssColor(panelStripColor()), cssColor(fieldColor()), cssColor(accentColor()));
 	}
@@ -371,9 +399,10 @@ void applyAppearance(ScribusProxyStyle* style)
 		if (style != nullptr)
 			style->setBaseStyleName("Fusion");
 #if (QT_VERSION >= QT_VERSION_CHECK(6, 8, 0))
-		// Light scheme since 2026-12-22 (owner: "light theme"), so Scribus picks its dark-on-light icons.
-		// QApplication::styleHints()->setColorScheme(Qt::ColorScheme::Dark);
-		QApplication::styleHints()->setColorScheme(Qt::ColorScheme::Light);
+		// Light scheme from 2026-12-22 to 2026-12-24; dark since the owner asked for Adobe's theme, so Scribus
+		// picks its light-on-dark icons.
+		// QApplication::styleHints()->setColorScheme(Qt::ColorScheme::Light);
+		QApplication::styleHints()->setColorScheme(Qt::ColorScheme::Dark);
 #endif
 		qApp->setPalette(palette());
 		prefsManager.appPrefs.displayPrefs.scratchColor = canvasColor();
