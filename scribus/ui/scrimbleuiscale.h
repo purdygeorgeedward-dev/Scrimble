@@ -31,6 +31,12 @@ namespace ScrimbleUiScale
 	SCRIBUS_API int percent();
 	/// Saves the size; it is used from the next start.
 	SCRIBUS_API void setPercent(int percent);
+	/// Phones: the "Interface scale" box at start-up (owner, 2026-12-24: "Needs interface scale % setting on load."),
+	/// as in Krimble. The chosen size is used at once. Call before any window is shown.
+	SCRIBUS_API void askAtStart();
+	/// Whether the box is shown at start-up (yes until unticked).
+	SCRIBUS_API bool asksAtStart();
+	SCRIBUS_API void setAsksAtStart(bool ask);
 	/// Adds "Interface size" with its choices to a menu. parent is used for the "next start" message.
 	SCRIBUS_API void addMenu(QMenu* menu, QWidget* parent);
 }

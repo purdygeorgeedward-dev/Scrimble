@@ -23,7 +23,7 @@ for which a new license (GPL+exception) is in place.
 #include "scribusapi.h"
 
 class QAction;
-class QHBoxLayout;
+class QGridLayout;
 class QMenu;
 class QToolButton;
 class ScribusDoc;
@@ -42,6 +42,8 @@ public:
 
 public slots:
 	void scheduleUpdate();
+	/// Two fingers drag the bar (ui/scrimblewindows.h).
+	void dragBy(const QPoint& delta);
 
 protected:
 	bool eventFilter(QObject* watched, QEvent* event) override;
@@ -54,12 +56,13 @@ private:
 	void changeFontSize(int step);
 	void updateFromSelection();
 	void place();
+	void fitRows();
 
 	ScribusMainWindow* m_ScMW {nullptr};
 	QWidget* m_area {nullptr};
 	QPointer<ScribusDoc> m_doc;
 	QWidget* m_rows[ContextCount] {};
-	QHBoxLayout* m_rowLayouts[ContextCount] {};
+	QGridLayout* m_rowLayouts[ContextCount] {};
 	QToolButton* m_grip {nullptr};
 	QPoint m_dragStart;
 	QPoint m_barStart;

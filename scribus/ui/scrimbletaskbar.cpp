@@ -11,6 +11,7 @@ for which a new license (GPL+exception) is in place.
 #include "scrimbletaskbar.h"
 
 #include <QAction>
+#include <QGridLayout>
 #include <QHBoxLayout>
 #include <QMenu>
 #include <QMouseEvent>
@@ -33,6 +34,8 @@ ScrimbleTaskBar::ScrimbleTaskBar(ScribusMainWindow* mw, QWidget* area)
 	  m_area(area)
 {
 	setObjectName("ScrimbleTaskBar");
+	// Two fingers drag it too (ui/scrimblewindows.h); the handle keeps the one-finger drag.
+	setProperty("scrimbleTwoFingerMove", true);
 	setStyleSheet(
 		"QFrame#ScrimbleTaskBar { background: #3d3d3d; border: 1px solid #7a7a7a; border-radius: 8px; }"
 		"QFrame#ScrimbleTaskBar QToolButton { color: #f0f0f0; background: transparent; border: none; border-radius: 4px;"
@@ -55,7 +58,8 @@ ScrimbleTaskBar::ScrimbleTaskBar(ScribusMainWindow* mw, QWidget* area)
 	for (int c = 0; c < ContextCount; ++c)
 	{
 		m_rows[c] = new QWidget(this);
-		m_rowLayouts[c] = new QHBoxLayout(m_rows[c]);
+		// A grid, so that a bar too wide for the page area can stand on two lines (fitRows()).
+		m_rowLayouts[c] = new QGridLayout(m_rows[c]);
 		m_rowLayouts[c]->setContentsMargins(0, 0, 0, 0);
 		m_rowLayouts[c]->setSpacing(1);
 		layout->addWidget(m_rows[c]);
@@ -169,7 +173,7 @@ QToolButton* ScrimbleTaskBar::addButton(Context context, const QString& text, co
 	auto* button = new QToolButton(m_rows[context]);
 	button->setText(text);
 	button->setToolTip(tip);
-	m_rowLayouts[context]->addWidget(button);
+	m_rowLayouts[context]->addWidget(button, 0, m_rowLayouts[context]->count());
 	return button;
 }
 
@@ -260,10 +264,42 @@ void ScrimbleTaskBar::updateFromSelection()
 	raise();
 }
 
+void ScrimbleTaskBar::dragBy(const QPoint& delta)
+{
+	const QPoint home((m_area->width() - width()) / 2, m_area->height() - height() - 28);
+	m_moved = pos() + delta - home;
+	place();
+}
+
+// At a large interface scale the buttons do not fit on one line; they then stand on two.
+void ScrimbleTaskBar::fitRows()
+{
+	for (int c = 0; c < ContextCount; ++c)
+	{
+		const auto buttons = m_rows[c]->findChildren<QToolButton*>(Qt::FindDirectChildrenOnly);
+		int width = 0;
+		for (QToolButton* b : buttons)
+			width += b->sizeHint().width() + 1;
+		// 60: the handle, the "..." button and the bar's edges.
+		const int perLine = (width + 60 > m_area->width()) ? (buttons.size() + 1) / 2 : buttons.size();
+		for (int i = 0; i < buttons.size(); ++i)
+		{
+			m_rowLayouts[c]->removeWidget(buttons.at(i));
+			m_rowLayouts[c]->addWidget(buttons.at(i), i / qMax(1, perLine), i % qMax(1, perLine));
+		}
+	}
+}
+
 // Bottom centre of the document area, plus however far it has been dragged.
 void ScrimbleTaskBar::place()
 {
-	adjustSize();
+	fitRows();
+	// The new arrangement has to be measured before the bar takes its size.
+	for (int c = 0; c < ContextCount; ++c)
+		m_rowLayouts[c]->activate();
+	layout()->invalidate();
+	layout()->activate();
+	resize(layout()->sizeHint());
 	const int x = (m_area->width() - width()) / 2 + m_moved.x();
 	const int y = m_area->height() - height() - 28 + m_moved.y();
 	move(qBound(0, x, qMax(0, m_area->width() - width())), qBound(0, y, qMax(0, m_area->height() - height())));

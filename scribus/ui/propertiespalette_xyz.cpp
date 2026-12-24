@@ -395,6 +395,9 @@ void PropertiesPalette_XYZ::handleSelectionChanged()
 		return;
 
 	PageItem* currItem = currentItemFromSelection();
+	// SCRIMBLE 2026-12-24: crash fix. m_item still pointed at the item selected before, which may have been deleted
+	// since; setSelectedAnchor() below runs handleBasePoint(), which reads it.
+	m_item = currItem;
 	if (m_doc->m_Selection->count() > 1)
 	{
 		m_oldRotation = 0.0;

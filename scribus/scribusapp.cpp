@@ -58,6 +58,7 @@ for which a new license (GPL+exception) is in place.
 #include "scpaths.h"
 #include "scribuscore.h"
 #include "upgradechecker.h"
+#include "ui/scrimblewindows.h" // SCRIMBLE 2026-12-24
 #include "ui/scrimbleworkspace.h" // SCRIMBLE 2026-12-23
 #include "util.h"
 
@@ -285,6 +286,9 @@ ScribusQApp::ScribusQApp( int & argc, char ** argv ) : QApplication(argc, argv)
 	// ANDROID PORT 2026-12-21
 	installEventFilter(new AndroidDialogFitter(this));
 #endif
+	// SCRIMBLE 2026-12-24: corner sizing handles and two-finger move for dialogs and floating panels, as in Krimble.
+	if (ScrimbleWorkspace::isPhone())
+		installEventFilter(new ScrimbleWindowKeeper(this));
 }
 
 ScribusQApp::~ScribusQApp()

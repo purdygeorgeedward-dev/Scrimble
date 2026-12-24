@@ -220,6 +220,11 @@ set(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_RPATH};${PREFIX_cairo_LIB}")
 
 message("RPATH: ${CMAKE_INSTALL_RPATH}")
 
+# SCRIMBLE 2026-12-24: the start-up "Interface scale" choice changes Qt's scale factor before the main window exists
+# (ui/scrimbleuiscale.cpp), which needs Qt's private GUI headers. From Qt 6.10 they are a component of their own.
+find_package(Qt6 OPTIONAL_COMPONENTS GuiPrivate)
+target_link_libraries(${EXE_NAME} PRIVATE Qt6::GuiPrivate)
+
 target_link_libraries(${EXE_NAME}
 	PUBLIC
 	Qt6::Core

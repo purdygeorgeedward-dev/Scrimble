@@ -183,3 +183,46 @@ Still open: the other causes of "very crashy" (none found yet beyond the one abo
 message boxes can be cut off and off-centre on the phone (AndroidDialogFitter leaves QMessageBox alone); the interface
 scale setting at start-up that he asked for.
 
+### 3:35 PM - 4:42 PM: sizing handles, two-finger move, interface scale at start-up, a crash
+
+Asked (the first two and the third reached this work as quotes from the owner's main chat):
+- "Want corner sixing gadgets and two finger move anything as in Krimble." (2:56 PM; read as corner sizing handles)
+- "Needs interface scale % setting on load." / "It's still very crashy." (2:55 PM)
+- The hold from "Fix dependencies first." ended with the dependency fix (24758b8).
+
+Read before changing anything (Krimble 6faa4ea, only read):
+- libs/ui/krimble/KrimbleDialogs.inc: KrimbleResizeGrip (26 px, three lines, lower right of every dialog) and
+  KrimbleDialogKeeper (two fingers drag any dialog or floating panel; it stays where let go).
+- KisAndroidScaling / ScalingDialog.java: a box at start-up with a percent slider and a "show on startup" tick.
+
+Done:
+- New ui/scrimblewindows.*: a sizing handle on every dialog, palette and floating panel; two fingers drag them, and the
+  Contextual Task Bar. One finger works as before. Dialogs that Scribus locks to one size are unlocked. Message and
+  progress boxes can be moved, not sized. A window keeps at least 120 px on screen.
+- "Anything" was read as anything that floats. Two fingers on the page still pan and zoom; docked panels do not move.
+- ui/scrimbleuiscale.*: "Interface scale" box at start-up (large text, 50 to 150 %, - and + buttons, "Show this at
+  start-up"). The size takes effect at once, without restarting. The toolbox menu "Interface size" is now "Interface
+  scale" and has "Show at start-up" to turn the box back on. Uses Qt's private QHighDpiScaling::setGlobalFactor, so
+  CMakeLists.txt links Qt6::GuiPrivate. The default is still 75 %.
+- Task bar: stands on two lines when it is too wide (at 100 % it was cut off).
+
+Crash hunt (desktop copy, under the debugger; local test code, not committed):
+- Every one of 357 menu commands that was enabled, with nothing, a text frame, image frame, shape, line, two items, a
+  group, and text editing selected; once cancelling each dialog and once pressing OK: no crash.
+- Random taps and drags: CRASH (segmentation fault) twice, in PropertiesPalette_XYZ::handleBasePoint, when selecting an
+  item. Cause: it still held the item selected before, which may have been deleted. Fixed in
+  ui/propertiespalette_xyz.cpp. After the fix the same two runs, and more, ran without a crash. This code is Scribus's
+  own, so build 10 has the same fault.
+- Not proven: that this is what crashed on the phone. No crash log from the phone. Android-only paths (file picking,
+  printing, keyboard) cannot be tried here.
+
+Tried (desktop phone-sized copy, portrait): the start-up box, 100 % taking effect at once, two-finger drag of the task
+bar and of Manage Page Properties (touches injected by test code), the sizing handle dragged with the mouse, the task
+bar at 100 %.
+
+Not tried: Android build, any phone, real fingers, landscape, floating dock panels, the handle on other dialogs.
+
+Seen, not fixed:
+- Long message boxes can still be cut off (they can now be dragged).
+- Help > Check for Updates froze the test copy when the server could not be reached.
+
