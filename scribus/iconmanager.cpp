@@ -29,6 +29,9 @@
 #include "api/api_application.h"
 #include "iconmanager.h"
 #include "scpaths.h"
+#ifdef Q_OS_ANDROID // 2026-12-24; phones only, so the designer plugin that also builds this file needs nothing new
+#include "ui/scrimbletoolicons.h"
+#endif
 
 IconManager::IconManager(QObject *parent)
 	: QObject(parent)
@@ -90,6 +93,16 @@ QPixmap IconManager::loadPixmap(const QString &name, QSize size)
 	// Use icon from icon cache
 	if (m_pxCache.contains(cName))
 		return m_pxCache[cName];
+
+	// ANDROID PORT 2026-12-24: on phones, undo and the tools Krimble also has use Krimble's art.
+#ifdef Q_OS_ANDROID
+	const QPixmap own = ScrimbleToolIcons::iconsetPixmap(name, size, m_devicePixelRatio);
+	if (!own.isNull())
+	{
+		m_pxCache.insert(cName, own);
+		return own;
+	}
+#endif
 
 	// Check in item cache
 	if (m_lookupTable.contains(name))

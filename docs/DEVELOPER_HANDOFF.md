@@ -1,11 +1,26 @@
 # Developer handoff: Scribus Android port (branch android-port)
 
-Last updated: 2026-12-24, 6:45 AM MST (banner splash, version 0.1.0-alpha.3, build asked for). Previous: 2026-12-23, 11:05 AM MST. Previous update: 2026-12-21, 3:54 PM MST.
+Last updated: 2026-12-24, 12:50 PM MST (Krimble icons, not built). Previous: 2026-12-24, 6:45 AM MST (banner splash, version 0.1.0-alpha.3, build asked for). Previous: 2026-12-23, 11:05 AM MST. Previous update: 2026-12-21, 3:54 PM MST.
 
 ## Goal
 Real Scribus running on Android phones, then an InDesign-style layout: menu bar, toolbox, docked/floating panels,
 modeled on InDesign and on the Krimble app's UI. Owner's words (Dec 11, 2026): "Try to convert Scribus so that it uses
 the same kind of UI as InDesign." "Scrap whatever needs to go and do that."
+
+## Dec 24: Krimble icons (pushed, not built)
+- Owner: "I like the icons, but I prefer my UNDO icon." / "Yes. The one from Krimble." / "Put in all the icons."
+  Read as: use Krimble's icon wherever Scrimble has the same action.
+- Source: Krimble's silhouette toolbox SVGs (purdygeorgeedward-dev/krimble, master 6faa4ea, krita/pics). Krimble was only read.
+- Replaced: undo (his UNDO lettering), Selection, Type, Line, Pen, Rectangle, Polygon, Rotate, Eyedropper, Measure, Zoom.
+  Old drawings are commented out in ui/scrimbletoolicons.cpp.
+- Kept, no matching tool in Krimble's toolbox: Direct Select, Story Editor, Pencil, Calligraphic, Image Frame,
+  Render Frame, Arc, Spiral, Table, Thread, Unthread, Copy Style, toolbox Settings, the right-hand panel strip.
+  Redo is unchanged. (Krimble has pencil and calligraphy SVG files that are not on its toolbox.)
+- Phones also get the same art in menus, the history panel, the story editor and the layer list:
+  IconManager::loadPixmap asks ScrimbleToolIcons::iconsetPixmap first (Android only; desktop keeps the iconset files).
+- Credit: the Selection arrow is Timothee Giet's Krita icon (CC BY-SA 4.0).
+- Checked: scrimbletoolicons.cpp compiled and every icon drawn with desktop Qt 6.4.2; the iconmanager.cpp Android
+  lines show no errors of their own (only the known Qt 6.5 lines). Not built for Android, not seen on a phone.
 
 ## Dec 24: banner splash screen
 - Owner sent two banners, then "Splash" and "Closeup": the close-up one is the splash (1672 x 941, his art, byte for byte):
