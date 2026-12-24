@@ -50,6 +50,7 @@ private slots:
 	void scheduleCheck();
 	void runCheck();
 	void updateParentPage();
+	void updateProfile(); // SCRIMBLE 2026-12-24
 
 protected:
 	void changeEvent(QEvent* e) override;
@@ -61,6 +62,7 @@ private:
 	QPointer<ScribusDoc> m_doc;
 	QToolButton* m_preflightButton {nullptr};
 	QLabel* m_parentPageLabel {nullptr};
+	QLabel* m_profileLabel {nullptr}; // SCRIMBLE 2026-12-24
 	QTimer* m_checkTimer {nullptr};
 	QTimer* m_pageTimer {nullptr};
 	int m_problems {-1};

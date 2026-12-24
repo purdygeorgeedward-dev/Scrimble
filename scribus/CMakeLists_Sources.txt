@@ -591,6 +591,7 @@ set(SCRIBUS_SOURCES
 	ui/docks/dock_panelbase.cpp
 	ui/factories/scribusproxystyle.cpp
 	ui/scrimbleworkspace.cpp # ANDROID PORT 2026-12-21: Scrimble workspace switch, colours, phone sizing
+	ui/scrimbleappbar.cpp # SCRIMBLE 2026-12-24: InDesign-style application bar
 	ui/scrimbletoolbox.cpp # ANDROID PORT 2026-12-21: InDesign-style two-column toolbox
 	ui/scrimbletoolicons.cpp # ANDROID PORT 2026-12-23: InDesign-style toolbox icons
 	ui/scrimbleuiscale.cpp # ANDROID PORT 2026-12-23: size of the whole interface on phones

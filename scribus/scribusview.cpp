@@ -3409,6 +3409,7 @@ void ScribusView::setScale(double newScale)
 	bool sigBlocked = m_ScMW->zoomSpinBox->blockSignals(true);
 	m_ScMW->zoomSpinBox->setValue(m_canvas->scale() / Prefs->displayPrefs.displayScale * 100.0);
 	m_ScMW->zoomSpinBox->blockSignals(sigBlocked);
+	m_ScMW->updateZoomCaption(this); // SCRIMBLE 2026-12-24
 
 	unitChange();
 }

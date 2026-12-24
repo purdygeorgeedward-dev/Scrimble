@@ -61,10 +61,15 @@ private:
 		QPointer<ads::CDockWidget> dock;   ///< a Scribus panel, or
 		QPointer<QAction> action;          ///< a Scribus command (dialog or window)
 		QString tipSource;                 ///< untranslated tool tip
+		bool named {false};                ///< SCRIMBLE 2026-12-24: shows its name under the icon
 	};
 
 	QToolButton* addButton(const QIcon& icon);
-	void addPanel(ads::CDockWidget* dock, const QIcon& icon, const char* tip);
+	/// SCRIMBLE 2026-12-24: closes every panel the strip opened (Essentials > Reset Essentials).
+	public:
+	void closeAll() { closePanels(nullptr); }
+	private:
+	void addPanel(ads::CDockWidget* dock, const QIcon& icon, const char* tip, bool named = false); // named: 2026-12-24
 	void addCommand(QAction* action, const QIcon& icon, const char* tip);
 	void openPanel(ads::CDockWidget* dock);
 	void closePanels(ads::CDockWidget* except = nullptr);

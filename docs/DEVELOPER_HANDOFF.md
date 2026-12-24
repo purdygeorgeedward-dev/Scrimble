@@ -1,11 +1,34 @@
 # Developer handoff: Scribus Android port (branch android-port)
 
-Last updated: 2026-12-24, 12:50 PM MST (Krimble icons, not built). Previous: 2026-12-24, 6:45 AM MST (banner splash, version 0.1.0-alpha.3, build asked for). Previous: 2026-12-23, 11:05 AM MST. Previous update: 2026-12-21, 3:54 PM MST.
+Last updated: 2026-12-24, 2:02 PM MST (InDesign interface list, items 1-10, not built). Previous: 2026-12-24, 12:50 PM MST (Krimble icons, not built). Previous: 2026-12-24, 6:45 AM MST (banner splash, version 0.1.0-alpha.3, build asked for). Previous: 2026-12-23, 11:05 AM MST. Previous update: 2026-12-21, 3:54 PM MST.
 
 ## Goal
 Real Scribus running on Android phones, then an InDesign-style layout: menu bar, toolbox, docked/floating panels,
 modeled on InDesign and on the Krimble app's UI. Owner's words (Dec 11, 2026): "Try to convert Scribus so that it uses
 the same kind of UI as InDesign." "Scrap whatever needs to go and do that."
+
+## Dec 24: InDesign interface list, batch 1 (items 1-10, pushed, not built)
+- Owner: "I want an InDesign user to open this app and recognize it right away." / "Go down your list and implement ten
+  items at a time and report after each ten." The list is the study "Scrimble and the InDesign interface",
+  https://claude.ai/artifact/VdF2iegiUsnc99nC8GCg6q (suggested order: first screen, two bars, panels, dialogs, habits,
+  missing features, long documents). Carry on with the next ten unless the owner says otherwise.
+- Done: (1) toolbox one column by default; (2) toolbox in InDesign's order, extras behind press and hold; (3) Hand tool,
+  key H (new action toolsPan); (4) screen mode button (preview); (5) default, swap, apply colour, apply none, and
+  either fill or stroke in front; (6) InDesign command names (Place Text/Image in File, Package, Find/Change, Swatches,
+  Parent Pages, Pages, Links, History, Align, Preflight); (7) panel strip: Properties, Pages, Layers with names, then the
+  rest; (8) status bar "[profile] N errors / No errors"; (9) tab title "*name @ NN%" (plain caption kept in the window
+  property scrimbleCaption); (10) application bar: Home menu, Essentials menu, Search (ui/scrimbleappbar.*).
+- Not changed: light theme and small icons (owner's asks; the study says both differ from InDesign). His Krimble icons
+  and close-up splash are as before.
+- Seen, not fixed: with nothing or a new shape selected, the Control bar shows disabled leftover numbers
+  (X -3236.3455) - next batch (Control panel).
+- Next ten (suggested order, step 2): Control bar fields that follow the selection (fix the above), then scale/shear,
+  rotate and flip, fill/stroke/weight/type, corners, opacity, text wrap, fitting; text: character style, leading,
+  kerning, tracking, indents, columns; Properties panel's nothing-selected view; Contextual Task Bar. Also left from the
+  first screen: Type on a Path, anchor point tools, ellipse/polygon frames, scissors, gradient swatch tool.
+- Desktop test copy (2026-12-24): builds and runs with Ubuntu's Qt 6.4.2 with local-only shims (QT_MIN_VERSION, a
+  Qt::ColorScheme stand-in, QDomDocument::ParseResult rewrite, gettext docxim/odt2im off). Run with SCRIMBLE_PHONE=1
+  under Xvfb + matchbox-window-manager, QT_SCREEN_SCALE_FACTORS=2, screen 822x1780. Not an Android test.
 
 ## Dec 24: Krimble icons (pushed, not built)
 - Owner: "I like the icons, but I prefer my UNDO icon." / "Yes. The one from Krimble." / "Put in all the icons."

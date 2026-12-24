@@ -1014,6 +1014,7 @@ void AppModeHelper::setModeActionsPerMode(int newMode)
 	(*a_scrActions)["toolsInsertRenderFrame"]->setChecked(newMode == modeDrawLatex);
 	(*a_scrActions)["toolsRotate"]->setChecked(newMode == modeRotation);
 	(*a_scrActions)["toolsZoom"]->setChecked(newMode == modeMagnifier);
+	(*a_scrActions)["toolsPan"]->setChecked(newMode == modePanning); // SCRIMBLE 2026-12-24
 	(*a_scrActions)["toolsEditContents"]->setChecked(newMode == modeEdit);
 	(*a_scrActions)["toolsEditWithStoryEditor"]->setChecked(newMode == modeStoryEditor);
 	(*a_scrActions)["toolsLinkTextFrame"]->setChecked(newMode == modeLinkFrames);
@@ -1128,6 +1129,7 @@ void AppModeHelper::setFrameEditMode(bool b)
 	(*a_scrActions)["toolsEditContents"]->setEnabled(b2);
 	(*a_scrActions)["toolsEditWithStoryEditor"]->setEnabled(b2);
 	(*a_scrActions)["toolsZoom"]->setEnabled(b2);
+	(*a_scrActions)["toolsPan"]->setEnabled(b2);
 	(*a_scrActions)["toolsInsertTextFrame"]->setEnabled(b2);
 	(*a_scrActions)["toolsInsertImageFrame"]->setEnabled(b2);
 	(*a_scrActions)["toolsInsertTable"]->setEnabled(b2);
@@ -1534,6 +1536,7 @@ void AppModeHelper::mainWindowHasNewDoc(const ScribusDoc *doc, bool clipScrapHav
 
 	(*a_scrActions)["toolsSelect"]->setEnabled(true);
 	(*a_scrActions)["toolsZoom"]->setEnabled(true);
+	(*a_scrActions)["toolsPan"]->setEnabled(true);
 	(*a_scrActions)["toolsInsertTextFrame"]->setEnabled(true);
 	(*a_scrActions)["toolsInsertImageFrame"]->setEnabled(true);
 	(*a_scrActions)["toolsInsertTable"]->setEnabled(true);
@@ -1770,6 +1773,7 @@ void AppModeHelper::mainWindowCloseLastDoc()
 	(*a_scrActions)["toolsUnlinkTextFrame"]->setEnabled(false);
 	(*a_scrActions)["toolsUnlinkTextFrameAndCutText"]->setEnabled(false);
 	(*a_scrActions)["toolsZoom"]->setEnabled(false);
+	(*a_scrActions)["toolsPan"]->setEnabled(false);
 	(*a_scrActions)["viewFit100"]->setEnabled(false);
 	(*a_scrActions)["viewFit200"]->setEnabled(false);
 	(*a_scrActions)["viewFit400"]->setEnabled(false);
@@ -1999,6 +2003,7 @@ void AppModeHelper::setStartupActionsEnabled(bool enabled)
 	(*a_scrActions)["toolsEditContents"]->setEnabled(false);
 	(*a_scrActions)["toolsEditWithStoryEditor"]->setEnabled(false);
 	(*a_scrActions)["toolsZoom"]->setEnabled(false);
+	(*a_scrActions)["toolsPan"]->setEnabled(false);
 	(*a_scrActions)["toolsInsertTextFrame"]->setEnabled(false);
 	(*a_scrActions)["toolsInsertImageFrame"]->setEnabled(false);
 	(*a_scrActions)["toolsInsertShape"]->setEnabled(false);

@@ -50,11 +50,17 @@ ScrimbleStatusItems::ScrimbleStatusItems(ScribusMainWindow* mw, QWidget* parent)
 	layout->setContentsMargins(0, 0, 0, 0);
 	layout->setSpacing(8);
 
+	// SCRIMBLE 2026-12-24: InDesign's status bar names the preflight profile, then a red or green dot with the count.
+	m_profileLabel = new QLabel(this);
+	layout->addWidget(m_profileLabel);
+
 	m_preflightButton = new QToolButton(this);
 	m_preflightButton->setAutoRaise(true);
 	m_preflightButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
 	m_preflightButton->setFocusPolicy(Qt::NoFocus);
 	layout->addWidget(m_preflightButton);
+	// SCRIMBLE 2026-12-24: the status bar may be narrower than its contents; "10 errors" must not be cut to "...".
+	setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Preferred);
 	connect(m_preflightButton, &QToolButton::clicked, this, [this]() {
 		ScrAction* verifier = m_ScMW->scrActions["toolsPreflightVerifier"].data();
 		if (verifier && !verifier->isChecked())
@@ -89,6 +95,7 @@ void ScrimbleStatusItems::setDoc(ScribusDoc* doc)
 	connect(m_doc, &ScribusDoc::docChanged, this, &ScrimbleStatusItems::scheduleCheck);
 	m_pageTimer->start();
 	updateParentPage();
+	updateProfile(); // SCRIMBLE 2026-12-24
 	scheduleCheck();
 }
 
@@ -101,6 +108,7 @@ void ScrimbleStatusItems::unsetDoc()
 	m_pageTimer->stop();
 	showResult(-1);
 	updateParentPage();
+	updateProfile(); // SCRIMBLE 2026-12-24
 }
 
 void ScrimbleStatusItems::scheduleCheck()
@@ -114,6 +122,7 @@ void ScrimbleStatusItems::runCheck()
 		return;
 	const auto& profiles = m_doc->checkerProfiles();
 	const QString profile = m_doc->curCheckProfile();
+	updateProfile(); // SCRIMBLE 2026-12-24
 	if (!profiles.contains(profile))
 	{
 		showResult(-1);
@@ -151,8 +160,18 @@ void ScrimbleStatusItems::showResult(int problems)
 	else
 	{
 		m_preflightButton->setIcon(dotIcon(QColor(0xe0, 0x30, 0x30)));
-		m_preflightButton->setText(tr("%n problem(s)", "", problems));
+		// m_preflightButton->setText(tr("%n problem(s)", "", problems));   (until 2026-12-24)
+		m_preflightButton->setText(problems == 1 ? tr("1 error") : tr("%1 errors").arg(problems)); // InDesign's words
 	}
+}
+
+// SCRIMBLE 2026-12-24
+void ScrimbleStatusItems::updateProfile()
+{
+	const QString text = m_doc ? QString("[%1]").arg(m_doc->curCheckProfile()) : QString();
+	if (m_profileLabel->text() != text)
+		m_profileLabel->setText(text);
+	m_profileLabel->setVisible(!text.isEmpty());
 }
 
 void ScrimbleStatusItems::updateParentPage()
@@ -165,7 +184,10 @@ void ScrimbleStatusItems::updateParentPage()
 	}
 	if (m_parentPageLabel->text() != text)
 		m_parentPageLabel->setText(text);
-	m_parentPageLabel->setVisible(!text.isEmpty());
+	// m_parentPageLabel->setVisible(!text.isEmpty());   (until 2026-12-24)
+	// SCRIMBLE 2026-12-24: on a phone held upright there is no room for it beside the preflight words (InDesign's
+	// status bar has no parent page either).
+	m_parentPageLabel->setVisible(!text.isEmpty() && !(ScrimbleWorkspace::isPhone() && ScrimbleWorkspace::isPortrait()));
 }
 
 void ScrimbleStatusItems::changeEvent(QEvent* e)
@@ -179,6 +201,8 @@ void ScrimbleStatusItems::languageChange()
 {
 	m_preflightButton->setToolTip(tr("Live preflight with the document's current profile. Tap to open the Preflight Verifier."));
 	m_parentPageLabel->setToolTip(tr("Parent (master) page of the current page"));
+	m_profileLabel->setToolTip(tr("Preflight profile")); // SCRIMBLE 2026-12-24
+	updateProfile();
 	showResult(m_problems);
 	updateParentPage();
 }

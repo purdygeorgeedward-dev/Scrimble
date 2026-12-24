@@ -30,6 +30,10 @@ for which a new license (GPL+exception) is in place.
 #include "prefsfile.h"
 #include "prefsmanager.h"
 #include "sccolorengine.h"
+#include "ui/propertiespalette.h" // SCRIMBLE 2026-12-24
+#include "undogui.h" // Um::
+#include "undomanager.h"
+#include "undotransaction.h"
 #include "scraction.h"
 #include "scribus.h"
 #include "scribusdoc.h"
@@ -44,7 +48,8 @@ namespace
 	const char* const toolboxPrefsContext = "scrimble";
 	const char* const toolboxPrefsColumns = "toolboxColumns";
 	const char* const toolboxPrefsIconSize = "toolboxIconSize";
-	const int defaultColumns = 2;
+	// const int defaultColumns = 2;   (until 2026-12-24)
+	const int defaultColumns = 1; // InDesign's toolbox is one column by default
 	const int defaultIconSize = 22;
 	const int maxColumns = 4;
 	// Krimble's icon size list, so the two apps offer the same choices.
@@ -226,7 +231,15 @@ ScrimbleToolButton::ScrimbleToolButton(const QList<QPair<QString, QAction*>>& to
 			if (on)
 				setCurrentTool(tool); // the picked tool takes the button's place, as in InDesign
 			else if (tool == m_current)
+			{
 				setChecked(false);
+				// SCRIMBLE 2026-12-24: InDesign has no tool for these, so the slot goes back to its own tool afterwards
+				// (tapping a frame's port to thread must not leave the Type button showing the thread icon).
+				const QString name = m_names.value(m_tools.indexOf(tool));
+				if (name == "toolsLinkTextFrame" || name == "toolsUnlinkTextFrame"
+						|| name == "toolsEditWithStoryEditor" || name == "toolsInsertTable")
+					setCurrentTool(m_tools.first());
+			}
 		});
 		connect(tool, &QAction::changed, this, &ScrimbleToolButton::syncFromCurrent);
 	}
@@ -347,25 +360,41 @@ void ScrimbleFillStrokeSwatch::paintEvent(QPaintEvent* /*event*/)
 		p.drawLine(r.bottomLeft(), r.topRight());
 	};
 
-	// Stroke: a hollow square with a thick border, behind the fill square.
+	// SCRIMBLE 2026-12-24: either square can be in front, as in InDesign (until now the fill always was).
 	const int strokeWidth = qMax(4, box / 5);
-	p.setBrush(Qt::NoBrush);
-	p.setPen(QPen(frame, 1));
-	p.drawRect(strokeRect);
-	if (m_hasStroke)
+	auto drawStroke = [&]() {
+		// Stroke: a hollow square with a thick border (white inside, so it covers what is behind it).
+		p.setBrush(Qt::white);
+		p.setPen(QPen(frame, 1));
+		p.drawRect(strokeRect);
+		if (m_hasStroke)
+		{
+			p.setBrush(Qt::NoBrush);
+			p.setPen(QPen(m_stroke, strokeWidth, Qt::SolidLine, Qt::SquareCap, Qt::MiterJoin));
+			p.drawRect(strokeRect.adjusted(strokeWidth / 2 + 1, strokeWidth / 2 + 1, -strokeWidth / 2 - 1, -strokeWidth / 2 - 1));
+			p.setPen(QPen(frame, 1));
+			p.drawRect(strokeRect.adjusted(strokeWidth + 1, strokeWidth + 1, -strokeWidth - 1, -strokeWidth - 1));
+		}
+		else
+			drawNone(strokeRect);
+	};
+	auto drawFill = [&]() {
+		p.setPen(QPen(frame, 1));
+		p.setBrush(m_hasFill ? QBrush(m_fill) : QBrush(Qt::white));
+		p.drawRect(fillRect);
+		if (!m_hasFill)
+			drawNone(fillRect);
+	};
+	if (m_strokeActive)
 	{
-		p.setPen(QPen(m_stroke, strokeWidth, Qt::SolidLine, Qt::SquareCap, Qt::MiterJoin));
-		p.drawRect(strokeRect.adjusted(strokeWidth / 2 + 1, strokeWidth / 2 + 1, -strokeWidth / 2 - 1, -strokeWidth / 2 - 1));
+		drawFill();
+		drawStroke();
 	}
 	else
-		drawNone(strokeRect);
-
-	// Fill: a solid square in front.
-	p.setPen(QPen(frame, 1));
-	p.setBrush(m_hasFill ? QBrush(m_fill) : QBrush(Qt::white));
-	p.drawRect(fillRect);
-	if (!m_hasFill)
-		drawNone(fillRect);
+	{
+		drawStroke();
+		drawFill();
+	}
 }
 
 void ScrimbleFillStrokeSwatch::mousePressEvent(QMouseEvent* event)
@@ -375,8 +404,25 @@ void ScrimbleFillStrokeSwatch::mousePressEvent(QMouseEvent* event)
 
 void ScrimbleFillStrokeSwatch::mouseReleaseEvent(QMouseEvent* event)
 {
-	if (rect().contains(event->position().toPoint()))
-		emit clicked();
+	const QPoint pos = event->position().toPoint();
+	if (rect().contains(pos))
+	{
+		// SCRIMBLE 2026-12-24: a tap on the square behind brings it forward (same geometry as paintEvent).
+		const int side = qMin(width(), height());
+		const int box = side * 5 / 8;
+		const QRect fillRect(2, 2, box, box);
+		const QRect strokeRect(side - box - 2, side - box - 2, box, box);
+		const QRect& front = m_strokeActive ? strokeRect : fillRect;
+		const QRect& behind = m_strokeActive ? fillRect : strokeRect;
+		if (!front.contains(pos) && behind.contains(pos))
+		{
+			m_strokeActive = !m_strokeActive;
+			update();
+			emit activeChanged();
+		}
+		else
+			emit clicked();
+	}
 	QWidget::mouseReleaseEvent(event);
 }
 
@@ -414,20 +460,34 @@ ScrimbleToolbox::ScrimbleToolbox(ScribusMainWindow* mw)
 	m_scroll->viewport()->setAutoFillBackground(false);
 	m_box->setAutoFillBackground(false);
 
-	// InDesign's tool order, with Scribus's tools in the places of their InDesign counterparts.
-	// Each slot lists its tools; the first one shows, the others are behind press and hold.
+	// SCRIMBLE 2026-12-24: the order of InDesign's Tools panel, from Adobe's picture of the default screen. InDesign's
+	// Page, Gap, Content Collector, Scissors, Gradient and Note tools come when Scrimble has them. Tools InDesign keeps
+	// elsewhere (story editor, table, threading, copy style) are behind press and hold.
+	// Until 2026-12-24:
+	// addTool({ "toolsSelect" });                                              // Selection
+	// addTool({ "toolsEditContents" });                                        // Direct selection (edit contents / points)
+	// addTool({ "toolsInsertTextFrame", "toolsEditWithStoryEditor" });         // Type
+	// addTool({ "toolsInsertLine" });                                          // Line
+	// addTool({ "toolsInsertBezier", "toolsInsertFreehandLine", "toolsInsertCalligraphicLine" }); // Pen, Pencil
+	// addTool({ "toolsInsertImageFrame", "toolsInsertRenderFrame" });          // Rectangle frame
+	// addTool({ "toolsInsertShape", "toolsInsertArc", "toolsInsertPolygon", "toolsInsertSpiral" }); // Rectangle, ellipse, polygon
+	// addTool({ "toolsInsertTable" });                                         // Table
+	// addTool({ "toolsLinkTextFrame", "toolsUnlinkTextFrame" });               // Text threading
+	// addTool({ "toolsRotate" });                                              // Free transform / rotate
+	// addTool({ "toolsEyeDropper", "toolsCopyProperties" });                   // Eyedropper
+	// addTool({ "toolsMeasurements" });                                        // Measure
+	// addTool({ "toolsZoom" });                                                // Zoom
 	addTool({ "toolsSelect" });                                              // Selection
-	addTool({ "toolsEditContents" });                                        // Direct selection (edit contents / points)
-	addTool({ "toolsInsertTextFrame", "toolsEditWithStoryEditor" });         // Type
+	addTool({ "toolsEditContents" });                                        // Direct Selection
+	addTool({ "toolsInsertTextFrame", "toolsEditWithStoryEditor", "toolsInsertTable", "toolsLinkTextFrame", "toolsUnlinkTextFrame" }); // Type
 	addTool({ "toolsInsertLine" });                                          // Line
-	addTool({ "toolsInsertBezier", "toolsInsertFreehandLine", "toolsInsertCalligraphicLine" }); // Pen, Pencil
-	addTool({ "toolsInsertImageFrame", "toolsInsertRenderFrame" });          // Rectangle frame
-	addTool({ "toolsInsertShape", "toolsInsertArc", "toolsInsertPolygon", "toolsInsertSpiral" }); // Rectangle, ellipse, polygon
-	addTool({ "toolsInsertTable" });                                         // Table
-	addTool({ "toolsLinkTextFrame", "toolsUnlinkTextFrame" });               // Text threading
-	addTool({ "toolsRotate" });                                              // Free transform / rotate
-	addTool({ "toolsEyeDropper", "toolsCopyProperties" });                   // Eyedropper
-	addTool({ "toolsMeasurements" });                                        // Measure
+	addTool({ "toolsInsertBezier" });                                        // Pen
+	addTool({ "toolsInsertFreehandLine", "toolsInsertCalligraphicLine" });   // Pencil
+	addTool({ "toolsInsertImageFrame", "toolsInsertRenderFrame" });          // Rectangle Frame
+	addTool({ "toolsInsertShape", "toolsInsertArc", "toolsInsertPolygon", "toolsInsertSpiral" }); // Rectangle
+	addTool({ "toolsRotate" });                                              // Free Transform / Rotate
+	addTool({ "toolsEyeDropper", "toolsMeasurements", "toolsCopyProperties" }); // Eyedropper, Measure
+	addTool({ "toolsPan" });                                                 // Hand
 	addTool({ "toolsZoom" });                                                // Zoom
 
 	m_undoButton = new QToolButton(m_box);
@@ -453,6 +513,19 @@ ScrimbleToolbox::ScrimbleToolbox(ScribusMainWindow* mw)
 			props->trigger();
 	});
 
+	// SCRIMBLE 2026-12-24: InDesign's small buttons with the fill and stroke squares, and the screen mode button.
+	m_defaultButton = addCommandButton("colorDefault");
+	connect(m_defaultButton, &QToolButton::clicked, this, &ScrimbleToolbox::defaultColors);
+	m_swapButton = addCommandButton("colorSwap");
+	connect(m_swapButton, &QToolButton::clicked, this, &ScrimbleToolbox::swapColors);
+	m_colorButton = addCommandButton("applyColor");
+	connect(m_colorButton, &QToolButton::clicked, this, [this]() { applyToActive(false); });
+	m_noneButton = addCommandButton("applyNone");
+	connect(m_noneButton, &QToolButton::clicked, this, [this]() { applyToActive(true); });
+	ScrAction* preview = m_ScMW->scrActions.value("viewPreviewMode").data();
+	if (preview)
+		m_screenButton = new ScrimbleToolButton({ qMakePair(QString("screenMode"), static_cast<QAction*>(preview)) }, m_box);
+
 	m_optionsButton = new QToolButton(m_box);
 	m_optionsButton->setAutoRaise(true);
 	m_optionsButton->setIcon(ScrimbleToolIcons::icon("options"));
@@ -462,6 +535,12 @@ ScrimbleToolbox::ScrimbleToolbox(ScribusMainWindow* mw)
 
 	m_touch = new ScrimbleToolboxTouch(this, m_scroll);
 	m_box->installEventFilter(m_touch);
+	// SCRIMBLE 2026-12-24
+	for (QToolButton* button : { m_defaultButton, m_swapButton, m_colorButton, m_noneButton, static_cast<QToolButton*>(m_screenButton) })
+	{
+		if (button)
+			button->installEventFilter(m_touch);
+	}
 	m_swatch->installEventFilter(m_touch);
 	m_optionsButton->installEventFilter(m_touch);
 	for (QToolButton* button : std::as_const(m_buttons))
@@ -512,10 +591,39 @@ void ScrimbleToolbox::applyLayout()
 	int row = (index + columns - 1) / columns;
 
 	const int width = columns * cell + (columns - 1) * m_grid->horizontalSpacing();
+	// SCRIMBLE 2026-12-24: a pair of small buttons above and below the squares (default and swap, colour and none):
+	// side by side when there are two columns or more, one under the other in a single column.
+	auto addPair = [&](QToolButton* first, QToolButton* second) {
+		for (QToolButton* button : { first, second })
+		{
+			button->setIconSize(QSize(m_iconSize, m_iconSize));
+			button->setFixedSize(cell, cell);
+		}
+		if (columns == 1)
+		{
+			m_grid->addWidget(first, row++, 0, Qt::AlignHCenter);
+			m_grid->addWidget(second, row++, 0, Qt::AlignHCenter);
+		}
+		else
+		{
+			m_grid->addWidget(first, row, 0, Qt::AlignHCenter);
+			m_grid->addWidget(second, row, 1, Qt::AlignHCenter);
+			++row;
+		}
+	};
+	addPair(m_defaultButton, m_swapButton);
 	const int swatchSide = qBound(30, width, 48);
 	m_swatch->setFixedSize(swatchSide, swatchSide);
 	m_grid->addWidget(m_swatch, row, 0, 1, columns, Qt::AlignHCenter);
 	++row;
+	addPair(m_colorButton, m_noneButton);
+	if (m_screenButton)
+	{
+		m_screenButton->setIconSize(QSize(m_iconSize, m_iconSize));
+		m_screenButton->setFixedSize(cell, cell);
+		m_grid->addWidget(m_screenButton, row, 0, 1, columns, Qt::AlignHCenter);
+		++row;
+	}
 	m_optionsButton->setIconSize(QSize(m_iconSize, m_iconSize));
 	m_optionsButton->setFixedSize(cell, cell);
 	m_grid->addWidget(m_optionsButton, row, 0, 1, columns, Qt::AlignHCenter);
@@ -591,6 +699,113 @@ void ScrimbleToolbox::showOptions(const QPoint& globalPos)
 	menu->popup(globalPos);
 }
 
+// SCRIMBLE 2026-12-24 -------------------------------------------------------
+
+QToolButton* ScrimbleToolbox::addCommandButton(const QString& iconName)
+{
+	auto* button = new QToolButton(m_box);
+	button->setAutoRaise(true);
+	button->setIcon(ScrimbleToolIcons::icon(iconName));
+	return button;
+}
+
+void ScrimbleToolbox::applyColors(const QString* fill, const QString* stroke)
+{
+	if (!m_doc)
+		return;
+	if (m_doc->m_Selection->isEmpty())
+	{
+		if (fill)
+			m_doc->itemToolPrefs().shapeFillColor = *fill;
+		if (stroke)
+			m_doc->itemToolPrefs().shapeLineColor = *stroke;
+		updateSwatch();
+		return;
+	}
+	UndoTransaction transaction;
+	if (UndoManager::undoEnabled())
+		transaction = UndoManager::instance()->beginTransaction(Um::SelectionGroup, Um::IGroup,
+																fill ? Um::SetFill : Um::SetLineColor, QString(), Um::IFill);
+	const int count = m_doc->m_Selection->count();
+	for (int i = 0; i < count; ++i)
+	{
+		PageItem* item = m_doc->m_Selection->itemAt(i);
+		if (fill)
+			item->setFillColor(*fill);
+		// A line with no stroke would be invisible and could not be picked up again, as Scribus's own command has it.
+		if (stroke && !(item->isLine() && *stroke == CommonStrings::None))
+			item->setLineColor(*stroke);
+		item->update();
+	}
+	if (transaction)
+		transaction.commit();
+	m_doc->changed();
+	m_doc->changedPagePreview();
+	m_doc->regionsChanged()->update(QRectF());
+	m_ScMW->propertiesPalette->handleSelectionChanged();
+	updateSwatch();
+}
+
+void ScrimbleToolbox::defaultColors()
+{
+	// InDesign's default: no fill, black stroke.
+	const QString none = CommonStrings::None;
+	const QString black("Black");
+	applyColors(&none, &black);
+}
+
+void ScrimbleToolbox::swapColors()
+{
+	if (!m_doc)
+		return;
+	if (m_doc->m_Selection->isEmpty())
+	{
+		const QString fill = m_doc->itemToolPrefs().shapeLineColor;
+		const QString stroke = m_doc->itemToolPrefs().shapeFillColor;
+		applyColors(&fill, &stroke);
+		return;
+	}
+	UndoTransaction transaction;
+	if (UndoManager::undoEnabled())
+		transaction = UndoManager::instance()->beginTransaction(Um::SelectionGroup, Um::IGroup, Um::SetFill, QString(), Um::IFill);
+	const int count = m_doc->m_Selection->count();
+	for (int i = 0; i < count; ++i)
+	{
+		PageItem* item = m_doc->m_Selection->itemAt(i);
+		if (item->isLine())
+			continue; // a line has a stroke only
+		const QString fill = item->fillColor();
+		const QString stroke = item->lineColor();
+		item->setFillColor(stroke);
+		item->setLineColor(fill);
+		item->update();
+	}
+	if (transaction)
+		transaction.commit();
+	m_doc->changed();
+	m_doc->changedPagePreview();
+	m_doc->regionsChanged()->update(QRectF());
+	m_ScMW->propertiesPalette->handleSelectionChanged();
+	updateSwatch();
+}
+
+void ScrimbleToolbox::applyToActive(bool none)
+{
+	if (!m_doc)
+		return;
+	QString color = CommonStrings::None;
+	if (!none)
+	{
+		color = m_lastColor;
+		if (color.isEmpty() || !m_doc->PageColors.contains(color))
+			color = QString("Black");
+	}
+	if (m_swatch->strokeActive())
+		applyColors(nullptr, &color);
+	else
+		applyColors(&color, nullptr);
+}
+
 void ScrimbleToolbox::updateUndoButton()
 {
 	QPointer<ScrAction> undo = m_ScMW->scrActions.value("editUndoAction");
@@ -609,6 +824,9 @@ void ScrimbleToolbox::setDoc(ScribusDoc* doc)
 		connect(m_doc, &ScribusDoc::docChanged, this, &ScrimbleToolbox::updateSwatch);
 	}
 	updateSwatch();
+	// SCRIMBLE 2026-12-24: the window sets the preview action with its signals blocked; re-read it afterwards.
+	if (m_screenButton)
+		QTimer::singleShot(0, m_screenButton, [this]() { m_screenButton->refresh(); });
 }
 
 void ScrimbleToolbox::unsetDoc()
@@ -645,6 +863,10 @@ void ScrimbleToolbox::updateSwatch()
 			return QColor(Qt::white);
 		return ScColorEngine::getDisplayColor(m_doc->PageColors[name], m_doc);
 	};
+	// SCRIMBLE 2026-12-24: remember the colour in front, so "apply colour" can give it back after "none".
+	const QString& front = m_swatch->strokeActive() ? strokeName : fillName;
+	if (!front.isEmpty() && front != CommonStrings::None)
+		m_lastColor = front;
 	bool hasFill = false;
 	bool hasStroke = false;
 	const QColor fill = toColor(fillName, &hasFill);
@@ -667,5 +889,14 @@ void ScrimbleToolbox::languageChange()
 	if (m_optionsButton)
 		m_optionsButton->setToolTip(tr("Toolbox and interface size"));
 	if (m_swatch)
-		m_swatch->setToolTip(tr("Fill and stroke of the selection. Tap to set them in the Properties panel."));
+		m_swatch->setToolTip(tr("Fill and stroke of the selection. Tap the back square to bring it forward, the front one to set colors."));
+	// SCRIMBLE 2026-12-24
+	if (m_defaultButton)
+		m_defaultButton->setToolTip(tr("Default fill and stroke"));
+	if (m_swapButton)
+		m_swapButton->setToolTip(tr("Swap fill and stroke"));
+	if (m_colorButton)
+		m_colorButton->setToolTip(tr("Apply color"));
+	if (m_noneButton)
+		m_noneButton->setToolTip(tr("Apply none"));
 }

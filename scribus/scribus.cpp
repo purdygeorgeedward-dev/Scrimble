@@ -224,6 +224,7 @@ for which a new license (GPL+exception) is in place.
 // #include "ui/controlbar.h" // ANDROID PORT 2026-12-11 (InDesign-style Control bar, put off 2026-12-12)
 #include "ui/controlbar.h" // ANDROID PORT 2026-12-21: back on, in the Scrimble workspace only
 #include "ui/scrimbletoolbox.h" // ANDROID PORT 2026-12-21
+#include "ui/scrimbleappbar.h" // SCRIMBLE 2026-12-24
 #include "ui/scrimblepanelstrip.h" // ANDROID PORT 2026-12-21
 #include "ui/scrimblestatus.h" // ANDROID PORT 2026-12-21
 #include "ui/scrimbleworkspace.h" // ANDROID PORT 2026-12-21
@@ -668,6 +669,24 @@ void ScribusMainWindow::initToolBars()
 	// The text controls are a second bar that wraps to its own row in portrait (ControlBar::setNarrow).
 	if (ScrimbleWorkspace::isEnabled())
 	{
+		// SCRIMBLE 2026-12-24: InDesign's application bar (Home, Essentials, Search) above the Control bar.
+		auto* appBar = new ScrimbleAppBar(this);
+		addToolBarBreak(Qt::TopToolBarArea);
+		addToolBar(Qt::TopToolBarArea, appBar);
+		connect(appBar, &ScrimbleAppBar::resetRequested, this, [this]() {
+			if (scrimblePanelStrip)
+			{
+				scrimblePanelStrip->closeAll();
+				scrimblePanelStrip->show();
+			}
+			if (scrimbleToolbox)
+				scrimbleToolbox->show();
+			if (controlBar)
+			{
+				controlBar->show();
+				controlBar->textBar()->show();
+			}
+		});
 		controlBar = new ControlBar(this);
 		addToolBarBreak(Qt::TopToolBarArea);
 		addToolBar(Qt::TopToolBarArea, controlBar);
@@ -1479,6 +1498,12 @@ void ScribusMainWindow::initMenuBar()
 		scrMenuMgr->removeMenuItemString("editMarks", "Edit");
 		scrMenuMgr->removeMenuItemString("editNotesStyles", "Edit");
 		scrMenuMgr->removeMenuItemString("editMasterPages", "Edit");
+
+		// SCRIMBLE 2026-12-24: InDesign has Place directly in the File menu, not in an Import submenu.
+		scrMenuMgr->removeMenuItemString("fileImportText", "FileImport");
+		scrMenuMgr->removeMenuItemString("fileImportImage", "FileImport");
+		scrMenuMgr->addMenuItemStringAfter("fileImportText", "fileRevert", "File");
+		scrMenuMgr->addMenuItemStringAfter("fileImportImage", "fileImportText", "File");
 
 		// Layout
 		scrMenuMgr->setText("Page", tr("&Layout"));
@@ -2645,7 +2670,10 @@ void ScribusMainWindow::windowsMenuAboutToShow()
 	int windowCount = static_cast<int>(windows.count());
 	for ( int i = 0; i < windowCount; ++i )
 	{
-		QString docInWindow(windows.at(i)->windowTitle());
+		// SCRIMBLE 2026-12-24: the plain caption (the title also carries the zoom).
+		QString docInWindow((windows.at(i)->widget() ? windows.at(i)->widget()->property("scrimbleCaption") : QVariant()).toString());
+		if (docInWindow.isEmpty())
+			docInWindow = windows.at(i)->windowTitle();
 		scrWindowsActions.insert(docInWindow, new ScrAction(ScrAction::Window, QString(), QString(), QString("&%1 %2").arg(i + 1).arg(docInWindow), QKeySequence(), this, i));
 		scrWindowsActions[docInWindow]->setToggleAction(true);
 		connect( scrWindowsActions[docInWindow], SIGNAL(triggeredData(int)), this, SLOT(windowsMenuActivated(int)) );
@@ -3685,7 +3713,10 @@ bool ScribusMainWindow::loadDoc(const QString& fileName)
 	int windowCount = windows.count();
 	for (int i = 0; i < windowCount; ++i)
 	{
-		QString docNameUnmodified(windows.at(i)->windowTitle());
+		// SCRIMBLE 2026-12-24: compare the plain caption (the title also carries the zoom).
+		QString docNameUnmodified((windows.at(i)->widget() ? windows.at(i)->widget()->property("scrimbleCaption") : QVariant()).toString());
+		if (docNameUnmodified.isEmpty())
+			docNameUnmodified = windows.at(i)->windowTitle();
 		ScribusWin * mx = qobject_cast<ScribusWin*>(windows.at(i)->widget());
 		if (mx && mx->doc()->isModified() && docNameUnmodified.endsWith("*"))
 			docNameUnmodified.resize(docNameUnmodified.length() - 1);
@@ -9077,7 +9108,41 @@ void ScribusMainWindow::updateActiveWindowCaption(const QString &newCaption)
 {
 	if (!HaveDoc)
 		return;
+	// ActWin->setWindowTitle(QDir::toNativeSeparators(newCaption));   (until 2026-12-24)
+	// SCRIMBLE 2026-12-24: the plain caption is kept on the window; the tab also shows the zoom, as InDesign's does.
+	ActWin->setProperty("scrimbleCaption", QDir::toNativeSeparators(newCaption));
 	ActWin->setWindowTitle(QDir::toNativeSeparators(newCaption));
+	if (ScrimbleWorkspace::isEnabled() && view != nullptr)
+		updateZoomCaption(view);
+}
+
+// SCRIMBLE 2026-12-24
+QMenu* ScribusMainWindow::recentFilesMenu() const
+{
+	return scrMenuMgr->getLocalPopupMenu("FileOpenRecent");
+}
+
+// SCRIMBLE 2026-12-24
+void ScribusMainWindow::updateZoomCaption(ScribusView* docView)
+{
+	if (!ScrimbleWorkspace::isEnabled() || docView == nullptr)
+		return;
+	// The view sits in a ScribusWin; the tab (QMdiSubWindow) takes that window's title.
+	QWidget* window = docView;
+	while (window != nullptr && qobject_cast<ScribusWin*>(window) == nullptr)
+		window = window->parentWidget();
+	if (window == nullptr)
+		return;
+	QString name = window->property("scrimbleCaption").toString();
+	if (name.isEmpty())
+		return;
+	const bool modified = name.endsWith(QChar('*'));
+	if (modified)
+		name.chop(1);
+	if (name.contains(QDir::separator()))
+		name = name.section(QDir::separator(), -1); // the file's name, not its whole path
+	const int percent = qRound(docView->scale() / m_prefsManager.appPrefs.displayPrefs.displayScale * 100.0);
+	window->setWindowTitle(QString("%1%2 @ %3%").arg(modified ? QString("*") : QString(), name, QString::number(percent)));
 }
 
 void ScribusMainWindow::dragEnterEvent ( QDragEnterEvent* e)

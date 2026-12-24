@@ -55,6 +55,8 @@ public:
 	QAction* currentTool() const { return m_current; }
 	bool hasFlyout() const { return m_flyout != nullptr; }
 	void showFlyout();
+	/// SCRIMBLE 2026-12-24: re-reads the current tool's state (for actions changed with their signals blocked).
+	void refresh() { syncFromCurrent(); }
 
 protected:
 	void paintEvent(QPaintEvent* event) override;
@@ -74,7 +76,8 @@ private:
 	QMenu* m_flyout {nullptr};
 };
 
-/// Fill (front square) and stroke (back square) of the selection, or of new shapes when nothing is selected.
+/// Fill and stroke of the selection, or of new shapes when nothing is selected. As in InDesign, one of the two is
+/// in front (the fill, to begin with): tapping the one behind brings it forward; tapping the front one asks to edit it.
 class SCRIBUS_API ScrimbleFillStrokeSwatch : public QWidget
 {
 	Q_OBJECT
@@ -83,9 +86,12 @@ public:
 	explicit ScrimbleFillStrokeSwatch(QWidget* parent);
 	void setColors(const QColor& fill, bool hasFill, const QColor& stroke, bool hasStroke);
 	QSize sizeHint() const override;
+	/// SCRIMBLE 2026-12-24: true when the stroke square is in front.
+	bool strokeActive() const { return m_strokeActive; }
 
 signals:
 	void clicked();
+	void activeChanged(); // SCRIMBLE 2026-12-24
 
 protected:
 	void paintEvent(QPaintEvent* event) override;
@@ -97,6 +103,7 @@ private:
 	QColor m_stroke {Qt::black};
 	bool m_hasFill {true};
 	bool m_hasStroke {true};
+	bool m_strokeActive {false}; // SCRIMBLE 2026-12-24
 };
 
 class SCRIBUS_API ScrimbleToolbox : public QToolBar
@@ -126,6 +133,13 @@ private:
 	void loadSettings();
 	void saveSettings() const;
 	void updateUndoButton();
+	// SCRIMBLE 2026-12-24: InDesign's buttons round the fill and stroke squares.
+	QToolButton* addCommandButton(const QString& iconName);
+	/// Gives the selection (or new shapes) a fill and/or stroke colour; a null pointer leaves that one alone.
+	void applyColors(const QString* fill, const QString* stroke);
+	void defaultColors();
+	void swapColors();
+	void applyToActive(bool none);
 
 	ScribusMainWindow* m_ScMW {nullptr};
 	QPointer<ScribusDoc> m_doc;
@@ -135,10 +149,17 @@ private:
 	ScrimbleToolboxTouch* m_touch {nullptr};
 	QList<QToolButton*> m_buttons;   // tools and undo, in order
 	QToolButton* m_optionsButton {nullptr};
-	int m_columns {2};
+	int m_columns {1}; // SCRIMBLE 2026-12-24: one column, as InDesign's toolbox is by default (was 2)
 	int m_iconSize {22};
 	QToolButton* m_undoButton {nullptr};
 	ScrimbleFillStrokeSwatch* m_swatch {nullptr};
+	// SCRIMBLE 2026-12-24
+	QToolButton* m_defaultButton {nullptr};
+	QToolButton* m_swapButton {nullptr};
+	QToolButton* m_colorButton {nullptr};
+	QToolButton* m_noneButton {nullptr};
+	ScrimbleToolButton* m_screenButton {nullptr};
+	QString m_lastColor;  // last colour seen on a fill or stroke, for "apply colour"
 };
 
 #endif

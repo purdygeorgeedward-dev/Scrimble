@@ -20,6 +20,7 @@ for which a new license (GPL+exception) is in place.
 #include "scribus.h"
 #include "scribusdoc.h"
 #include "scribusview.h"
+#include "ui/scrimbleworkspace.h" // SCRIMBLE 2026-12-24
 
 PagePalette::PagePalette(QWidget *parent) : DockPanelBase("PagePalette", "panel-page", parent)
 {
@@ -218,7 +219,7 @@ void PagePalette::startMasterPageMode(const QString& masterPage)
 	// Set focus to page palette or focus may be set to wrong document window
 	this->setFocus();
 	stackedWidget->setCurrentIndex(1);
-	setWindowTitle( tr( "Manage Master Pages" ) );
+	setWindowTitle(ScrimbleWorkspace::isEnabled() ? tr("Parent Pages") : tr( "Manage Master Pages" )); // SCRIMBLE 2026-12-24: InDesign name
 }
 
 void PagePalette::endMasterPageMode()
@@ -236,7 +237,7 @@ void PagePalette::endMasterPageMode()
 		pageWidget->setView(m_view);
 		pageWidget->rebuild();
 	}
-	setWindowTitle( tr( "Arrange Pages" ) );
+	setWindowTitle(ScrimbleWorkspace::isEnabled() ? tr("Pages") : tr( "Arrange Pages" )); // SCRIMBLE 2026-12-24
 }
 
 void PagePalette::changeEvent(QEvent *e)
@@ -253,7 +254,7 @@ void PagePalette::changeEvent(QEvent *e)
 void PagePalette::languageChange()
 {
 	if (masterPageMode())
-		setWindowTitle( tr( "Manage Master Pages" ) );
+		setWindowTitle(ScrimbleWorkspace::isEnabled() ? tr("Parent Pages") : tr( "Manage Master Pages" )); // SCRIMBLE 2026-12-24: InDesign name
 	else
-		setWindowTitle( tr( "Arrange Pages" ) );
+		setWindowTitle(ScrimbleWorkspace::isEnabled() ? tr("Pages") : tr( "Arrange Pages" )); // SCRIMBLE 2026-12-24
 }

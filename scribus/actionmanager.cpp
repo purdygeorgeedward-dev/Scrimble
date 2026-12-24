@@ -31,6 +31,7 @@ for which a new license (GPL+exception) is in place.
 #include "selection.h"
 #include "undomanager.h"
 #include "urllauncher.h"
+#include "ui/scrimbleworkspace.h" // SCRIMBLE 2026-12-24: InDesign command names
 
 QMap<QString, QKeySequence> ActionManager::defKeys;
 QVector< QPair<QString, QStringList> > ActionManager::defMenuNames;
@@ -912,6 +913,8 @@ void ActionManager::initToolsMenuActions()
 	scrActions->insert(name, new ScrAction(ScrAction::DataInt, "tool-draw-calligraphy", "tool-draw-calligraphy", "", defaultKey(name), mainWindow, modeDrawCalligraphicLine));
 	name = "toolsRotate";
 	scrActions->insert(name, new ScrAction(ScrAction::DataInt, "tool-rotate", "tool-rotate", "", defaultKey(name), mainWindow, modeRotation));
+	name = "toolsPan"; // SCRIMBLE 2026-12-24: InDesign's Hand tool (Scribus's panning mode, which only the space bar gave)
+	scrActions->insert(name, new ScrAction(ScrAction::DataInt, QString(), QString(), "", defaultKey(name), mainWindow, modePanning));
 	name = "toolsZoom";
 	scrActions->insert(name, new ScrAction(ScrAction::DataInt, "tool-zoom", "tool-zoom", "", defaultKey(name), mainWindow, modeMagnifier));
 	name = "toolsZoomIn";
@@ -984,6 +987,7 @@ void ActionManager::initToolsMenuActions()
 	*modeActionNames << "toolsInsertFreehandLine" << "toolsInsertCalligraphicLine" << "toolsInsertRenderFrame" << "toolsRotate" << "toolsZoom" << "toolsEditContents";
 	*modeActionNames << "toolsEditWithStoryEditor" << "toolsLinkTextFrame" << "toolsUnlinkTextFrame"; //<< "toolsUnlinkTextFrameAndCutText";
 	*modeActionNames << "toolsEyeDropper" << "toolsCopyProperties";
+	*modeActionNames << "toolsPan"; // SCRIMBLE 2026-12-24: Hand tool
 	*modeActionNames << "toolsPDFPushButton" << "toolsPDFRadioButton" << "toolsPDFTextField" << "toolsPDFCheckBox" << "toolsPDFComboBox" << "toolsPDFListBox" << "toolsPDFAnnotText" << "toolsPDFAnnotLink";
 #ifdef HAVE_OSG
 	*modeActionNames << "toolsPDFAnnot3D";
@@ -1942,6 +1946,27 @@ void ActionManager::languageChange()
 	languageChangeUnicodeActions(scrActions);
 	languageChangeActions();
 
+	(*scrActions)["toolsPan"]->setTexts( tr("Hand Tool")); // SCRIMBLE 2026-12-24
+
+	// SCRIMBLE 2026-12-24 (InDesign interface list): in the Scrimble workspace, commands carry InDesign's names.
+	// The Scribus names are set above and still used by Scribus's own layout.
+	if (ScrimbleWorkspace::isEnabled())
+	{
+		(*scrActions)["fileCollect"]->setTexts( tr("Packa&ge..."));
+		(*scrActions)["fileImportText"]->setTexts( tr("Place Text..."));
+		(*scrActions)["fileImportImage"]->setTexts( tr("Place Image..."));
+		(*scrActions)["editSearchReplace"]->setTexts( tr("&Find/Change..."));
+		(*scrActions)["editColorsAndFills"]->setTexts( tr("S&watches..."));
+		(*scrActions)["editStyles"]->setTexts( tr("Paragraph and Character S&tyles..."));
+		(*scrActions)["editMasterPages"]->setTexts( tr("Parent Pa&ges..."));
+		(*scrActions)["toolsPages"]->setTexts( tr("Pa&ges"));
+		(*scrActions)["toolsActionHistory"]->setTexts( tr("&History"));
+		(*scrActions)["toolsPreflightVerifier"]->setTexts( tr("Preflig&ht"));
+		(*scrActions)["toolsAlignDistribute"]->setTexts( tr("&Align"));
+		(*scrActions)["extrasManageImages"]->setTexts( tr("Lin&ks..."));
+		(*scrActions)["extrasGenerateTableOfContents"]->setTexts( tr("&Table of Contents and Index"));
+	}
+
 	//Reset tooltips on actions after the translation process
 	for (auto it = scrActions->begin(); it != scrActions->end(); ++it)
 	{
@@ -2087,6 +2112,7 @@ void ActionManager::createDefaultShortcuts()
 
 	defKeys.insert("toolsInsertRenderFrame", Qt::Key_D); //TODO: First free key. Select a meaningful
 	defKeys.insert("toolsRotate", Qt::Key_R);
+	defKeys.insert("toolsPan", Qt::Key_H); // SCRIMBLE 2026-12-24: InDesign's key for the Hand tool
 	defKeys.insert("toolsZoom", Qt::Key_Z);
 	defKeys.insert("toolsZoomIn", Qt::CTRL | Qt::Key_Plus);
 	defKeys.insert("toolsZoomOut", Qt::CTRL | Qt::Key_Minus);
@@ -2588,6 +2614,7 @@ void ActionManager::createDefaultNonMenuActions()
 	++itnmenua;
 	itnmenua->second << "toolsSelect";
 	itnmenua->second << "toolsRotate";
+	itnmenua->second << "toolsPan"; // SCRIMBLE 2026-12-24
 	itnmenua->second << "toolsZoom";
 	itnmenua->second << "toolsZoomIn";
 	itnmenua->second << "toolsZoomOut";

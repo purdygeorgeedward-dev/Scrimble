@@ -89,6 +89,16 @@ namespace
 		// { "toolsZoom", R"svg(<circle cx="10" cy="10" r="6.5" stroke-width="1.8"/><path d="M14.8 14.8 L20.8 20.8" stroke-width="2.8"/>)svg" },
 		// ANDROID PORT 2026-12-24: Zoom: Krimble Zoom
 		{ "toolsZoom", R"svg(<g transform="translate(12 12) scale(1.3) translate(-8 -8)" fill="INK" stroke="none" stroke-width="1"><g stroke="INK" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="6.7" cy="6.7" r="4.5"/><path d="M10.2 10.2 L14 14" stroke-width="2.2"/></g></g>)svg" },
+		// SCRIMBLE 2026-12-24: Hand tool, screen mode and the fill/stroke commands under the tools, as InDesign has them.
+		{ "toolsPan", R"svg(<path d="M8 13 V6 C8 4 10.8 4 10.8 6 V11 V4 C10.8 2 13.6 2 13.6 4 V11 V5 C13.6 3 16.4 3 16.4 5 V12 V8.5 C16.4 6.5 19.2 6.5 19.2 8.5 V14.5 C19.2 19 16.8 21.5 13.2 21.5 C10.4 21.5 9 20.4 7.4 18 L4.2 13.4 C3.2 11.8 5 10.4 6.4 11.8 L8 13.6"/>)svg" },
+		{ "screenMode", R"svg(<rect x="3.5" y="5" width="17" height="14"/><rect x="7" y="8.5" width="10" height="7" fill="INK"/>)svg" },
+		{ "colorDefault", R"svg(<rect x="10" y="10" width="10" height="10" stroke-width="3.2"/><rect x="3" y="3" width="11" height="11" fill="#ffffff"/><path d="M3.5 13.5 L13.5 3.5" stroke="#e02020" stroke-width="1.8"/>)svg" },
+		{ "colorSwap", R"svg(<path d="M5 7 H13 C16 7 17 8 17 11 V19"/><path d="M8.5 3.5 L5 7 L8.5 10.5"/><path d="M13.5 15.5 L17 19 L20.5 15.5"/>)svg" },
+		{ "applyColor", R"svg(<rect x="4" y="4" width="16" height="16" fill="INK"/>)svg" },
+		{ "applyNone", R"svg(<rect x="4" y="4" width="16" height="16" fill="#ffffff"/><path d="M4.5 19.5 L19.5 4.5" stroke="#e02020" stroke-width="2.4"/>)svg" },
+		// SCRIMBLE 2026-12-24: application bar
+		{ "home", R"svg(<path d="M3.5 11.5 L12 4 L20.5 11.5 M6 10 V20 H10 V14.5 H14 V20 H18 V10"/>)svg" },
+		{ "search", R"svg(<circle cx="10" cy="10" r="6"/><path d="M14.5 14.5 L20.5 20.5" stroke-width="2.4"/>)svg" },
 		// Undo
 		// { "undo", R"svg(<path d="M9 4.5 L4 9.5 L9 14.5"/><path d="M4 9.5 H14.5 C18 9.5 20.3 11.8 20.3 14.8 C20.3 17.8 18 20 14.5 20 H10"/>)svg" },
 		// ANDROID PORT 2026-12-24: Undo: the owner's UNDO lettering from the Krimble toolbox button

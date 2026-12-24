@@ -345,6 +345,10 @@ public slots:
 	void newActWin(QMdiSubWindow *w);
 	void closeActiveWindowMasterPageEditor();
 	void updateActiveWindowCaption(const QString &newCaption);
+	/// SCRIMBLE 2026-12-24: the File > Open Recent menu, for the application bar's Home button.
+	QMenu* recentFilesMenu() const;
+	/// SCRIMBLE 2026-12-24: puts the view's zoom in its tab title.
+	void updateZoomCaption(ScribusView* docView);
 	void windowsMenuActivated(int id);
 	void PutScrap(int scID);
 	void PutToInline(const QString& buffer);

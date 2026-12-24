@@ -125,7 +125,7 @@ QToolButton* ScrimblePanelStrip::addButton(const QIcon& icon)
 	return button;
 }
 
-void ScrimblePanelStrip::addPanel(ads::CDockWidget* dock, const QIcon& icon, const char* tip)
+void ScrimblePanelStrip::addPanel(ads::CDockWidget* dock, const QIcon& icon, const char* tip, bool named)
 {
 	if (dock == nullptr)
 		return;
@@ -134,6 +134,16 @@ void ScrimblePanelStrip::addPanel(ads::CDockWidget* dock, const QIcon& icon, con
 	entry.button->setCheckable(true);
 	entry.dock = dock;
 	entry.tipSource = QString::fromLatin1(tip);
+	entry.named = named; // SCRIMBLE 2026-12-24
+	if (named)
+	{
+		// The name under the icon, small, so the strip stays narrow on a phone.
+		QFont small = entry.button->font();
+		small.setPixelSize(10);
+		entry.button->setStyleSheet("QToolButton { min-width: 0px; padding: 2px 0px; font-size: 10px; }");
+		entry.button->setFont(small);
+		entry.button->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+	}
 	m_entries << entry;
 
 	QToolButton* button = entry.button;
@@ -185,19 +195,30 @@ void ScrimblePanelStrip::setupPanels(DockManager* dockManager)
 		return m_ScMW->scrActions.contains(name) ? static_cast<QAction*>(m_ScMW->scrActions[name].data()) : nullptr;
 	};
 
-	// The mockup's order: Pages, Layers, Links, Stroke, Swatches, Paragraph Styles, Character, Properties, TOC, Preflight.
-	addPanel(dockManager->pagePalette, QIcon(), QT_TR_NOOP("Pages"));
-	addPanel(dockManager->layerPalette, QIcon(), QT_TR_NOOP("Layers"));
-	addCommand(act("extrasManageImages"), stripIcon(StripIcon::Links), QT_TR_NOOP("Links (images in the document)"));
+	// SCRIMBLE 2026-12-24: InDesign's order, with its three named panels first (Adobe's picture of the default screen
+	// shows Properties and Pages as named tabs, the rest as icons). Until then:
+	// addPanel(dockManager->pagePalette, QIcon(), QT_TR_NOOP("Pages"));
+	// addPanel(dockManager->layerPalette, QIcon(), QT_TR_NOOP("Layers"));
+	// addCommand(act("extrasManageImages"), stripIcon(StripIcon::Links), QT_TR_NOOP("Links (images in the document)"));
+	// addPanel(dockManager->propertiesPalette, stripIcon(StripIcon::Stroke), QT_TR_NOOP("Stroke (Properties, Line section)"));
+	// addCommand(act("editColorsAndFills"), stripIcon(StripIcon::Swatches), QT_TR_NOOP("Swatches (colours and fills)"));
+	// addCommand(act("editStyles"), stripIcon(StripIcon::Paragraph), QT_TR_NOOP("Paragraph and Character Styles"));
+	// addPanel(dockManager->contentPalette, stripIcon(StripIcon::Character), QT_TR_NOOP("Character and Paragraph (text properties)"));
+	// addSeparator();
+	// addPanel(dockManager->propertiesPalette, QIcon(), QT_TR_NOOP("Properties"));
+	// addCommand(act("extrasGenerateTableOfContents"), stripIcon(StripIcon::Toc), QT_TR_NOOP("Table of Contents (generate)"));
+	// addCommand(act("toolsPreflightVerifier"), stripIcon(StripIcon::Preflight), QT_TR_NOOP("Preflight"));
+	addPanel(dockManager->propertiesPalette, QIcon(), QT_TR_NOOP("Properties"), true);
+	addPanel(dockManager->pagePalette, QIcon(), QT_TR_NOOP("Pages"), true);
+	addPanel(dockManager->layerPalette, QIcon(), QT_TR_NOOP("Layers"), true);
+	addSeparator();
+	addCommand(act("extrasManageImages"), stripIcon(StripIcon::Links), QT_TR_NOOP("Links"));
 	// Stroke: Scribus keeps line settings in the Properties panel's Line section.
 	addPanel(dockManager->propertiesPalette, stripIcon(StripIcon::Stroke), QT_TR_NOOP("Stroke (Properties, Line section)"));
-	addCommand(act("editColorsAndFills"), stripIcon(StripIcon::Swatches), QT_TR_NOOP("Swatches (colours and fills)"));
+	addCommand(act("editColorsAndFills"), stripIcon(StripIcon::Swatches), QT_TR_NOOP("Swatches"));
 	addCommand(act("editStyles"), stripIcon(StripIcon::Paragraph), QT_TR_NOOP("Paragraph and Character Styles"));
-	addPanel(dockManager->contentPalette, stripIcon(StripIcon::Character), QT_TR_NOOP("Character and Paragraph (text properties)"));
-	addSeparator();
-	// Properties again with its own icon, as the mockup's Properties entry; both open the same panel.
-	addPanel(dockManager->propertiesPalette, QIcon(), QT_TR_NOOP("Properties"));
-	addCommand(act("extrasGenerateTableOfContents"), stripIcon(StripIcon::Toc), QT_TR_NOOP("Table of Contents (generate)"));
+	addPanel(dockManager->contentPalette, stripIcon(StripIcon::Character), QT_TR_NOOP("Character and Paragraph"));
+	addCommand(act("extrasGenerateTableOfContents"), stripIcon(StripIcon::Toc), QT_TR_NOOP("Table of Contents and Index"));
 	addCommand(act("toolsPreflightVerifier"), stripIcon(StripIcon::Preflight), QT_TR_NOOP("Preflight"));
 
 	languageChange();
@@ -293,5 +314,7 @@ void ScrimblePanelStrip::languageChange()
 	{
 		if (entry.button)
 			entry.button->setToolTip(tr(entry.tipSource.toLatin1().constData()));
+		if (entry.button && entry.named) // SCRIMBLE 2026-12-24
+			entry.button->setText(tr(entry.tipSource.toLatin1().constData()));
 	}
 }
