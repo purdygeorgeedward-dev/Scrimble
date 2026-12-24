@@ -60,3 +60,4 @@ Dated record of every push for the Scribus Android port. Times are Mountain Time
 ## 2026-12-24
 
 - 6:45 AM MST, android-port (starts a build, owner: "Can you build and update the release?"): splash screen on phones is the owner's close-up banner, whole and uncropped on black (resources/iconsets/1_7_0/images/scrimble_splash_closeup.png, ScribusCore::initPhoneSplash, ScSplashScreen::setBanner). Replaces the Dec 23 "no splash on phones" lines (commented out). Version 0.1.0-alpha.3. Not compiled before the push.
+- 7:05 AM MST: build run 10 (51596334772, ef028ab) SUCCESS. Branch release-0.1.0-alpha.3 pushed at ef028ab (release target). Creating the release from the session refused (HTTP 403); owner posts v0.1.0-alpha.3. This entry is a docs-only push ([skip ci]).

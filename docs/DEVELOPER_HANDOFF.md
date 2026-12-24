@@ -16,6 +16,10 @@ the same kind of UI as InDesign." "Scrap whatever needs to go and do that."
 - Desktop keeps the earlier splash images and code path.
 - Version 0.1.0-alpha.3 (scribus/CMakeLists.txt and the APK file name in the workflow).
 - Owner then asked: "Can you build and update the release?"
+- Build run 10 (Actions run 51596334772, commit ef028ab): SUCCESS. APK scrimble-0.1.0-alpha.3-arm64-debug.apk in artifact
+  scrimble-android-apk (id 17772708599), kept to Jan 7, 2027. Cached debug key restored, so it installs over build 9.
+- Release target branch release-0.1.0-alpha.3 pushed at ef028ab. Release creation returned 403; tag v0.1.0-alpha.3, title and
+  notes given to the owner. Not tested on a phone.
 
 ## Dec 23: scale everything down, InDesign toolbox, remove Scribus leftovers
 - Owner, Dec 23: "Reduce all gadgets and icons to smaller sizes and enable touchscreen support. Remove startup
