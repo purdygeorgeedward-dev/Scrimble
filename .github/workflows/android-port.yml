@@ -228,7 +228,8 @@ jobs:
           mkdir -p out
           # find build -name '*.apk' -exec cp {} out/ \;   (2026-12-21: copied Gradle's in-between APK too; only the final one is kept now)
           # (until run 8: "out/scrimble-arm64-debug-run${{ github.run_number }}.apk")
-          cp build/scribus/android-build/scribus_app.apk "out/scrimble-0.1.0-alpha.2-arm64-debug.apk"
+          # cp build/scribus/android-build/scribus_app.apk "out/scrimble-0.1.0-alpha.2-arm64-debug.apk"
+          cp build/scribus/android-build/scribus_app.apk "out/scrimble-0.1.0-alpha.3-arm64-debug.apk"
           ls -l out
 
       - name: Save the debug signing key

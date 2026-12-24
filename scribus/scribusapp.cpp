@@ -313,8 +313,12 @@ void ScribusQApp::parseCommandLine()
 	m_showSplash = !neverSplashExists();
 	// SCRIMBLE 2026-12-23: no start-up splash on phones. It is 490 x 454, wider than the screen, and the owner asked for
 	// the start-up clutter to go ("it had a lot of crap load at start which was bigger than my screen").
+	// if (ScrimbleWorkspace::isPhone())
+	// 	m_showSplash = false;
+	// SCRIMBLE 2026-12-24: phones show the owner's banner, fitted to the screen (ScribusCore::initSplash). A .neversplash
+	// file that the build above could leave behind (Preferences, OK) is ignored there.
 	if (ScrimbleWorkspace::isPhone())
-		m_showSplash = false;
+		m_showSplash = true;
 	QString arg;
 	bool usage = false;
 	bool header = false;

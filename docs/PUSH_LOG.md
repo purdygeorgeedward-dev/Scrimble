@@ -56,3 +56,7 @@ Dated record of every push for the Scribus Android port. Times are Mountain Time
 
 - 11:05 AM MST, android-port (starts a build, owner: "When you reach a stopping point in revisions, do a build."): whole interface scaled to 75 % on phones with an Interface size setting; smaller controls; no splash; status bar and main window kept inside the screen; other windows fitted too; open panels closed at start; toolbox with Scrimble's InDesign-style icons, 1 to 4 columns, icon sizes, finger scrolling; Scribus manual, web links and update check out of the phone app; colour sets and PDF metadata say Scrimble; version 0.1.0-alpha.2. Not compiled before the push.
 - 11:35 AM MST, android-port (docs only, [skip ci], starts no build): build run 9 (51401771481, aafc50b) SUCCESS. Release v0.1.0-alpha.2 and its tag refused from the session (HTTP 403); owner posts it.
+
+## 2026-12-24
+
+- 6:45 AM MST, android-port (starts a build, owner: "Can you build and update the release?"): splash screen on phones is the owner's close-up banner, whole and uncropped on black (resources/iconsets/1_7_0/images/scrimble_splash_closeup.png, ScribusCore::initPhoneSplash, ScSplashScreen::setBanner). Replaces the Dec 23 "no splash on phones" lines (commented out). Version 0.1.0-alpha.3. Not compiled before the push.

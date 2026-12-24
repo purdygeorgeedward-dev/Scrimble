@@ -85,6 +85,7 @@ public:
 	const QString& getGuiLanguage() const;
 
 	void initSplash(bool showSplash);
+	void initPhoneSplash(); // SCRIMBLE 2026-12-24
 	bool initFonts(bool showFontInfo);
 	void showSplash(bool);
 	bool splashShowing() const;

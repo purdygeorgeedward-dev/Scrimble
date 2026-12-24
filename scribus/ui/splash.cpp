@@ -56,6 +56,17 @@ void ScSplashScreen::setStatus( const QString &message )
 
 void ScSplashScreen::drawContents(QPainter* painter)
 {
+	// SCRIMBLE 2026-12-24: phone banner, uncropped on black.
+	if (!m_banner.isNull())
+	{
+		painter->fillRect(rect(), Qt::black);
+		const QSize fitted = m_banner.size().scaled(size(), Qt::KeepAspectRatio);
+		const QRect target(QPoint((width() - fitted.width()) / 2, (height() - fitted.height()) / 2), fitted);
+		painter->setRenderHint(QPainter::SmoothPixmapTransform);
+		painter->drawPixmap(target, m_banner);
+		return;
+	}
+
 	QFont f(font());
 	QRect messageRect = m_messageRect.isEmpty() ? rect() : m_messageRect;
 	QRect rM = messageRect.adjusted(0, 0, -15, -5);

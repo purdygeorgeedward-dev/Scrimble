@@ -1,11 +1,21 @@
 # Developer handoff: Scribus Android port (branch android-port)
 
-Last updated: 2026-12-23, 11:05 AM MST (build run 9 succeeded; release not posted). Previous: 2026-12-22. Previous update: 2026-12-21, 3:54 PM MST.
+Last updated: 2026-12-24, 6:45 AM MST (banner splash, version 0.1.0-alpha.3, build asked for). Previous: 2026-12-23, 11:05 AM MST. Previous update: 2026-12-21, 3:54 PM MST.
 
 ## Goal
 Real Scribus running on Android phones, then an InDesign-style layout: menu bar, toolbox, docked/floating panels,
 modeled on InDesign and on the Krimble app's UI. Owner's words (Dec 11, 2026): "Try to convert Scribus so that it uses
 the same kind of UI as InDesign." "Scrap whatever needs to go and do that."
+
+## Dec 24: banner splash screen
+- Owner sent two banners, then "Splash" and "Closeup": the close-up one is the splash (1672 x 941, his art, byte for byte):
+  resources/iconsets/1_7_0/images/scrimble_splash_closeup.png. The full-spiral one is not used.
+- Phones only: ScribusCore::initPhoneSplash (scribuscore.cpp) + ScSplashScreen::setBanner (ui/splash.*). Black window, whole
+  picture fitted (bars above and below in portrait), no status or version text over it. .neversplash is ignored on phones.
+- It covers the app's loading after Qt starts. Android's own icon screen and the first start's data unpacking come before it.
+- Desktop keeps the earlier splash images and code path.
+- Version 0.1.0-alpha.3 (scribus/CMakeLists.txt and the APK file name in the workflow).
+- Owner then asked: "Can you build and update the release?"
 
 ## Dec 23: scale everything down, InDesign toolbox, remove Scribus leftovers
 - Owner, Dec 23: "Reduce all gadgets and icons to smaller sizes and enable touchscreen support. Remove startup

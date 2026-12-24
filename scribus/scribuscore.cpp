@@ -29,12 +29,15 @@ for which a new license (GPL+exception) is in place.
 
 #include <QByteArray>
 #include <QDebug>
+#include <QElapsedTimer> // SCRIMBLE 2026-12-24
 #include <QGlobalStatic>
 #include <QMessageBox>
 #include <QPixmap>
 #include <QScreen>
 #include <QStyleFactory>
 #include <QStyleHints>
+#include <QThread> // SCRIMBLE 2026-12-24
+#include <QWindow> // SCRIMBLE 2026-12-24
 
 #include "colormgmt/sccolormgmtenginefactory.h"
 #include "colormgmt/sccolorprofile.h"
@@ -309,7 +312,9 @@ int ScribusCore::initCoreServices(bool showSplash, bool showProfileInfo)
 	else
 		scStyle->setApplicationTheme(ScribusProxyStyle::ApplicationTheme::System);
 
-	if (m_SplashScreen && (stylePalette == "dark" || stylePalette == "light"))
+	// if (m_SplashScreen && (stylePalette == "dark" || stylePalette == "light"))
+	// SCRIMBLE 2026-12-24: not on phones, where the splash is the owner's banner on black in either theme.
+	if (m_SplashScreen && !ScrimbleWorkspace::isPhone() && (stylePalette == "dark" || stylePalette == "light"))
 		m_SplashScreen->setPixmap(scaledSplashPixmap());
 #endif
 
@@ -364,6 +369,13 @@ void ScribusCore::initSplash(bool showSplash)
 	if (!showSplash)
 		return;
 
+	// SCRIMBLE 2026-12-24
+	if (ScrimbleWorkspace::isPhone())
+	{
+		initPhoneSplash();
+		return;
+	}
+
 	m_SplashScreen = new ScSplashScreen(scaledSplashPixmap(), IconManager::instance().splashScreenRect(), Qt::WindowStaysOnTopHint);
 	if (m_SplashScreen != nullptr)
 	{
@@ -371,6 +383,31 @@ void ScribusCore::initSplash(bool showSplash)
 		if (m_SplashScreen->isVisible())
 			setSplashStatus(QObject::tr("Initializing..."));
 	}
+}
+
+// SCRIMBLE 2026-12-24: the phone splash is the owner's close-up banner, whole and uncropped, on black.
+void ScribusCore::initPhoneSplash()
+{
+	const QPixmap banner(ScPaths::instance().iconDir() + "1_7_0/images/scrimble_splash_closeup.png");
+	if (banner.isNull())
+		return;
+	QScreen* screen = QApplication::primaryScreen();
+	QPixmap black(screen ? screen->availableGeometry().size() : QSize(360, 640));
+	black.fill(Qt::black);
+	m_SplashScreen = new ScSplashScreen(black, QRect(), Qt::WindowStaysOnTopHint);
+	m_SplashScreen->setBanner(banner);
+	m_SplashScreen->showMaximized();
+	// Android makes the window's surface while events are processed. Without this wait the start-up work that follows
+	// would keep the thread busy and the picture could stay unpainted.
+	QElapsedTimer timer;
+	timer.start();
+	while ((!m_SplashScreen->windowHandle() || !m_SplashScreen->windowHandle()->isExposed()) && timer.elapsed() < 2000)
+	{
+		QApplication::processEvents(QEventLoop::ExcludeUserInputEvents, 50);
+		QThread::msleep(10);
+	}
+	m_SplashScreen->repaint();
+	QApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
 }
 
 void ScribusCore::setSplashStatus(const QString& newText)
