@@ -1,6 +1,6 @@
 # Developer handoff: Scribus Android port (branch android-port)
 
-Last updated: 2026-12-24, 3:03 PM MST (InDesign interface list, items 21-30, and Krimble icon sizing, not built). Previous: 2026-12-24, 2:38 PM MST (items 11-20 and Adobe theme). Previous: 2026-12-24, 2:02 PM MST (items 1-10). Previous: 2026-12-24, 12:50 PM MST (Krimble icons, not built). Previous: 2026-12-24, 6:45 AM MST (banner splash, version 0.1.0-alpha.3, build asked for). Previous: 2026-12-23, 11:05 AM MST. Previous update: 2026-12-21, 3:54 PM MST.
+Last updated: 2026-12-24, 3:40 PM MST (text importer load failures fixed, not built). Previous: 2026-12-24, 3:03 PM MST (InDesign interface list, items 21-30, and Krimble icon sizing, not built). Previous: 2026-12-24, 2:38 PM MST (items 11-20 and Adobe theme). Previous: 2026-12-24, 2:02 PM MST (items 1-10). Previous: 2026-12-24, 12:50 PM MST (Krimble icons, not built). Previous: 2026-12-24, 6:45 AM MST (banner splash, version 0.1.0-alpha.3, build asked for). Previous: 2026-12-23, 11:05 AM MST. Previous update: 2026-12-21, 3:54 PM MST.
 
 ## Dev log
 docs/DEVELOPER_LOG.md, started 2026-12-24. Owner: "Keep detailed thorough notes in the dev log." Add a dated entry there
@@ -18,6 +18,14 @@ the same kind of UI as InDesign." "Scrap whatever needs to go and do that."
   handle and Krimble-style "Icon Size" menu in ui/scrimbletoolbox.*.
 - ON HOLD until the plugin dependency fix is pushed (owner: "Fix dependencies first."): corner sizing handles and
   two-finger move as in Krimble, and the next ten list items.
+
+## Dec 24: 12 plugins failing to load (pushed, not built)
+- Cause: the 12 text importers (plugins/gettext) were in the Android plugin list. They are not ScPlugins; gtgettext.cpp
+  loads them, and it looked in a gettext/ folder an APK does not have. Not a dependency problem.
+- Rule: a new library under scribus/plugins is a plugin-manager plugin unless it is under plugins/gettext, which goes in
+  SCRIBUS_ANDROID_GETTEXT_PLUGINS (scribus/CMakeLists.txt) and is loaded by gtgettext.cpp.
+- Next build: check there is no plugin warning at start, and that Place Text takes a .txt and a .docx. Detail and what was
+  not tried: DEVELOPER_LOG.md.
 
 ## Dec 24: InDesign interface list, batch 2 (items 11-20) and Adobe theme (pushed, not built)
 - Owner: "Go down your list and implement ten items at a time and report after each ten." / "Change theme to match

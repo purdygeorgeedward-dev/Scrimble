@@ -143,3 +143,43 @@ Seen, not fixed:
   closes it.
 - After picking an icon size, the tool rows are spaced wider than at first start until the app is restarted.
 - The first letter of path text is slightly clipped at the start of the line.
+
+### 2:57 PM - 3:40 PM: 12 of 59 plugins fail to load
+
+Asked: "Fix dependencies first." The phone screenshots from build 10 or earlier (which build is not confirmed) show
+"problem loading 12 of 59 plugins": libcsvim, libdocim, libdocximplugin, libhtmlim, libmarkdownimplugin, libodtimplugin,
+libpdbim, librtfimplugin, libsxwimplugin, libtextfilterplugin, libtxtim, libxtgimplugin (.so). Also "It's still very
+crashy."
+
+Cause (not a missing library, although Scribus's warning suggests one):
+- Those 12 are exactly the text importers under scribus/plugins/gettext. They are not Scribus plugins: they export
+  GetText/GetText2, FileFormatName and FileExtensions, and are loaded by gtgettext.cpp when text is imported.
+- The Android code in scribus/CMakeLists.txt collected every MODULE library under plugins/ into one list
+  (SCRIBUS_ANDROID_PLUGINS), which pluginmanager.cpp opens as Scribus plugins. No importer has <name>_getPlugin, so all
+  12 "failed". Build 10's log (Actions run 51596334772) shows all 12 in "Android plugins:".
+- On desktop they sit in plugins/gettext/, which the plugin manager does not scan.
+
+Second fault, same root: gtgettext.cpp looked for the importers in <pluginDir>gettext/, a folder an APK does not have. So
+no importer was ever available on the phone. From the code, choosing a text file then showed an empty "Choose the importer
+to use" box, and OK read m_importers[-1] (a likely crash; not reproduced on a phone).
+
+Fix:
+- scribus/CMakeLists.txt: a second list, SCRIBUS_ANDROID_GETTEXT_PLUGINS; importers are still packed in the APK but are
+  out of the plugin manager's list (47 plugins + 12 importers on Android).
+- scribus/gtgettext.cpp: on Android the importers are loaded by name from that list, from the one library folder; no
+  importer is read unless a real list position was chosen. Desktop behaviour unchanged.
+
+Checked (desktop only, Ubuntu Qt 6.4.2 with local-only shims, Android loader path forced with "#if 1", all plugins moved
+into one folder as in an APK, phone layout at 822 x 1780):
+- Old list: reproduced the phone's warning with the same 12 files (12 of 60; the desktop also has the Scripter). Each one
+  opened and then failed only with "undefined symbol: <name>_getPluginAPIVersion".
+- Fixed: no warning; .txt, .html, .md and .rtf files imported into text frames through a script.
+- All sources compiled.
+
+Not checked: no Android build, not run on a phone; .docx, .odt, .doc, .sxw, .pdb, .csv, XTG and text filter imports were
+not tried; the file dialog and "Choose the importer" box were not tried.
+
+Still open: the other causes of "very crashy" (none found yet beyond the one above; no crash log from the phone); long
+message boxes can be cut off and off-centre on the phone (AndroidDialogFitter leaves QMessageBox alone); the interface
+scale setting at start-up that he asked for.
+
