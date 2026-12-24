@@ -1038,6 +1038,9 @@ void ActionManager::initWindowsMenuActions()
 	name = "windowsScrimbleWorkspace";
 	scrActions->insert(name, new ScrAction("", defaultKey(name), mainWindow));
 	(*scrActions)[name]->setToggleAction(true);
+	name = "windowsScrimbleTaskBar"; // SCRIMBLE 2026-12-24: InDesign's Window > Contextual Task Bar
+	scrActions->insert(name, new ScrAction("", defaultKey(name), mainWindow));
+	(*scrActions)[name]->setToggleAction(true);
 }
 
 void ActionManager::initScriptMenuActions()
@@ -1868,6 +1871,7 @@ void ActionManager::languageChange()
 	(*scrActions)["windowsTile"]->setText( tr("&Tile"));
 	(*scrActions)["specialToggleAllPalettes"]->setTexts( tr("Toggle Palettes"));
 	(*scrActions)["windowsScrimbleWorkspace"]->setTexts( tr("InDesign-Style Workspace")); // ANDROID PORT 2026-12-21
+	(*scrActions)["windowsScrimbleTaskBar"]->setTexts( tr("Contextual Task Bar")); // SCRIMBLE 2026-12-24
 
 	//Help Menu
 	(*scrActions)["helpAboutScribus"]->setTexts( tr("&About Scribus"));
@@ -2530,6 +2534,7 @@ void ActionManager::createDefaultMenus()
 		<< "windowsTile"
 		<< "specialToggleAllPalettes"
 		<< "windowsScrimbleWorkspace" // ANDROID PORT 2026-12-21
+		<< "windowsScrimbleTaskBar" // SCRIMBLE 2026-12-24
 		<< "toolsProperties"
 		<< "toolsContent"
 		<< "toolsOutline"

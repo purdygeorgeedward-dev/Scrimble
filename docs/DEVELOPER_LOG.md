@@ -81,3 +81,65 @@ State: waiting for him to say what the download shows.
 
 - "When it's done you will have to write a help file and a manual with tutorials." Due once Scrimble is done; not started.
 - "Keep detailed thorough notes in the dev log." This file was started for that.
+
+### 2:39 PM - 3:03 PM: InDesign list items 21-30, and Krimble's way to the icon sizes
+
+Asked:
+- "Go down your list and implement ten items at a time and report after each ten." After the second report: "Proceed."
+  (2:40 PM)
+- 2:42 PM: "Can we do icon sizing like in Krimble?"
+- 2:57 PM: "Fix dependencies first." Another piece of work has the plugin dependency failures. This work was brought to a
+  stopping point, pushed, and held until that fix is pushed.
+
+Held, not started (waiting for the dependency fix):
+- 2:56 PM, passed on from the main chat: "Want corner sixing gadgets and two finger move anything as in Krimble."
+  (read as corner sizing handles). Krimble's code for these has not been read yet.
+- The next ten list items (after 30).
+
+Read before changing anything:
+- The study's list ("Scrimble and the InDesign interface"), and Adobe's help page "Use the Contextual Task Bar"
+  (https://helpx.adobe.com/indesign/desktop/get-started/toolbox/use-contextual-task-bar.html, updated Jun 2, 2026). It
+  lists, for a new document: Add a frame, Start with Image, Type, Margins and Columns, Add a Page; for text: font, style,
+  size, fill, align, paragraph and character styles; an ellipsis with Show Properties Panel, Hide and Unpin.
+- Krimble (purdygeorgeedward-dev/krimble, 6faa4ea, only read): press and hold the toolbox's handle (the bar with three
+  lines); the menu has "Icon Size": "Default layout", 12, 14, 16, 22, 32, 48, 64. It changes the toolbox only
+  (libs/ui/toolbox/KoToolBox.cpp setupIconSizeMenu, KoToolBoxDocker.cpp contextMenuEvent; Android default 16). Krimble
+  also has View > Interface Scale... for all controls; Scrimble's counterpart is "Interface size".
+- Scrimble already had the same seven sizes (since Dec 23), as a submenu behind the settings button at the bottom of
+  the toolbox.
+
+Done:
+- Icon sizing: Krimble's three-line handle on top of the toolbox (tap, or press and hold). Its menu lists "Icon Size",
+  "Default layout" and the seven sizes directly, then Columns and Interface size. The default stays 22, so the first
+  screen looks as before. Sizes apply to the tool column only, as in Krimble. Old submenu code commented out.
+- (21) Contextual Task Bar, new ui/scrimbletaskbar.*: floats at the bottom of the page area; changes with the selection
+  (nothing: Add Frame, Image, Type, Margins, Add Page; text: A-, A+, Align, Color, Styles; image: Place Image, Fit
+  Picture, Fit Frame; other: Duplicate, Lock, Delete - these three are my choice, Adobe's page does not list them). Drag
+  by its handle. Hide from its "..." menu or Window > Contextual Task Bar; remembered. "Margins" opens page properties
+  (no columns there). Font name stays in the Control panel.
+- (22, 23) Scale X/Y and Shear fields in the Control panel. They change the frame's outline and apply at once; text
+  inside is not stretched.
+- (24) Corner radius for rectangles. (25) Left, first line and right indents for text.
+- (26) Type on a Path, (27) Add and Delete Anchor Point, (28) Ellipse and Polygon Frame, (29) Scissors, (30) Gradient
+  Swatch tools, new ui/scrimbleextratools.*, in InDesign's places in the toolbox. Convert Direction Point is not done:
+  Scribus has no command for it.
+
+Found by trying it, and fixed before the push:
+- Path text cannot be typed on the page in Scribus, so Type on a Path now opens the story editor, and keeps the line
+  visible.
+- The Delete command is switched off by the application outside its menu, so the bar's Delete deletes by itself.
+- A polygon frame came out as a diamond (Scribus's default is four corners); it now has six sides unless set higher.
+- The "Icon Size" heading did not show in this menu style; it is now a greyed line.
+
+Tried (desktop phone-sized copy, portrait): handle menu, 32 pixel icons, Default layout, ellipse and polygon frames
+(polygon before the six-side change), gradient, cutting a rectangle's edge with Scissors, Type on a Path, corner, scale,
+shear, left indent, A+, Delete, the bar changing with the selection.
+
+Not tried: Android build, any phone, landscape for these ten; the two anchor point tools themselves (same route as
+Scissors); the six-sided polygon; the bar's Align, Color, Styles, drag, hide and menu; first line and right indents.
+
+Seen, not fixed:
+- Scissors and the anchor tools open Scribus's "Nodes" window over the middle of the page. It can be dragged aside; OK
+  closes it.
+- After picking an icon size, the tool rows are spaced wider than at first start until the app is restarted.
+- The first letter of path text is slightly clipped at the start of the line.

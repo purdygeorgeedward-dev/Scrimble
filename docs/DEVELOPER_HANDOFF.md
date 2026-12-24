@@ -1,6 +1,6 @@
 # Developer handoff: Scribus Android port (branch android-port)
 
-Last updated: 2026-12-24, 2:38 PM MST (InDesign interface list, items 11-20, and Adobe theme, not built). Previous: 2026-12-24, 2:02 PM MST (items 1-10). Previous: 2026-12-24, 12:50 PM MST (Krimble icons, not built). Previous: 2026-12-24, 6:45 AM MST (banner splash, version 0.1.0-alpha.3, build asked for). Previous: 2026-12-23, 11:05 AM MST. Previous update: 2026-12-21, 3:54 PM MST.
+Last updated: 2026-12-24, 3:03 PM MST (InDesign interface list, items 21-30, and Krimble icon sizing, not built). Previous: 2026-12-24, 2:38 PM MST (items 11-20 and Adobe theme). Previous: 2026-12-24, 2:02 PM MST (items 1-10). Previous: 2026-12-24, 12:50 PM MST (Krimble icons, not built). Previous: 2026-12-24, 6:45 AM MST (banner splash, version 0.1.0-alpha.3, build asked for). Previous: 2026-12-23, 11:05 AM MST. Previous update: 2026-12-21, 3:54 PM MST.
 
 ## Dev log
 docs/DEVELOPER_LOG.md, started 2026-12-24. Owner: "Keep detailed thorough notes in the dev log." Add a dated entry there
@@ -10,6 +10,14 @@ with every piece of work, as well as the push log line.
 Real Scribus running on Android phones, then an InDesign-style layout: menu bar, toolbox, docked/floating panels,
 modeled on InDesign and on the Krimble app's UI. Owner's words (Dec 11, 2026): "Try to convert Scribus so that it uses
 the same kind of UI as InDesign." "Scrap whatever needs to go and do that."
+
+## Dec 24: InDesign list batch 3 (items 21-30) and Krimble icon sizing (pushed, not built)
+- Details, what was and was not tried, and problems seen: docs/DEVELOPER_LOG.md, "2:39 PM" entry.
+- New: ui/scrimbletaskbar.* (Contextual Task Bar), ui/scrimbleextratools.* (Type on a Path, anchor points, ellipse and
+  polygon frames, scissors, gradient), scale/shear/corner/indent fields in ui/scrimblecontrolpanel.*, a three-line
+  handle and Krimble-style "Icon Size" menu in ui/scrimbletoolbox.*.
+- ON HOLD until the plugin dependency fix is pushed (owner: "Fix dependencies first."): corner sizing handles and
+  two-finger move as in Krimble, and the next ten list items.
 
 ## Dec 24: InDesign interface list, batch 2 (items 11-20) and Adobe theme (pushed, not built)
 - Owner: "Go down your list and implement ten items at a time and report after each ten." / "Change theme to match

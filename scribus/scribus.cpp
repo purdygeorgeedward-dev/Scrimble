@@ -226,6 +226,7 @@ for which a new license (GPL+exception) is in place.
 #include "ui/scrimbletoolbox.h" // ANDROID PORT 2026-12-21
 #include "ui/scrimbleappbar.h" // SCRIMBLE 2026-12-24
 #include "ui/scrimblecontrolpanel.h" // SCRIMBLE 2026-12-24
+#include "ui/scrimbletaskbar.h" // SCRIMBLE 2026-12-24
 #include "ui/scrimblepanelstrip.h" // ANDROID PORT 2026-12-21
 #include "ui/scrimblestatus.h" // ANDROID PORT 2026-12-21
 #include "ui/scrimbleworkspace.h" // ANDROID PORT 2026-12-21
@@ -697,6 +698,17 @@ void ScribusMainWindow::initToolBars()
 		// its shape and polygon settings are used by the canvas).
 		scrimbleToolbox = new ScrimbleToolbox(this);
 		addToolBar(Qt::LeftToolBarArea, scrimbleToolbox);
+		// SCRIMBLE 2026-12-24: InDesign's Contextual Task Bar, floating over the pages; shown unless switched off.
+		{
+			ScrAction* taskBarAction = scrActions["windowsScrimbleTaskBar"];
+			PrefsContext* context = m_prefsManager.prefsFile->getContext("scrimble");
+			taskBarAction->setChecked(context->getBool("contextTaskBar", true));
+			connect(taskBarAction, &QAction::toggled, this, [this](bool on) {
+				m_prefsManager.prefsFile->getContext("scrimble")->set("contextTaskBar", on);
+				m_prefsManager.prefsFile->write();
+			});
+			taskBar = new ScrimbleTaskBar(this, mdiArea);
+		}
 		// Panel strip on the right edge; its panels are hooked up after the workspaces exist (setupMainWindow).
 		scrimblePanelStrip = new ScrimblePanelStrip(this);
 		addToolBar(Qt::RightToolBarArea, scrimblePanelStrip);
@@ -1621,6 +1633,8 @@ void ScribusMainWindow::addDefaultWindowMenuItems()
 	scrMenuMgr->addMenuItemString("windowsTile", "Windows");
 	scrMenuMgr->addMenuItemString("specialToggleAllPalettes", "Windows");
 	scrMenuMgr->addMenuItemString("windowsScrimbleWorkspace", "Windows"); // ANDROID PORT 2026-12-21
+	if (ScrimbleWorkspace::isEnabled()) // SCRIMBLE 2026-12-24
+		scrMenuMgr->addMenuItemString("windowsScrimbleTaskBar", "Windows");
 	scrMenuMgr->addMenuItemString("SEPARATOR", "Windows");
 	scrMenuMgr->addMenuItemString("toolsProperties", "Windows");
 	scrMenuMgr->addMenuItemString("toolsContent", "Windows");
@@ -2907,6 +2921,8 @@ void ScribusMainWindow::SwitchWin()
 	// controlBar->setDoc(doc); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
 	if (controlPanel) // SCRIMBLE 2026-12-24 (was controlBar)
 		controlPanel->setDoc(doc);
+	if (taskBar) // SCRIMBLE 2026-12-24
+		taskBar->setDoc(doc);
 	if (scrimbleStatus) // ANDROID PORT 2026-12-21: Scrimble workspace only
 		scrimbleStatus->setDoc(doc);
 	// ANDROID PORT 2026-12-21: on phones frames and handles are picked within 12 px of a finger (Scribus default 4 px).
@@ -2966,6 +2982,8 @@ void ScribusMainWindow::HaveNewDoc()
 	// controlBar->setDoc(doc); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
 	if (controlPanel) // SCRIMBLE 2026-12-24 (was controlBar)
 		controlPanel->setDoc(doc);
+	if (taskBar) // SCRIMBLE 2026-12-24
+		taskBar->setDoc(doc);
 	if (scrimbleStatus) // ANDROID PORT 2026-12-21: Scrimble workspace only
 		scrimbleStatus->setDoc(doc);
 	// ANDROID PORT 2026-12-21: on phones frames and handles are picked within 12 px of a finger (Scribus default 4 px).
@@ -4578,6 +4596,8 @@ bool ScribusMainWindow::DoFileClose()
 	// controlBar->unsetDoc(); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
 	if (controlPanel) // SCRIMBLE 2026-12-24 (was controlBar)
 		controlPanel->unsetDoc();
+	if (taskBar) // SCRIMBLE 2026-12-24
+		taskBar->unsetDoc();
 	if (scrimbleStatus) // ANDROID PORT 2026-12-21: Scrimble workspace only
 		scrimbleStatus->unsetDoc();
 	if (scrimbleToolbox) // ANDROID PORT 2026-12-21: Scrimble workspace only
@@ -5285,6 +5305,8 @@ void ScribusMainWindow::slotEditPaste(bool forcePlainText)
 	// controlBar->setDoc(doc); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
 	if (controlPanel) // SCRIMBLE 2026-12-24 (was controlBar)
 		controlPanel->setDoc(doc);
+	if (taskBar) // SCRIMBLE 2026-12-24
+		taskBar->setDoc(doc);
 	if (scrimbleStatus) // ANDROID PORT 2026-12-21: Scrimble workspace only
 		scrimbleStatus->setDoc(doc);
 	// ANDROID PORT 2026-12-21: on phones frames and handles are picked within 12 px of a finger (Scribus default 4 px).

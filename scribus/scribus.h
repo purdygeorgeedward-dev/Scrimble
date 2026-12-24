@@ -90,6 +90,7 @@ class ModeToolBar;
 // class ControlBar; // ANDROID PORT 2026-12-11 (put off 2026-12-12)
 class ControlBar; // ANDROID PORT 2026-12-21: back on in the Scrimble workspace
 class ScrimbleControlPanel; // SCRIMBLE 2026-12-24
+class ScrimbleTaskBar; // SCRIMBLE 2026-12-24
 class ScrimbleToolbox; // ANDROID PORT 2026-12-21
 class ScrimblePanelStrip; // ANDROID PORT 2026-12-21
 class ScrimbleStatusItems; // ANDROID PORT 2026-12-21
@@ -258,6 +259,7 @@ public:
 	// ControlBar* controlBar {nullptr}; // ANDROID PORT 2026-12-11: InDesign-style Control bar (put off 2026-12-12)
 	ControlBar* controlBar {nullptr}; // ANDROID PORT 2026-12-21: Scrimble workspace only, else nullptr (not made since 2026-12-24)
 	ScrimbleControlPanel* controlPanel {nullptr}; // SCRIMBLE 2026-12-24: Scrimble workspace only
+	ScrimbleTaskBar* taskBar {nullptr}; // SCRIMBLE 2026-12-24: Scrimble workspace only
 	ScrimbleToolbox* scrimbleToolbox {nullptr}; // ANDROID PORT 2026-12-21: Scrimble workspace only, else nullptr
 	ScrimblePanelStrip* scrimblePanelStrip {nullptr}; // ANDROID PORT 2026-12-21: Scrimble workspace only, else nullptr
 	ScrimbleStatusItems* scrimbleStatus {nullptr}; // ANDROID PORT 2026-12-21: Scrimble workspace only, else nullptr

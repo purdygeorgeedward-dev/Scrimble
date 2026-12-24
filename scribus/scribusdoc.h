@@ -1463,6 +1463,8 @@ class SCRIBUS_API ScribusDoc : public QObject, public UndoObject, public Observa
 		bool SnapGuides {true};
 		bool SnapItems {false};
 		bool GuideLock {false};
+		/// SCRIMBLE 2026-12-24: shape of the next image frame drawn (0 rectangle, 1 ellipse, 2 polygon).
+		int scrimbleFrameShape {0};
 		bool dontResize {false};
 		/** \brief Minimum and Maximum Points of Document */
 		FPoint minCanvasCoordinate;

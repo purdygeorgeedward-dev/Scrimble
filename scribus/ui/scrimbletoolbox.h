@@ -40,6 +40,7 @@ class QAction;
 class QGridLayout;
 class QMenu;
 class QScrollArea;
+class ScrimbleExtraTools; // SCRIMBLE 2026-12-24
 class ScrimbleToolboxTouch;
 class ScribusDoc;
 class ScribusMainWindow;
@@ -143,12 +144,14 @@ private:
 
 	ScribusMainWindow* m_ScMW {nullptr};
 	QPointer<ScribusDoc> m_doc;
+	ScrimbleExtraTools* m_extraTools {nullptr}; // SCRIMBLE 2026-12-24
 	QWidget* m_box {nullptr};
 	QGridLayout* m_grid {nullptr};
 	QScrollArea* m_scroll {nullptr};
 	ScrimbleToolboxTouch* m_touch {nullptr};
 	QList<QToolButton*> m_buttons;   // tools and undo, in order
 	QToolButton* m_optionsButton {nullptr};
+	QToolButton* m_gripButton {nullptr}; // SCRIMBLE 2026-12-24: Krimble's three-line handle
 	int m_columns {1}; // SCRIMBLE 2026-12-24: one column, as InDesign's toolbox is by default (was 2)
 	int m_iconSize {22};
 	QToolButton* m_undoButton {nullptr};

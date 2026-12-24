@@ -70,6 +70,10 @@ private:
 						 const QString& text, const QString& tip);
 	void syncMirrors(bool haveItem);
 	void updateText(PageItem* item);
+	void applyIndent(int which, double value);
+	void applyCorner(double value);
+	void applyScaleShear();
+	static bool hasCorners(const PageItem* item);
 	void setWrap(int mode);
 	PageItem* firstItem() const;
 
@@ -106,6 +110,11 @@ private:
 	QDoubleSpinBox* m_leadingSpin {nullptr};
 	QDoubleSpinBox* m_trackingSpin {nullptr};
 	QDoubleSpinBox* m_columnsSpin {nullptr};
+	QDoubleSpinBox* m_indentSpins[3] {nullptr, nullptr, nullptr}; // left, first line, right
+	QDoubleSpinBox* m_cornerSpin {nullptr};
+	QDoubleSpinBox* m_scaleX {nullptr};
+	QDoubleSpinBox* m_scaleY {nullptr};
+	QDoubleSpinBox* m_shearSpin {nullptr};
 	QToolButton* m_alignButtons[4] {nullptr, nullptr, nullptr, nullptr};
 	ParaStyleComboBox* m_paraStyleCombo {nullptr};
 	CharStyleComboBox* m_charStyleCombo {nullptr};

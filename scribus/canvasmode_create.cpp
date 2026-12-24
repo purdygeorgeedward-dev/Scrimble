@@ -667,6 +667,27 @@ PageItem* CreateMode::doCreateNewObject()
 				z = m_doc->itemAddArea(PageItem::ImageFrame, PageItem::Unspecified, Rxp, Ryp, 1, m_doc->itemToolPrefs().imageFillColor, m_doc->itemToolPrefs().imageStrokeColor);
 			else
 				z = m_doc->itemAdd(PageItem::ImageFrame, PageItem::Unspecified, Rxp, Ryp, Rxpd, Rypd, m_doc->itemToolPrefs().shapeLineWidth, m_doc->itemToolPrefs().imageFillColor, m_doc->itemToolPrefs().imageStrokeColor);
+			// SCRIMBLE 2026-12-24: InDesign's Ellipse Frame and Polygon Frame tools.
+			if (m_doc->scrimbleFrameShape != 0 && z >= 0)
+			{
+				PageItem* frame = m_doc->Items->at(z);
+				if (m_doc->scrimbleFrameShape == 1)
+				{
+					frame->SetOvalFrame();
+					frame->FrameType = 1;
+				}
+				else
+				{
+					// Six sides unless the Polygon tool has been set to more (Scribus's default of four draws a diamond).
+					const int corners = m_doc->itemToolPrefs().polyCorners > 4 ? m_doc->itemToolPrefs().polyCorners : 6;
+					QPainterPath outline = regularPolygonPath(frame->width(), frame->height(), corners, false, 0.0, 0.0);
+					frame->PoLine.fromQPainterPath(outline, true);
+					frame->Clip = flattenPath(frame->PoLine, frame->Segments);
+					frame->ClipEdited = true;
+					frame->FrameType = 3;
+				}
+				frame->ContourLine = frame->PoLine.copy();
+			}
 			break;
 		case modeDrawText:
 			if (modifiers == Qt::ShiftModifier)

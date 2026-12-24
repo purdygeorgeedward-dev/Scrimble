@@ -98,6 +98,16 @@ namespace
 		{ "colorSwap", R"svg(<path d="M5 7 H13 C16 7 17 8 17 11 V19"/><path d="M8.5 3.5 L5 7 L8.5 10.5"/><path d="M13.5 15.5 L17 19 L20.5 15.5"/>)svg" },
 		{ "applyColor", R"svg(<rect x="4" y="4" width="16" height="16" fill="INK"/>)svg" },
 		{ "applyNone", R"svg(<rect x="4" y="4" width="16" height="16" fill="#ffffff"/><path d="M4.5 19.5 L19.5 4.5" stroke="#e02020" stroke-width="2.4"/>)svg" },
+		// SCRIMBLE 2026-12-24: the toolbox handle, as Krimble's
+		{ "grip", R"svg(<path d="M4 7 H20 M4 12 H20 M4 17 H20" stroke-width="2.2"/>)svg" },
+		// SCRIMBLE 2026-12-24: third ten's tools
+		{ "scrimbleOvalFrame", R"svg(<ellipse cx="12" cy="12" rx="9.5" ry="9.5"/><path d="M5.3 5.3 L18.7 18.7 M18.7 5.3 L5.3 18.7"/>)svg" },
+		{ "scrimblePolygonFrame", R"svg(<path d="M12 2.5 L20.5 7.25 V16.75 L12 21.5 L3.5 16.75 V7.25 Z"/><path d="M3.5 7.25 L20.5 16.75 M20.5 7.25 L3.5 16.75"/>)svg" },
+		{ "scrimbleTypeOnPath", R"svg(<path d="M3 19 C7 13 11 23 21 17"/><path d="M8 4 H18 M13 4 V14"/>)svg" },
+		{ "scrimbleAnchorAdd", R"svg(<path d="M3 21 L6 12 L11 8 L16 13 L12 18 Z M3 21 L9 15"/><path d="M17 3 V10 M13.5 6.5 H20.5"/>)svg" },
+		{ "scrimbleAnchorDelete", R"svg(<path d="M3 21 L6 12 L11 8 L16 13 L12 18 Z M3 21 L9 15"/><path d="M13.5 6.5 H20.5"/>)svg" },
+		{ "scrimbleScissors", R"svg(<circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8 15.8 L18 3 M16 15.8 L6 3"/>)svg" },
+		{ "scrimbleGradient", R"svg(<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#000000"/></linearGradient></defs><rect x="3.5" y="5" width="17" height="14" fill="url(#g)"/>)svg" },
 		// SCRIMBLE 2026-12-24: application bar
 		{ "home", R"svg(<path d="M3.5 11.5 L12 4 L20.5 11.5 M6 10 V20 H10 V14.5 H14 V20 H18 V10"/>)svg" },
 		{ "search", R"svg(<circle cx="10" cy="10" r="6"/><path d="M14.5 14.5 L20.5 20.5" stroke-width="2.4"/>)svg" },

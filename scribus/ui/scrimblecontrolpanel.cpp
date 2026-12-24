@@ -23,6 +23,8 @@ for which a new license (GPL+exception) is in place.
 #include <QScrollBar>
 #include <QTimer>
 #include <QToolButton>
+#include <QTransform>
+#include <cmath>
 #include <QWidgetAction>
 
 #include "commonstrings.h"
@@ -30,6 +32,9 @@ for which a new license (GPL+exception) is in place.
 #include "scraction.h"
 #include "pageitem.h"
 #include "pageitem_textframe.h"
+#include "scribusview.h"
+#include "undomanager.h"
+#include "units.h"
 #include "scribus.h"
 #include "scribusdoc.h"
 #include "selection.h"
@@ -247,6 +252,15 @@ void ScrimbleControlPanel::connectToPalettes()
 			m_doc->itemSelection_SetAlignment(alignment);
 	});
 
+	// SCRIMBLE 2026-12-24: InDesign's indents, in the document's unit.
+	group = addGroup(&grid);
+	m_textGroups << group;
+	m_indentSpins[0] = addSpin(grid, 0, 0, tr("Left"), tr("Left indent"), 0, 10000, 3, QString());
+	m_indentSpins[1] = addSpin(grid, 1, 0, tr("First"), tr("First line indent"), -10000, 10000, 3, QString());
+	m_indentSpins[2] = addSpin(grid, 0, 2, tr("Right"), tr("Right indent"), 0, 10000, 3, QString());
+	for (int i = 0; i < 3; ++i)
+		connect(m_indentSpins[i], &QDoubleSpinBox::valueChanged, this, [this, i](double v) { applyIndent(i, v); });
+
 	group = addGroup(&grid);
 	m_textGroups << group;
 	auto* paraLabel = new QLabel(QString::fromUtf8("\u00B6"), group);
@@ -320,6 +334,18 @@ void ScrimbleControlPanel::connectToPalettes()
 	});
 	addActionButton(grid, 1, 2, "itemFlipH", "flipH", QString("FH"), tr("Flip Horizontal"));
 	addActionButton(grid, 1, 3, "itemFlipV", "flipV", QString("FV"), tr("Flip Vertical"));
+
+	// SCRIMBLE 2026-12-24: InDesign's scale and shear fields. Each entry is applied at once and the field goes
+	// back to 100 % or 0, as InDesign's do for a frame.
+	group = addGroup(&grid);
+	m_objectGroups << group;
+	m_scaleX = addSpin(grid, 0, 0, tr("Scale X"), tr("Scale the frame's width"), 1, 1000, 1, tr(" %"));
+	m_scaleY = addSpin(grid, 1, 0, tr("Scale Y"), tr("Scale the frame's height"), 1, 1000, 1, tr(" %"));
+	m_shearSpin = addSpin(grid, 0, 2, tr("Shear"), tr("Slant the frame"), -75, 75, 1, QString::fromUtf8("\u00B0"));
+	for (QDoubleSpinBox* spin : { m_scaleX, m_scaleY, m_shearSpin })
+		connect(spin, &QDoubleSpinBox::valueChanged, this, [this]() { applyScaleShear(); });
+	m_cornerSpin = addSpin(grid, 1, 2, tr("Corner"), tr("Corner radius of a rectangle"), 0, 10000, 3, QString());
+	connect(m_cornerSpin, &QDoubleSpinBox::valueChanged, this, [this](double v) { applyCorner(v); });
 
 	group = addGroup(&grid);
 	m_objectGroups << group;
@@ -401,6 +427,80 @@ void ScrimbleControlPanel::connectToPalettes()
 
 	connect(m_ScMW, &ScribusMainWindow::UpdateRequest, this, &ScrimbleControlPanel::handleUpdateRequest);
 	updateFromSelection();
+}
+
+void ScrimbleControlPanel::applyIndent(int which, double value)
+{
+	if (m_updating || !firstItem())
+		return;
+	const double points = value / m_doc->unitRatio();
+	ParagraphStyle style;
+	if (which == 0)
+		style.setLeftMargin(points);
+	else if (which == 1)
+		style.setFirstIndent(points);
+	else
+		style.setRightMargin(points);
+	m_doc->itemSelection_ApplyParagraphStyle(style);
+}
+
+// Rectangles (with or without rounded corners) only: other shapes have their own outlines.
+bool ScrimbleControlPanel::hasCorners(const PageItem* item)
+{
+	return item && (item->isImageFrame() || item->isTextFrame() || item->isPolygon())
+		&& (item->FrameType == 0 || item->FrameType == 2) && !item->ClipEdited;
+}
+
+void ScrimbleControlPanel::applyCorner(double value)
+{
+	if (m_updating || !firstItem())
+		return;
+	const double radius = value / m_doc->unitRatio();
+	for (int i = 0; i < m_doc->m_Selection->count(); ++i)
+	{
+		PageItem* item = m_doc->m_Selection->itemAt(i);
+		if (!hasCorners(item) || item->locked())
+			continue;
+		item->setCornerRadius(radius);
+		if (item->cornerRadius() > 0)
+			item->SetFrameRound();
+		else
+		{
+			item->SetRectFrame();
+			item->FrameType = 0;
+		}
+		m_doc->setRedrawBounding(item);
+		item->update();
+	}
+	m_doc->regionsChanged()->update(QRectF());
+	m_doc->changed();
+	m_doc->changedPagePreview();
+	scheduleUpdate();
+}
+
+void ScrimbleControlPanel::applyScaleShear()
+{
+	if (m_updating || !firstItem())
+		return;
+	const double sx = m_scaleX->value() / 100.0;
+	const double sy = m_scaleY->value() / 100.0;
+	const double degrees = m_shearSpin->value();
+	if (qFuzzyCompare(sx, 1.0) && qFuzzyCompare(sy, 1.0) && qFuzzyIsNull(degrees))
+		return;
+	QTransform matrix;
+	matrix.shear(-std::tan(degrees * 3.14159265358979323846 / 180.0), 0.0);
+	matrix.scale(sx, sy);
+	m_doc->itemSelection_Transform(0, matrix, m_ScMW->propertiesPalette->xyzPal->basePointWidget->selectedAnchor());
+	m_doc->regionsChanged()->update(QRectF());
+	m_doc->changed();
+	m_doc->changedPagePreview();
+	// Ready for the next entry.
+	m_updating = true;
+	m_scaleX->setValue(100.0);
+	m_scaleY->setValue(100.0);
+	m_shearSpin->setValue(0.0);
+	m_updating = false;
+	scheduleUpdate();
 }
 
 void ScrimbleControlPanel::setWrap(int mode)
@@ -494,6 +594,13 @@ void ScrimbleControlPanel::updateText(PageItem* item)
 	m_trackingSpin->setValue(cs.tracking() / 10.0);
 	if (const PageItem_TextFrame* frame = item->asTextFrame())
 		m_columnsSpin->setValue(frame->columns());
+	const double indents[3] = { ps.leftMargin(), ps.firstIndent(), ps.rightMargin() };
+	for (int i = 0; i < 3; ++i)
+	{
+		m_indentSpins[i]->setSuffix(unitGetSuffixFromIndex(m_doc->unitIndex()));
+		if (!m_indentSpins[i]->hasFocus())
+			m_indentSpins[i]->setValue(indents[i] * m_doc->unitRatio());
+	}
 	const int alignment = static_cast<int>(ps.alignment());
 	if (alignment >= 0 && alignment < 4)
 		m_alignButtons[alignment]->setChecked(true);
@@ -538,6 +645,27 @@ void ScrimbleControlPanel::updateFromSelection()
 		group->setEnabled(have);
 	m_fitGroup->setVisible(have && (item->isImageFrame() || item->isTextFrame()));
 	syncMirrors(have);
+	// SCRIMBLE 2026-12-24
+	for (QDoubleSpinBox* spin : { m_scaleX, m_scaleY, m_shearSpin, m_cornerSpin })
+		spin->setSpecialValueText(QString());
+	if (have)
+	{
+		m_scaleX->setValue(100.0);
+		m_scaleY->setValue(100.0);
+		m_shearSpin->setValue(0.0);
+		m_cornerSpin->setSuffix(unitGetSuffixFromIndex(m_doc->unitIndex()));
+		if (!m_cornerSpin->hasFocus())
+			m_cornerSpin->setValue(hasCorners(item) ? item->cornerRadius() * m_doc->unitRatio() : 0.0);
+		m_cornerSpin->setEnabled(hasCorners(item));
+	}
+	else
+	{
+		for (QDoubleSpinBox* spin : { m_scaleX, m_scaleY, m_shearSpin, m_cornerSpin })
+		{
+			spin->setSpecialValueText(QString(" "));
+			spin->setValue(spin->minimum());
+		}
+	}
 
 	for (QToolButton* button : std::as_const(m_actionButtons))
 	{

@@ -38,6 +38,7 @@ for which a new license (GPL+exception) is in place.
 #include "scribus.h"
 #include "scribusdoc.h"
 #include "selection.h"
+#include "ui/scrimbleextratools.h" // SCRIMBLE 2026-12-24
 #include "ui/scrimbletoolicons.h"
 #include "ui/scrimbleuiscale.h"
 #include "ui/scrimbleworkspace.h"
@@ -219,7 +220,12 @@ ScrimbleToolButton::ScrimbleToolButton(const QList<QPair<QString, QAction*>>& to
 		{
 			QAction* tool = m_tools.at(i);
 			QAction* row = m_flyout->addAction(ScrimbleToolIcons::icon(m_names.at(i)), tool->text());
-			connect(row, &QAction::triggered, this, [tool]() { tool->trigger(); });
+			// SCRIMBLE 2026-12-24: a tool that is not a mode (scissors, anchor points) still takes the button's place.
+			connect(row, &QAction::triggered, this, [this, tool]() {
+				tool->trigger();
+				if (!tool->isCheckable())
+					setCurrentTool(tool);
+			});
 			m_rows << row;
 		}
 		connect(m_flyout, &QMenu::aboutToShow, this, &ScrimbleToolButton::syncFlyout);
@@ -479,13 +485,17 @@ ScrimbleToolbox::ScrimbleToolbox(ScribusMainWindow* mw)
 	// addTool({ "toolsZoom" });                                                // Zoom
 	addTool({ "toolsSelect" });                                              // Selection
 	addTool({ "toolsEditContents" });                                        // Direct Selection
-	addTool({ "toolsInsertTextFrame", "toolsEditWithStoryEditor", "toolsInsertTable", "toolsLinkTextFrame", "toolsUnlinkTextFrame" }); // Type
+	// (2026-12-24, third ten: Type on a Path, anchor points, ellipse and polygon frames, scissors and gradient added.)
+	m_extraTools = new ScrimbleExtraTools(m_ScMW, this);
+	addTool({ "toolsInsertTextFrame", "scrimbleTypeOnPath", "toolsEditWithStoryEditor", "toolsInsertTable", "toolsLinkTextFrame", "toolsUnlinkTextFrame" }); // Type
 	addTool({ "toolsInsertLine" });                                          // Line
-	addTool({ "toolsInsertBezier" });                                        // Pen
+	addTool({ "toolsInsertBezier", "scrimbleAnchorAdd", "scrimbleAnchorDelete" }); // Pen
 	addTool({ "toolsInsertFreehandLine", "toolsInsertCalligraphicLine" });   // Pencil
-	addTool({ "toolsInsertImageFrame", "toolsInsertRenderFrame" });          // Rectangle Frame
+	addTool({ "toolsInsertImageFrame", "scrimbleOvalFrame", "scrimblePolygonFrame", "toolsInsertRenderFrame" }); // Rectangle Frame
 	addTool({ "toolsInsertShape", "toolsInsertArc", "toolsInsertPolygon", "toolsInsertSpiral" }); // Rectangle
+	addTool({ "scrimbleScissors" });                                         // Scissors
 	addTool({ "toolsRotate" });                                              // Free Transform / Rotate
+	addTool({ "scrimbleGradient" });                                         // Gradient Swatch
 	addTool({ "toolsEyeDropper", "toolsMeasurements", "toolsCopyProperties" }); // Eyedropper, Measure
 	addTool({ "toolsPan" });                                                 // Hand
 	addTool({ "toolsZoom" });                                                // Zoom
@@ -533,8 +543,17 @@ ScrimbleToolbox::ScrimbleToolbox(ScribusMainWindow* mw)
 		showOptions(m_optionsButton->mapToGlobal(QPoint(m_optionsButton->width(), 0)));
 	});
 
+	// SCRIMBLE 2026-12-24: Krimble's handle, a bar with three lines; tap it or press and hold it for the sizes.
+	m_gripButton = new QToolButton(m_box);
+	m_gripButton->setAutoRaise(true);
+	m_gripButton->setIcon(ScrimbleToolIcons::icon("grip"));
+	connect(m_gripButton, &QToolButton::clicked, this, [this]() {
+		showOptions(m_gripButton->mapToGlobal(QPoint(m_gripButton->width(), 0)));
+	});
+
 	m_touch = new ScrimbleToolboxTouch(this, m_scroll);
 	m_box->installEventFilter(m_touch);
+	m_gripButton->installEventFilter(m_touch);
 	// SCRIMBLE 2026-12-24
 	for (QToolButton* button : { m_defaultButton, m_swapButton, m_colorButton, m_noneButton, static_cast<QToolButton*>(m_screenButton) })
 	{
@@ -561,6 +580,8 @@ ScrimbleToolButton* ScrimbleToolbox::addTool(const QStringList& actionNames)
 	{
 		if (m_ScMW->scrActions.contains(name) && m_ScMW->scrActions[name])
 			tools << qMakePair(name, static_cast<QAction*>(m_ScMW->scrActions[name].data()));
+		else if (m_extraTools && m_extraTools->tool(name)) // SCRIMBLE 2026-12-24
+			tools << qMakePair(name, m_extraTools->tool(name));
 	}
 	if (tools.isEmpty())
 		return nullptr;
@@ -580,15 +601,19 @@ void ScrimbleToolbox::applyLayout()
 	for (int row = 0; row < m_grid->rowCount(); ++row)
 		m_grid->setRowStretch(row, 0);
 
+	// SCRIMBLE 2026-12-24: Krimble's handle on top; the tools start under it (until now they started at row 0).
+	m_gripButton->setIconSize(QSize(qMin(m_iconSize, 22), qMin(m_iconSize, 22)));
+	m_gripButton->setFixedSize(columns * cell + (columns - 1) * m_grid->horizontalSpacing(), 18);
+	m_grid->addWidget(m_gripButton, 0, 0, 1, columns, Qt::AlignHCenter);
 	int index = 0;
 	for (QToolButton* button : std::as_const(m_buttons))
 	{
 		button->setIconSize(QSize(m_iconSize, m_iconSize));
 		button->setFixedSize(cell, cell);
-		m_grid->addWidget(button, index / columns, index % columns);
+		m_grid->addWidget(button, 1 + index / columns, index % columns);
 		++index;
 	}
-	int row = (index + columns - 1) / columns;
+	int row = 1 + (index + columns - 1) / columns;
 
 	const int width = columns * cell + (columns - 1) * m_grid->horizontalSpacing();
 	// SCRIMBLE 2026-12-24: a pair of small buttons above and below the squares (default and swap, colour and none):
@@ -664,7 +689,57 @@ void ScrimbleToolbox::showOptions(const QPoint& globalPos)
 	auto* menu = new QMenu(this);
 	menu->setAttribute(Qt::WA_DeleteOnClose);
 
-	QMenu* columnsMenu = menu->addMenu(tr("Toolbox columns"));
+	// SCRIMBLE 2026-12-24 (owner: "Can we do icon sizing like in Krimble?"): as in Krimble's toolbox menu, an
+	// "Icon Size" list with "Default layout" first, then the sizes; the columns follow. Until then:
+	// QMenu* columnsMenu = menu->addMenu(tr("Toolbox columns"));
+	// auto* columnsGroup = new QActionGroup(columnsMenu);
+	// for (int i = 1; i <= maxColumns; ++i)
+	// {
+	// QAction* action = columnsMenu->addAction(QString::number(i));
+	// action->setCheckable(true);
+	// action->setChecked(i == m_columns);
+	// columnsGroup->addAction(action);
+	// connect(action, &QAction::triggered, this, [this, i]() {
+	// m_columns = i;
+	// saveSettings();
+	// applyLayout();
+	// });
+	// }
+
+	// QMenu* sizeMenu = menu->addMenu(tr("Toolbox icon size"));
+	// auto* sizeGroup = new QActionGroup(sizeMenu);
+	// for (int size : iconSizes)
+	// {
+	// QAction* action = sizeMenu->addAction(QString("%1 x %1").arg(size));
+	// action->setCheckable(true);
+	// action->setChecked(size == m_iconSize);
+	// sizeGroup->addAction(action);
+	// connect(action, &QAction::triggered, this, [this, size]() {
+	// m_iconSize = size;
+	// saveSettings();
+	// applyLayout();
+	// });
+	// }
+
+	menu->addAction(tr("Icon Size"))->setEnabled(false); // a heading (menu sections show no text in this style)
+	auto* sizeGroup = new QActionGroup(menu);
+	auto setSize = [this](int size) {
+		m_iconSize = size;
+		saveSettings();
+		applyLayout();
+	};
+	connect(menu->addAction(tr("Default layout")), &QAction::triggered, this, [setSize]() { setSize(defaultIconSize); });
+	for (int size : iconSizes)
+	{
+		QAction* action = menu->addAction(QString("%1x%1").arg(size));
+		action->setCheckable(true);
+		action->setChecked(size == m_iconSize);
+		sizeGroup->addAction(action);
+		connect(action, &QAction::triggered, this, [setSize, size]() { setSize(size); });
+	}
+
+	menu->addSeparator();
+	QMenu* columnsMenu = menu->addMenu(tr("Columns"));
 	auto* columnsGroup = new QActionGroup(columnsMenu);
 	for (int i = 1; i <= maxColumns; ++i)
 	{
@@ -674,21 +749,6 @@ void ScrimbleToolbox::showOptions(const QPoint& globalPos)
 		columnsGroup->addAction(action);
 		connect(action, &QAction::triggered, this, [this, i]() {
 			m_columns = i;
-			saveSettings();
-			applyLayout();
-		});
-	}
-
-	QMenu* sizeMenu = menu->addMenu(tr("Toolbox icon size"));
-	auto* sizeGroup = new QActionGroup(sizeMenu);
-	for (int size : iconSizes)
-	{
-		QAction* action = sizeMenu->addAction(QString("%1 x %1").arg(size));
-		action->setCheckable(true);
-		action->setChecked(size == m_iconSize);
-		sizeGroup->addAction(action);
-		connect(action, &QAction::triggered, this, [this, size]() {
-			m_iconSize = size;
 			saveSettings();
 			applyLayout();
 		});
@@ -818,6 +878,8 @@ void ScrimbleToolbox::setDoc(ScribusDoc* doc)
 		return;
 	unsetDoc();
 	m_doc = doc;
+	if (m_extraTools) // SCRIMBLE 2026-12-24
+		m_extraTools->setDoc(doc);
 	if (m_doc)
 	{
 		connect(m_doc->m_Selection, &Selection::selectionChanged, this, &ScrimbleToolbox::updateSwatch);
@@ -837,6 +899,8 @@ void ScrimbleToolbox::unsetDoc()
 		disconnect(m_doc, nullptr, this, nullptr);
 	}
 	m_doc = nullptr;
+	if (m_extraTools) // SCRIMBLE 2026-12-24
+		m_extraTools->setDoc(nullptr);
 	updateSwatch();
 }
 
