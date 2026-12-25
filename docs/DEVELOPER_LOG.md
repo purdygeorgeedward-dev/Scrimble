@@ -388,3 +388,11 @@ Asked: "Build and increment. put the release on GitHub." (10:39 PM) and "Put the
 - First Android build of everything since build 10 (InDesign items 1-60, icons, importer fix, sizing handles).
 - Publishing the GitHub release is not possible from Claude's session (HTTP 403 on Dec 24 for alpha.3: releases are
   not permitted for this session type). Not retried; the owner posts it.
+
+### 10:41 PM: InDesign's own terminology and menu names
+
+Asked: "Make sure to use the correct terminology and menu item names used in Adobe InDesign."
+
+- He was told: menu items and terms get checked against InDesign's own names, including what is already in the app.
+- The work belongs to the InDesign list work, and the ask was passed to it.
+- State when this was written (Dec 25, 6:00 AM): no check of the existing names is recorded in the repo yet.

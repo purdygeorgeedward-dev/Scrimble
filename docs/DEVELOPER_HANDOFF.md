@@ -6,6 +6,10 @@ Last updated: 2026-12-24, 10:40 PM MST (version 0.1.0-alpha.4, build asked for).
 docs/DEVELOPER_LOG.md, started 2026-12-24. Owner: "Keep detailed thorough notes in the dev log." Add a dated entry there
 with every piece of work, as well as the push log line.
 
+## InDesign names
+Owner, Dec 24, 10:41 PM: "Make sure to use the correct terminology and menu item names used in Adobe InDesign." Applies to
+what is already in the app as well as new work. Check names against Adobe's current InDesign documentation, not memory.
+
 ## Goal
 Real Scribus running on Android phones, then an InDesign-style layout: menu bar, toolbox, docked/floating panels,
 modeled on InDesign and on the Krimble app's UI. Owner's words (Dec 11, 2026): "Try to convert Scribus so that it uses
