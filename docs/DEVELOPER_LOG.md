@@ -379,3 +379,12 @@ Gap with Shift and in a column (top and bottom); Delete Workspace; Web and Mobil
 
 Left on the study's list: Story Editor/History/Preflight layout, Print (not on Android), Object Styles and missing
 effects, Free Transform, long-document features, pieces of the items above that are noted as not done.
+
+### 10:39 PM: version 0.1.0-alpha.4, build
+
+Asked: "Build and increment. put the release on GitHub." (10:39 PM) and "Put the details into a docs folder."
+- Version 0.1.0-alpha.3 -> 0.1.0-alpha.4: scribus/CMakeLists.txt, the APK file name in the workflow, README.
+- Release details: docs/releases/v0.1.0-alpha.4.md.
+- First Android build of everything since build 10 (InDesign items 1-60, icons, importer fix, sizing handles).
+- Publishing the GitHub release is not possible from Claude's session (HTTP 403 on Dec 24 for alpha.3: releases are
+  not permitted for this session type). Not retried; the owner posts it.
