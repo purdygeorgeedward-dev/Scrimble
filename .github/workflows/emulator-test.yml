@@ -38,10 +38,14 @@ jobs:
           done
           ls -laR apk
 
+      - name: Android version for the emulator (emulator/api_level, default 34)
+        id: api
+        run: echo "level=$(grep -o '[0-9]\+' emulator/api_level 2>/dev/null || echo 34)" >> "$GITHUB_OUTPUT"
+
       - name: Run in the emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ steps.api.outputs.level }}
           target: google_apis
           arch: x86_64
           profile: pixel_6

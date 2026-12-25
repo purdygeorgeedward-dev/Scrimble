@@ -1,27 +1,14 @@
-noinstall
-# Run 3, Dec 25: as on the phone, build 10 first, then build 11 installed over it (same debug key, data kept).
-install 51596334772
-start
+# Run 4, Dec 25: Android 16 (API 36, as on the phone), build 11 fresh.
 wait 150
-shot b10-start
-tap 540 1500 b10-page
-wait 4
-tap 40 150 b10-file
-wait 6
-tap 540 1500 b10-close-menu
-wait 4
-stop
-files after-b10
-install 51733575976
-start
-wait 150
-shot b11-start
-tap 520 1350 b11-scalebox-ok
+shot start
+tap 520 1350 scalebox-ok
 wait 30
-shot b11-main
-tap 540 1500 b11-page
+shot main
+tap 540 1500 page
 wait 6
-tap 40 150 b11-file
+tap 40 150 file
 wait 8
-stacks b11-end
-shot b11-end
+tap 300 400 menu-item-area
+wait 8
+stacks end
+shot end
