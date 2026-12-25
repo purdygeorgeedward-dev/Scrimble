@@ -264,7 +264,7 @@ style option windows, New Document, Export PDF, Print, Package, InDesign keyboar
 Transform/Scale/Shear, Page and Gap tools, Object Styles and missing effects, long-document features.
 
 
-### 5:21 PM - 7:45 PM: InDesign list items 41-50
+### 5:21 PM - 7:38 PM: InDesign list items 41-50
 
 Asked: "Continue" (5:21 PM, after items 31-40). Picked in the study's order:
 
