@@ -1,18 +1,27 @@
-# Run 2, Dec 25: build 11. The start-up scale box shows (its file is not where the app looks), so OK is tapped.
+noinstall
+# Run 3, Dec 25: as on the phone, build 10 first, then build 11 installed over it (same debug key, data kept).
+install 51596334772
+start
 wait 150
-shot start-150s
-tap 520 1350 scalebox-ok
-wait 30
-shot main-window
-stacks main-window
-tap 540 1500 page
+shot b10-start
+tap 540 1500 b10-page
 wait 4
-# File: the menu bar is under the 128 px status bar.
-tap 40 150 file-y150
+tap 40 150 b10-file
 wait 6
-tap 40 178 file-y178
+tap 540 1500 b10-close-menu
+wait 4
+stop
+files after-b10
+install 51733575976
+start
+wait 150
+shot b11-start
+tap 520 1350 b11-scalebox-ok
+wait 30
+shot b11-main
+tap 540 1500 b11-page
 wait 6
-tap 40 205 file-y205
-wait 6
-stacks end
-shot end
+tap 40 150 b11-file
+wait 8
+stacks b11-end
+shot b11-end

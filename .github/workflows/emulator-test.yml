@@ -29,10 +29,14 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          RUN_ID=$(tr -d '[:space:]' < emulator/run_id)
+          # One build run id per line; each run's APK goes in apk/<run id>/ (the first line is also copied to apk/).
           mkdir -p apk
-          gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -n scrimble-android-apk -D apk
-          ls -la apk
+          first=""
+          for RUN_ID in $(grep -o '[0-9]\+' emulator/run_id); do
+            gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -n scrimble-android-apk -D "apk/$RUN_ID"
+            [ -z "$first" ] && first=$RUN_ID && cp apk/$RUN_ID/*.apk apk/
+          done
+          ls -laR apk
 
       - name: Run in the emulator
         uses: reactivecircus/android-emulator-runner@v2
