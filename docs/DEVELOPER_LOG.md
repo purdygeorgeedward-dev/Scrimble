@@ -515,3 +515,21 @@ paste) or a screenshot says where the crash is. Also worth asking: whether a "Sc
 appears (Scribus's own handler shows one), and where the touch was.
 
 No change to what the app does otherwise. Nothing commented out.
+
+### 12:51 PM - 1:10 PM: "If I touch File it crashes."
+
+Lead, relayed from the main chat: "If I touch File it crashes."
+
+Read: what opening File does. The menu is a plain QMenu from Scribus's menu manager; no Scrimble code runs when it opens
+(the only aboutToShow handlers are Extras, Windows, the application bar's Home and Essentials menus, the task bar's
+colour and style menus and the toolbox flyouts). Since build 10 the File menu only got items moved into it (Place Text,
+Place Image, Package) and new key texts. The window filters see the menu's window as a popup and leave it alone
+(ScrimbleWindowKeeper::isMovable and AndroidDialogFitter skip Qt::Popup). Its icons are Scribus's own (the Krimble
+icons replace only undo and ten tools). Qt 6.10's QMenu uses no Android-native menu unless one is set, and none is.
+
+Tried (desktop copy, test code that finds the menu bar's File item and taps it with a real touch event): the menu opens
+and draws (New Document ... Quit, with Open Recent, Import, Export). Again after the start-up scale box was changed from
+75 to 80 % by touch (so QHighDpiScaling::setGlobalFactor ran). No crash either time.
+
+So the File crash is in what only the phone has (Qt 6.10's Android code, the phone's window and keyboard handling).
+The crash report pushed at 11:05 AM (3c0378a) is what will show where. No code change in this entry.
