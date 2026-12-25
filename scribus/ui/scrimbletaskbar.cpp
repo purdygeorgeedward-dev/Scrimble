@@ -192,6 +192,9 @@ void ScrimbleTaskBar::addCommand(Context context, const char* actionName, const 
 		scheduleUpdate();
 	});
 	connect(action, &QAction::changed, button, [action, button]() { button->setEnabled(action->isEnabled()); });
+	// Scribus drops every connection of many commands when a document is opened, so the state is also read again
+	// each time the selection changes.
+	m_commands.append({ button, action });
 }
 
 void ScrimbleTaskBar::changeFontSize(int step)
@@ -259,6 +262,11 @@ void ScrimbleTaskBar::updateFromSelection()
 	}
 	for (int c = 0; c < ContextCount; ++c)
 		m_rows[c]->setVisible(c == context);
+	for (const auto& command : std::as_const(m_commands))
+	{
+		if (command.second)
+			command.first->setEnabled(command.second->isEnabled());
+	}
 	show();
 	place();
 	raise();

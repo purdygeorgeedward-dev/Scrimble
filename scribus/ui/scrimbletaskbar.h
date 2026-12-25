@@ -17,9 +17,12 @@ for which a new license (GPL+exception) is in place.
 #define SCRIMBLETASKBAR_H
 
 #include <QFrame>
+#include <QList>
+#include <QPair>
 #include <QPoint>
 #include <QPointer>
 
+#include "scraction.h"
 #include "scribusapi.h"
 
 class QAction;
@@ -27,6 +30,7 @@ class QGridLayout;
 class QMenu;
 class QToolButton;
 class ScribusDoc;
+class ScrAction;
 class ScribusMainWindow;
 
 class SCRIBUS_API ScrimbleTaskBar : public QFrame
@@ -67,6 +71,7 @@ private:
 	QPoint m_dragStart;
 	QPoint m_barStart;
 	QPoint m_moved;          // how far the bar has been dragged from its own place
+	QList<QPair<QToolButton*, QPointer<ScrAction>>> m_commands;
 	bool m_pending {false};
 };
 

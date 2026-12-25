@@ -1041,6 +1041,10 @@ void ActionManager::initWindowsMenuActions()
 	name = "windowsScrimbleTaskBar"; // SCRIMBLE 2026-12-24: InDesign's Window > Contextual Task Bar
 	scrActions->insert(name, new ScrAction("", defaultKey(name), mainWindow));
 	(*scrActions)[name]->setToggleAction(true);
+	// SCRIMBLE 2026-12-24 (InDesign list items 38-40): Margins and Columns, Text Frame Options, Screen Mode.
+	for (const char* scrimbleName : { "editScrimbleMarginsColumns", "itemScrimbleTextFrameOptions",
+									  "viewScrimbleScreenNormal", "viewScrimbleScreenPreview", "viewScrimbleScreenBleed" })
+		scrActions->insert(scrimbleName, new ScrAction("", defaultKey(scrimbleName), mainWindow));
 }
 
 void ActionManager::initScriptMenuActions()
@@ -1872,6 +1876,11 @@ void ActionManager::languageChange()
 	(*scrActions)["specialToggleAllPalettes"]->setTexts( tr("Toggle Palettes"));
 	(*scrActions)["windowsScrimbleWorkspace"]->setTexts( tr("InDesign-Style Workspace")); // ANDROID PORT 2026-12-21
 	(*scrActions)["windowsScrimbleTaskBar"]->setTexts( tr("Contextual Task Bar")); // SCRIMBLE 2026-12-24
+	(*scrActions)["editScrimbleMarginsColumns"]->setTexts( tr("Margins and Columns...")); // SCRIMBLE 2026-12-24
+	(*scrActions)["itemScrimbleTextFrameOptions"]->setTexts( tr("Text Frame Options..."));
+	(*scrActions)["viewScrimbleScreenNormal"]->setTexts( tr("Normal"));
+	(*scrActions)["viewScrimbleScreenPreview"]->setTexts( tr("Preview"));
+	(*scrActions)["viewScrimbleScreenBleed"]->setTexts( tr("Bleed"));
 
 	//Help Menu
 	(*scrActions)["helpAboutScribus"]->setTexts( tr("&About Scribus"));
@@ -1969,6 +1978,7 @@ void ActionManager::languageChange()
 		(*scrActions)["toolsAlignDistribute"]->setTexts( tr("&Align"));
 		(*scrActions)["extrasManageImages"]->setTexts( tr("Lin&ks..."));
 		(*scrActions)["extrasGenerateTableOfContents"]->setTexts( tr("&Table of Contents and Index"));
+		(*scrActions)["toolsEditWithStoryEditor"]->setText( tr("Edit in Story Editor..."));
 	}
 
 	//Reset tooltips on actions after the translation process
@@ -2535,6 +2545,8 @@ void ActionManager::createDefaultMenus()
 		<< "specialToggleAllPalettes"
 		<< "windowsScrimbleWorkspace" // ANDROID PORT 2026-12-21
 		<< "windowsScrimbleTaskBar" // SCRIMBLE 2026-12-24
+		<< "editScrimbleMarginsColumns" << "itemScrimbleTextFrameOptions" // SCRIMBLE 2026-12-24
+		<< "viewScrimbleScreenNormal" << "viewScrimbleScreenPreview" << "viewScrimbleScreenBleed"
 		<< "toolsProperties"
 		<< "toolsContent"
 		<< "toolsOutline"

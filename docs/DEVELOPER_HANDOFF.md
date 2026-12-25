@@ -1,6 +1,6 @@
 # Developer handoff: Scribus Android port (branch android-port)
 
-Last updated: 2026-12-24, 4:42 PM MST (sizing handles, two-finger move, interface scale at start-up, crash fix, not built). Previous: 2026-12-24, 3:40 PM MST (text importer load failures fixed, not built). Previous: 2026-12-24, 3:03 PM MST (InDesign interface list, items 21-30, and Krimble icon sizing, not built). Previous: 2026-12-24, 2:38 PM MST (items 11-20 and Adobe theme). Previous: 2026-12-24, 2:02 PM MST (items 1-10). Previous: 2026-12-24, 12:50 PM MST (Krimble icons, not built). Previous: 2026-12-24, 6:45 AM MST (banner splash, version 0.1.0-alpha.3, build asked for). Previous: 2026-12-23, 11:05 AM MST. Previous update: 2026-12-21, 3:54 PM MST.
+Last updated: 2026-12-24, 5:16 PM MST (InDesign list items 31-40, not built). Previous: 2026-12-24, 4:42 PM MST (sizing handles, two-finger move, interface scale at start-up, crash fix, not built). Previous: 2026-12-24, 3:40 PM MST (text importer load failures fixed, not built). Previous: 2026-12-24, 3:03 PM MST (InDesign interface list, items 21-30, and Krimble icon sizing, not built). Previous: 2026-12-24, 2:38 PM MST (items 11-20 and Adobe theme). Previous: 2026-12-24, 2:02 PM MST (items 1-10). Previous: 2026-12-24, 12:50 PM MST (Krimble icons, not built). Previous: 2026-12-24, 6:45 AM MST (banner splash, version 0.1.0-alpha.3, build asked for). Previous: 2026-12-23, 11:05 AM MST. Previous update: 2026-12-21, 3:54 PM MST.
 
 ## Dev log
 docs/DEVELOPER_LOG.md, started 2026-12-24. Owner: "Keep detailed thorough notes in the dev log." Add a dated entry there
@@ -10,6 +10,11 @@ with every piece of work, as well as the push log line.
 Real Scribus running on Android phones, then an InDesign-style layout: menu bar, toolbox, docked/floating panels,
 modeled on InDesign and on the Krimble app's UI. Owner's words (Dec 11, 2026): "Try to convert Scribus so that it uses
 the same kind of UI as InDesign." "Scrap whatever needs to go and do that."
+
+## Dec 24: InDesign list batch 4 (items 31-40, pushed, not built)
+- Details, what was and was not tried, and what is left: docs/DEVELOPER_LOG.md, "4:44 PM" entry.
+- New: ui/scrimblepanels.* (Links, Stroke, Swatches, Paragraph Styles, Character Styles, Effects, Text Wrap),
+  ui/scrimbledialogs.* (Text Frame Options, Margins and Columns), View > Screen Mode. Task bar button states fixed.
 
 ## Dec 24: sizing handles, two-finger move, interface scale box, crash fix (pushed, not built)
 - Details and what was not tried: docs/DEVELOPER_LOG.md, "3:35 PM" entry.

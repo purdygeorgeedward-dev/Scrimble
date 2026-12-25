@@ -226,6 +226,7 @@ for which a new license (GPL+exception) is in place.
 #include "ui/scrimbletoolbox.h" // ANDROID PORT 2026-12-21
 #include "ui/scrimbleappbar.h" // SCRIMBLE 2026-12-24
 #include "ui/scrimblecontrolpanel.h" // SCRIMBLE 2026-12-24
+#include "ui/scrimbledialogs.h" // SCRIMBLE 2026-12-24
 #include "ui/scrimbletaskbar.h" // SCRIMBLE 2026-12-24
 #include "ui/scrimblepanelstrip.h" // ANDROID PORT 2026-12-21
 #include "ui/scrimblestatus.h" // ANDROID PORT 2026-12-21
@@ -709,6 +710,20 @@ void ScribusMainWindow::initToolBars()
 			});
 			taskBar = new ScrimbleTaskBar(this, mdiArea);
 		}
+		// SCRIMBLE 2026-12-24 (InDesign list items 38-40)
+		connect(scrActions["editScrimbleMarginsColumns"], &QAction::triggered, this, [this]() { ScrimbleDialogs::marginsAndColumns(this); });
+		connect(scrActions["itemScrimbleTextFrameOptions"], &QAction::triggered, this, [this]() { ScrimbleDialogs::textFrameOptions(this); });
+		// Screen Mode: Scribus's preview and bleed switches, under InDesign's three names.
+		auto screenMode = [this](bool preview, bool bleed) {
+			if (!HaveDoc)
+				return;
+			if (scrActions["viewShowBleeds"]->isChecked() != bleed)
+				scrActions["viewShowBleeds"]->trigger();
+			scrActions["viewPreviewMode"]->setChecked(preview);
+		};
+		connect(scrActions["viewScrimbleScreenNormal"], &QAction::triggered, this, [screenMode]() { screenMode(false, true); });
+		connect(scrActions["viewScrimbleScreenPreview"], &QAction::triggered, this, [screenMode]() { screenMode(true, false); });
+		connect(scrActions["viewScrimbleScreenBleed"], &QAction::triggered, this, [screenMode]() { screenMode(true, true); });
 		// Panel strip on the right edge; its panels are hooked up after the workspaces exist (setupMainWindow).
 		scrimblePanelStrip = new ScrimblePanelStrip(this);
 		addToolBar(Qt::RightToolBarArea, scrimblePanelStrip);
@@ -1132,6 +1147,8 @@ void ScribusMainWindow::initMenuBar()
 
 	//Item Menu
 	scrMenuMgr->createMenu("Item", ActionManager::defaultMenuNameEntryTranslated("Item"));
+	if (ScrimbleWorkspace::isEnabled()) // SCRIMBLE 2026-12-24: InDesign's Object > Text Frame Options
+		scrMenuMgr->addMenuItemString("itemScrimbleTextFrameOptions", "Item");
 	scrMenuMgr->createMenu("DuplicateTransform", tr("Duplicate/Transform"), "Item");
 	scrMenuMgr->addMenuItemString("DuplicateTransform", "Item");
 	scrMenuMgr->addMenuItemString("itemDuplicate", "DuplicateTransform");
@@ -1375,6 +1392,8 @@ void ScribusMainWindow::initMenuBar()
 	scrMenuMgr->addMenuItemString("pageCopyToMasterPage", "Page");
 	scrMenuMgr->addMenuItemString("pageManageGuides", "Page");
 	scrMenuMgr->addMenuItemString("pageManageProperties", "Page");
+	if (ScrimbleWorkspace::isEnabled()) // SCRIMBLE 2026-12-24
+		scrMenuMgr->addMenuItemString("editScrimbleMarginsColumns", "Page");
 	scrMenuMgr->addMenuItemString("SEPARATOR", "Page");
 	scrMenuMgr->addMenuItemString("viewSnapToGrid", "Page");
 	scrMenuMgr->addMenuItemString("viewSnapToGuides", "Page");
@@ -1391,6 +1410,14 @@ void ScribusMainWindow::initMenuBar()
 	scrMenuMgr->addMenuItemString("viewFit100", "ViewZoom");
 	scrMenuMgr->addMenuItemString("viewFit200", "ViewZoom");
 	scrMenuMgr->addMenuItemString("viewFit400", "ViewZoom");
+	if (ScrimbleWorkspace::isEnabled()) // SCRIMBLE 2026-12-24: InDesign's View > Screen Mode
+	{
+		scrMenuMgr->createMenu("ViewScreenMode", tr("Screen Mode"), "View");
+		scrMenuMgr->addMenuItemString("ViewScreenMode", "View");
+		scrMenuMgr->addMenuItemString("viewScrimbleScreenNormal", "ViewScreenMode");
+		scrMenuMgr->addMenuItemString("viewScrimbleScreenPreview", "ViewScreenMode");
+		scrMenuMgr->addMenuItemString("viewScrimbleScreenBleed", "ViewScreenMode");
+	}
 	scrMenuMgr->createMenu("ViewPreview", tr("Preview"), "View");
 	scrMenuMgr->addMenuItemString("ViewPreview", "View");
 	scrMenuMgr->addMenuItemString("viewPreviewMode", "ViewPreview");

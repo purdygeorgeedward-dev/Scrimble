@@ -22,6 +22,7 @@ for which a new license (GPL+exception) is in place.
 #include "manager/dock_manager.h"
 #include "scraction.h"
 #include "scribus.h"
+#include "ui/scrimblepanels.h" // SCRIMBLE 2026-12-24
 #include "third_party/Qt-Advanced-Docking-System/src/DockAreaWidget.h"
 #include "third_party/Qt-Advanced-Docking-System/src/DockWidget.h"
 #include "ui/contentpalette.h"
@@ -33,7 +34,8 @@ for which a new license (GPL+exception) is in place.
 namespace
 {
 	// Simple drawn icons in the mockup's style, for the strip entries that have no Scribus icon.
-	enum class StripIcon { Links, Stroke, Swatches, Paragraph, Character, Toc, Preflight };
+	enum class StripIcon { Links, Stroke, Swatches, Paragraph, Character, Toc, Preflight,
+						   ParagraphStyles, CharacterStyles, Effects, TextWrap };
 
 	QIcon stripIcon(StripIcon kind)
 	{
@@ -88,6 +90,41 @@ namespace
 				p.drawLine(8, y, 32, y);
 				p.drawPoint(39, y);
 			}
+			break;
+		case StripIcon::ParagraphStyles: // the sign with lines beside it
+		case StripIcon::CharacterStyles:
+		{
+			QFont f = p.font();
+			f.setPixelSize(30);
+			f.setBold(true);
+			if (kind == StripIcon::CharacterStyles)
+				f.setFamily("serif");
+			p.setFont(f);
+			p.drawText(QRect(0, 0, 28, size), Qt::AlignCenter,
+					   kind == StripIcon::ParagraphStyles ? QString(QChar(0x00B6)) : QString("A"));
+			for (int i = 0; i < 4; ++i)
+				p.drawLine(31, 13 + i * 7, 43, 13 + i * 7);
+			break;
+		}
+		case StripIcon::Effects: // fx
+		{
+			QFont f = p.font();
+			f.setPixelSize(32);
+			f.setItalic(true);
+			f.setBold(true);
+			f.setFamily("serif");
+			p.setFont(f);
+			p.drawText(QRect(0, 0, size, size), Qt::AlignCenter, QString("fx"));
+			break;
+		}
+		case StripIcon::TextWrap: // lines of text going round a box
+			p.drawRect(QRectF(17, 16, 15, 15));
+			p.drawLine(6, 8, 42, 8);
+			p.drawLine(6, 20, 12, 20);
+			p.drawLine(37, 20, 42, 20);
+			p.drawLine(6, 29, 12, 29);
+			p.drawLine(37, 29, 42, 29);
+			p.drawLine(6, 40, 42, 40);
 			break;
 		case StripIcon::Preflight: // the live preflight dot
 			p.drawEllipse(QRectF(8, 8, 32, 32));
@@ -212,12 +249,28 @@ void ScrimblePanelStrip::setupPanels(DockManager* dockManager)
 	addPanel(dockManager->pagePalette, QIcon(), QT_TR_NOOP("Pages"), true);
 	addPanel(dockManager->layerPalette, QIcon(), QT_TR_NOOP("Layers"), true);
 	addSeparator();
-	addCommand(act("extrasManageImages"), stripIcon(StripIcon::Links), QT_TR_NOOP("Links"));
-	// Stroke: Scribus keeps line settings in the Properties panel's Line section.
-	addPanel(dockManager->propertiesPalette, stripIcon(StripIcon::Stroke), QT_TR_NOOP("Stroke (Properties, Line section)"));
-	addCommand(act("editColorsAndFills"), stripIcon(StripIcon::Swatches), QT_TR_NOOP("Swatches"));
-	addCommand(act("editStyles"), stripIcon(StripIcon::Paragraph), QT_TR_NOOP("Paragraph and Character Styles"));
+	// SCRIMBLE 2026-12-24 (InDesign list items 31-37): panels of their own. Until then these opened Scribus's windows
+	// or a section of Properties:
+	// addCommand(act("extrasManageImages"), stripIcon(StripIcon::Links), QT_TR_NOOP("Links"));
+	// addPanel(dockManager->propertiesPalette, stripIcon(StripIcon::Stroke), QT_TR_NOOP("Stroke (Properties, Line section)"));
+	// addCommand(act("editColorsAndFills"), stripIcon(StripIcon::Swatches), QT_TR_NOOP("Swatches"));
+	// addCommand(act("editStyles"), stripIcon(StripIcon::Paragraph), QT_TR_NOOP("Paragraph and Character Styles"));
+	// addPanel(dockManager->contentPalette, stripIcon(StripIcon::Character), QT_TR_NOOP("Character and Paragraph"));
+	auto own = [this, dockManager](ScrimblePanel* panel, const QString& title, const char* name, StripIcon icon, const char* tip) {
+		auto* dock = new ads::CDockWidget(dockManager, title);
+		dock->setObjectName(QLatin1String(name));
+		dock->setWidget(panel, ads::CDockWidget::ForceNoScrollArea);
+		dockManager->addDockFromPlugin(dock, true); // known to the docking library, closed until asked for
+		addPanel(dock, stripIcon(icon), tip);
+	};
+	own(new ScrimbleLinksPanel(m_ScMW), tr("Links"), "ScrimbleLinks", StripIcon::Links, QT_TR_NOOP("Links"));
+	own(new ScrimbleStrokePanel(m_ScMW), tr("Stroke"), "ScrimbleStroke", StripIcon::Stroke, QT_TR_NOOP("Stroke"));
+	own(new ScrimbleSwatchesPanel(m_ScMW), tr("Swatches"), "ScrimbleSwatches", StripIcon::Swatches, QT_TR_NOOP("Swatches"));
+	own(new ScrimbleStylesPanel(m_ScMW, true), tr("Paragraph Styles"), "ScrimbleParagraphStyles", StripIcon::ParagraphStyles, QT_TR_NOOP("Paragraph Styles"));
+	own(new ScrimbleStylesPanel(m_ScMW, false), tr("Character Styles"), "ScrimbleCharacterStyles", StripIcon::CharacterStyles, QT_TR_NOOP("Character Styles"));
 	addPanel(dockManager->contentPalette, stripIcon(StripIcon::Character), QT_TR_NOOP("Character and Paragraph"));
+	own(new ScrimbleEffectsPanel(m_ScMW), tr("Effects"), "ScrimbleEffects", StripIcon::Effects, QT_TR_NOOP("Effects"));
+	own(new ScrimbleTextWrapPanel(m_ScMW), tr("Text Wrap"), "ScrimbleTextWrap", StripIcon::TextWrap, QT_TR_NOOP("Text Wrap"));
 	addCommand(act("extrasGenerateTableOfContents"), stripIcon(StripIcon::Toc), QT_TR_NOOP("Table of Contents and Index"));
 	addCommand(act("toolsPreflightVerifier"), stripIcon(StripIcon::Preflight), QT_TR_NOOP("Preflight"));
 

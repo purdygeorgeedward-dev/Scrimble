@@ -226,3 +226,40 @@ Seen, not fixed:
 - Long message boxes can still be cut off (they can now be dragged).
 - Help > Check for Updates froze the test copy when the server could not be reached.
 
+### 4:44 PM - 5:16 PM: InDesign list items 31-40
+
+Asked: "Go down your list and implement ten items at a time and report after each ten." These ten follow the study's
+order: everyday panels, then everyday dialogs, then habits.
+
+Done:
+- (31-37) Links, Stroke, Swatches, Paragraph Styles, Character Styles, Effects and Text Wrap panels, new
+  ui/scrimblepanels.*, opened from the panel strip with their own icons. Until now those strip icons opened Scribus's
+  windows or a part of Properties (old lines commented out in ui/scrimblepanelstrip.cpp). Each follows the selection.
+  - Links: every placed picture with page and OK/MISSING; Go To, Relink, Update, Picture Manager.
+  - Stroke: weight, type, cap, join, start and end arrowheads.
+  - Swatches: Fill or Stroke, tap a colour; New or Edit opens Swatches. While typing, colours the text.
+  - Styles: tap to apply to the selected text frame; New or Edit Styles opens the style manager.
+  - Effects: opacity, blending, drop shadow. Scribus has no inner shadow, glows, bevel or feather.
+  - Text Wrap: none, bounding box, object shape, contour line, clipping path. No offsets, no "jump object": Scribus has
+    neither.
+- (38) Object > Text Frame Options and (39) Layout > Margins and Columns, new ui/scrimbledialogs.*. Columns are
+  Scribus's automatic column guides inside the margins, on the current page; margins can be undone, columns cannot.
+- (40) View > Screen Mode: Normal, Preview, Bleed. Edit > "Edit in Story Editor".
+- Fixed: the Contextual Task Bar's command buttons (Fit Picture, Fit Frame and others) stayed grey, because Scribus
+  drops a command's connections when a document is opened. The bar now reads the state on each selection change.
+
+Tried (desktop phone-sized copy, portrait): red fill from Swatches, 8 pt stroke, drop shadow, a text wrap choice, the
+paragraph style list, a placed picture in Links and Go To, two columns in a text frame, three page columns with a 1 in
+top margin, Preview and Normal screen modes, Fit buttons after placing a picture. The menu command sweep (8 selection
+states) and two more rounds of random tapping ran without a crash.
+
+Not tried: Android build, any phone, landscape; applying a named style (a new document has only the default); the
+Character Styles panel by hand; Relink, Update; Bleed mode; whether wrapped text actually moves; the Story Editor
+menu name by eye.
+
+Seen, not fixed: the column guides run the whole page height (Scribus's way).
+
+Left on the study's list for later: Layers with objects listed, Glyphs/Story Editor/History/Preflight layout, Find/Change,
+style option windows, New Document, Export PDF, Print, Package, InDesign keyboard shortcuts, workspaces, Free
+Transform/Scale/Shear, Page and Gap tools, Object Styles and missing effects, long-document features.
+
