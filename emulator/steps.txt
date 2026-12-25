@@ -1,0 +1,22 @@
+# Dec 25: build 11. Start-up (data unpacking on first start), then a tap on the page, then the File menu.
+wait 60
+shot start-60s
+wait 60
+shot start-120s
+wait 60
+shot start-180s
+stacks before-taps
+tap 540 1300 page
+wait 4
+stacks after-page
+# File is the first item of the menu bar at the top left; a few heights, as the bar's place is not known yet.
+tap 45 100 file-y100
+wait 4
+stacks after-file1
+tap 45 150 file-y150
+wait 4
+stacks after-file2
+tap 45 200 file-y200
+wait 6
+stacks after-file3
+shot end

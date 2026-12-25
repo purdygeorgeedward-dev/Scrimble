@@ -1,0 +1,63 @@
+# SCRIMBLE 2026-12-25: runs an already built Scrimble APK in an Android emulator, taps it as written in
+# emulator/steps.txt, and saves screenshots, logcat and crash stacks to the branch emulator-results.
+# Owner, Dec 25, 2026: "Use Android emulation if you have to." (to find the crash on touching File)
+# Starts only on a push to the branch emulator-test; it builds nothing and makes no release.
+name: Scrimble emulator test
+
+on:
+  push:
+    branches: [emulator-test]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  emulator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Get the APK from its build run (by id in emulator/run_id)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          RUN_ID=$(tr -d '[:space:]' < emulator/run_id)
+          mkdir -p apk
+          gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -n scrimble-android-apk -D apk
+          ls -la apk
+
+      - name: Run in the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          script: bash emulator/run.sh
+
+      - name: Save results to the branch emulator-results
+        if: always()
+        run: |
+          mkdir -p results
+          cp -r emu-out/. results/ 2>/dev/null || true
+          cd results
+          git init -q
+          git config user.name "scrimble-emulator"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout -q -b emulator-results
+          echo "run ${GITHUB_RUN_ID}, commit ${GITHUB_SHA}, $(date -u)" > RUN.txt
+          git add -A
+          git commit -q -m "Emulator results, run ${GITHUB_RUN_ID} [skip ci]"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" emulator-results

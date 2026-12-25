@@ -533,3 +533,16 @@ and draws (New Document ... Quit, with Open Recent, Import, Export). Again after
 
 So the File crash is in what only the phone has (Qt 6.10's Android code, the phone's window and keyboard handling).
 The crash report pushed at 11:05 AM (3c0378a) is what will show where. No code change in this entry.
+
+### 1:00 PM: emulator test on GitHub Actions
+
+Asked (12:58 PM): "Use Android emulation if you have to." This session has no KVM and the APK is arm64, so the emulator
+runs on GitHub Actions instead: new .github/workflows/emulator-test.yml, started only by a push to the branch
+emulator-test (it builds nothing and makes no release). It takes the APK artifact of the run named in emulator/run_id
+(51733575976 = build 11), starts an API 34 x86_64 Google APIs emulator (arm64 apps run there through Android's ARM
+translation), installs the APK, switches off the start-up scale box (its file in Scrimble's home folder), and follows
+emulator/steps.txt (wait, screenshot, tap at screen pixels, thread stacks of the running app via debuggerd -b, which also
+shows a crash that Scribus's own handler is holding open). Screenshots, logcat, tombstones and the stacks are pushed to
+the branch emulator-results, because artifact downloads are blocked from Claude's session. emulator/run.sh does the work.
+First run: a tap on the page, then the File menu at three heights (where the menu bar sits on that screen is not known
+before the first screenshot).

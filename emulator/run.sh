@@ -1,0 +1,56 @@
+#!/bin/bash
+# SCRIMBLE 2026-12-25: the emulator part of .github/workflows/emulator-test.yml.
+# Installs the APK, starts Scrimble, follows emulator/steps.txt, and collects what happened in emu-out/.
+# steps.txt lines:  wait SECONDS | shot NAME | tap X Y NAME | stacks NAME   (screen pixels, # = comment)
+set -u
+OUT=emu-out
+mkdir -p "$OUT"
+PKG=org.qtproject.example.scribus_app
+log() { echo "$(date -u +%H:%M:%S) $*" | tee -a "$OUT/steps.log"; }
+shot() { adb exec-out screencap -p > "$OUT/$1.png" 2>/dev/null; log "screenshot $1"; }
+alive() { adb shell pidof "$PKG" | tr -d '\r'; }
+stacks() {
+  local pid; pid=$(alive)
+  if [ -n "$pid" ]; then
+    adb shell debuggerd -b "$pid" > "$OUT/stacks-$1.txt" 2>&1
+    log "stacks of pid $pid saved as stacks-$1.txt"
+  else
+    log "no process for stacks $1"
+  fi
+}
+
+adb root >/dev/null 2>&1; sleep 3; adb wait-for-device
+{ adb shell getprop ro.product.cpu.abilist; adb shell getprop ro.dalvik.vm.native.bridge; adb shell wm size; adb shell wm density; } > "$OUT/device.txt" 2>&1
+APK=$(ls apk/*.apk | head -1)
+log "installing $APK"
+adb install -r -g "$APK" >> "$OUT/steps.log" 2>&1
+# No start-up scale box (it is not what crashes); the file sits in Scrimble's home folder.
+adb shell "mkdir -p /data/data/$PKG/files && echo 0 > /data/data/$PKG/files/scrimble_ui_scale_ask && chmod 666 /data/data/$PKG/files/scrimble_ui_scale_ask" >> "$OUT/steps.log" 2>&1
+adb shell "chown \$(stat -c %u /data/data/$PKG) /data/data/$PKG/files /data/data/$PKG/files/scrimble_ui_scale_ask" >> "$OUT/steps.log" 2>&1
+adb logcat -c
+adb logcat -v threadtime > "$OUT/logcat.txt" 2>&1 &
+LOGCAT=$!
+log "starting Scrimble"
+adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >> "$OUT/steps.log" 2>&1
+
+while read -r cmd a b c <&3; do
+  case "$cmd" in
+    ''|\#*) continue ;;
+    wait) sleep "$a"; log "waited $a s, pid: $(alive)" ;;
+    shot) shot "$a" ;;
+    tap) adb shell input tap "$a" "$b" < /dev/null; log "tap $a $b ($c)"; sleep 4; shot "after-$c"; log "pid after tap: $(alive)" ;;
+    stacks) stacks "$a" ;;
+  esac
+done 3< emulator/steps.txt
+
+sleep 3
+kill $LOGCAT 2>/dev/null
+adb shell "ls -l /data/tombstones" > "$OUT/tombstones-list.txt" 2>&1
+mkdir -p "$OUT/tombstones"
+adb pull /data/tombstones "$OUT/tombstones" >/dev/null 2>&1 || true
+adb shell "ls -la /data/data/$PKG/files" > "$OUT/files-list.txt" 2>&1
+adb shell "cat /data/data/$PKG/files/scrimble_crash.txt" > "$OUT/scrimble_crash.txt" 2>&1
+adb shell dumpsys dropbox --print data_app_native_crash > "$OUT/dropbox-native.txt" 2>&1
+adb shell dumpsys dropbox --print data_app_crash > "$OUT/dropbox-java.txt" 2>&1
+log "done"
+exit 0
