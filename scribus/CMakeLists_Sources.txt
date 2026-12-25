@@ -604,6 +604,7 @@ set(SCRIBUS_SOURCES
 	ui/scrimbletoolbox.cpp # ANDROID PORT 2026-12-21: InDesign-style two-column toolbox
 	ui/scrimbletoolicons.cpp # ANDROID PORT 2026-12-23: InDesign-style toolbox icons
 	ui/scrimbleuiscale.cpp # ANDROID PORT 2026-12-23: size of the whole interface on phones
+	ui/scrimblecrashlog.cpp # SCRIMBLE 2026-12-25: crash report on phones, shown at the next start
 	ui/scrimblewindows.cpp # SCRIMBLE 2026-12-24: sizing handles and two-finger move, as in Krimble
 	ui/scrimblepanelstrip.cpp # ANDROID PORT 2026-12-21: InDesign-style panel strip
 	ui/scrimblestatus.cpp # ANDROID PORT 2026-12-21: live preflight dot, parent page in the status bar

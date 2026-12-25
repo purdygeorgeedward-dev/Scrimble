@@ -41,6 +41,7 @@ for which a new license (GPL+exception) is in place.
 #include "scconfig.h"
 #include "scpaths.h"  // ANDROID PORT 2026-12-11
 #include "ui/scrimbleuiscale.h"  // ANDROID PORT 2026-12-23
+#include "ui/scrimblecrashlog.h"  // SCRIMBLE 2026-12-25
 
 int mainApp(int argc, char **argv);
 void initCrashHandler();
@@ -93,6 +94,9 @@ int mainApp(int argc, char **argv)
 	ScrimbleUiScale::apply();
 	ScribusQApp app(argc, argv);
 	initCrashHandler();
+	// SCRIMBLE 2026-12-25 (owner: "It crashes every time I touch it."): on phones a crash also leaves a report,
+	// shown at the next start; Scribus's handler above still runs after it.
+	ScrimbleCrashLog::install();
 	app.parseCommandLine();
 
 #ifdef Q_OS_ANDROID

@@ -461,3 +461,57 @@ Still unlike InDesign (these are missing or differently built commands, not name
 
 Tried in the desktop phone-sized copy: all menus listed from the running app; Object > Transform > Scale, Edit >
 Duplicate then undo, Layout > Apply Parent to Pages and Save As Parent opened. Not built for Android, not on a phone.
+
+### 9:50 AM - 11:05 AM: "It crashes every time I touch it." Not found; crash report added
+
+Asked (9:50 AM, Android phone, build not yet confirmed, taken as build 11 / 0.1.0-alpha.4): "It crashes every time I
+touch it." Then, asked whether the start-up scale box crashes: "Not the scale box." So the crash comes on touches in the
+main window, after the box.
+
+Read first: every touch path changed since build 10 (ef028ab..8472e25): ui/scrimblewindows.cpp (two-finger move filter on
+every window, sizing handles), ui/scrimbleuiscale.cpp (box before any window, QHighDpiScaling::setGlobalFactor),
+ui/scrimbletoolbox.cpp (own touch filter), ui/scrimbletaskbar.cpp, the Control panel, scribusview.cpp, the old
+ui/scrimbletouch.cpp, PhoneWidgetFilter (QScroller on every scroll area) and AndroidDialogFitter. Nothing in them is
+wrong on its face for a one-finger touch: the window filter returns at once for one finger.
+
+Tried, on a desktop copy (Ubuntu Qt 6.4.2 with the usual local-only shims, SCRIMBLE_PHONE=1, Xvfb 822x1780, scale 2):
+- Local test code (not committed) that sends real touch events through Qt's platform input path, the way Android's
+  input code does (QWindowSystemInterface::handleTouchEvent with a touchscreen device), not mouse clicks: taps, drags
+  and two-finger drags at random places, the scale box first. 6 runs, about 1,500 touches, landing on the page (the
+  canvas got them), toolbox, panel strip, Control panel, task bar, menus and many dialogs. No crash.
+- The Android-only code turned on in the copy as well: AndroidDialogFitter, the Android dock layout (panels closed,
+  compact), Krimble icons through IconManager. No crash.
+- The window shrunk and grown again six times (as the on-screen keyboard does on a phone). No crash.
+- Android's own keyboard code (Qt 6.10, qandroidinputcontext.cpp, read on GitHub) runs on every finger press and
+  reads qGuiApp->focusWindow() without a null check. In the copy, the object it would look at after start-up is the
+  page (ScribusView, which tells Qt it takes text) and there is always a focus window, so it would not crash there.
+  Not proven either way on the phone.
+- Not possible here: Qt 6.10 (download.qt.io is blocked from this session; Ubuntu has 6.4), an Android emulator (no
+  KVM, and the APK is arm64), the APK itself (artifact downloads are blocked).
+
+What still differs between the copy and the phone: Qt 6.10 against 6.4, Android's platform code (touch, keyboard,
+windows, colour scheme: setColorScheme(Dark) only runs on Qt 6.8 and later), the Release build flags.
+
+So the next build has to say where it crashes. Added (ui/scrimblecrashlog.*, phones only):
+- On SIGSEGV, SIGBUS, SIGFPE, SIGILL or SIGABRT, Scrimble writes scrimble_crash.txt in its home folder: the signal and
+  address, the failing instruction and its caller from the processor registers (arm64 pc and lr), the call stack
+  (_Unwind_Backtrace, each frame as library + offset and the nearest exported function name, from dladdr), the last 40
+  touches and notes, and the last 40 Qt/Scribus messages ("OpenType support missing" lines are skipped: hundreds of
+  them come at start-up). Its own alternate signal stack, so a stack overflow is caught too. Then Scribus's own crash
+  handler runs as before (its message and emergency save).
+- Each finger press is noted: where, on which widget (class and object name), how many fingers
+  (ScrimbleWindowKeeper, which already sees every window's touches).
+- At the next start, once the main window is up and no other window is open, a full-screen window shows the report
+  with Copy and Close (large light text on grey, like the scale box). The file is kept as scrimble_crash.txt.previous.
+- Installed in main_nix.cpp right after Scribus's initCrashHandler().
+
+Checked (desktop copy): a SIGSEGV sent to the running copy wrote the report (registers, 13 frames with names, touches,
+messages); the next start showed it with Copy and Close. A real fault inside Scribus code was not tried. Not built for
+Android: whether NDK's unwinder gets through the signal frame on arm64 is only known from its documentation; the pc and
+lr lines are there in case it does not.
+
+Next: the owner builds and installs; after the next crash, opening Scrimble again shows the report; its text (Copy, then
+paste) or a screenshot says where the crash is. Also worth asking: whether a "Scrimble crashes due to Signal #N" message
+appears (Scribus's own handler shows one), and where the touch was.
+
+No change to what the app does otherwise. Nothing commented out.

@@ -23,6 +23,8 @@ for which a new license (GPL+exception) is in place.
 #include <QTouchEvent>
 #include <QWindow>
 
+#include "ui/scrimblecrashlog.h" // 2026-12-25
+
 namespace
 {
 	const int gripSize = 26;          // Krimble's size
@@ -294,7 +296,21 @@ bool ScrimbleWindowKeeper::eventFilter(QObject* watched, QEvent* event)
 			if (watched->isWindowType())
 			{
 				if (event->type() == QEvent::TouchBegin)
+				{
 					m_swallow = false;
+					// 2026-12-25: for the crash report, what each finger press landed on.
+					const auto* touch = static_cast<QTouchEvent*>(event);
+					if (!touch->points().isEmpty())
+					{
+						const QPointF at = touch->points().first().globalPosition();
+						const QWidget* under = QApplication::widgetAt(at.toPoint());
+						ScrimbleCrashLog::note(QString("touch at %1,%2 on %3 %4 (%5 fingers)")
+							.arg(qRound(at.x())).arg(qRound(at.y()))
+							.arg(under ? QString::fromLatin1(under->metaObject()->className()) : QString("nothing"),
+								 under ? under->objectName() : QString())
+							.arg(touch->points().size()));
+					}
+				}
 				return handleTouch(static_cast<QWindow*>(watched), static_cast<QTouchEvent*>(event));
 			}
 			break;

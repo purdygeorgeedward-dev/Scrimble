@@ -1,6 +1,6 @@
 # Developer handoff: Scribus Android port (branch android-port)
 
-Last updated: 2026-12-25, 6:50 AM MST (InDesign menu and tool names, not built). Previous: 2026-12-25, 6:30 AM MST (build 11, version 0.1.0-alpha.4, passed; release branch release-0.1.0-alpha.4 pushed; release is the owner's to post; see docs/releases/v0.1.0-alpha.4.md). Previous: 2026-12-24, 10:40 PM MST (version 0.1.0-alpha.4, build asked for). Previous: 2026-12-24, 10:12 PM MST (InDesign list items 51-60, not built). Previous: 2026-12-24, 7:38 PM MST (InDesign list items 41-50, not built). Previous: 2026-12-24, 5:16 PM MST (InDesign list items 31-40, not built). Previous: 2026-12-24, 4:42 PM MST (sizing handles, two-finger move, interface scale at start-up, crash fix, not built). Previous: 2026-12-24, 3:40 PM MST (text importer load failures fixed, not built). Previous: 2026-12-24, 3:03 PM MST (InDesign interface list, items 21-30, and Krimble icon sizing, not built). Previous: 2026-12-24, 2:38 PM MST (items 11-20 and Adobe theme). Previous: 2026-12-24, 2:02 PM MST (items 1-10). Previous: 2026-12-24, 12:50 PM MST (Krimble icons, not built). Previous: 2026-12-24, 6:45 AM MST (banner splash, version 0.1.0-alpha.3, build asked for). Previous: 2026-12-23, 11:05 AM MST. Previous update: 2026-12-21, 3:54 PM MST.
+Last updated: 2026-12-25, 11:05 AM MST (crash on every touch: not found; crash report on phones added, not built). Previous: 2026-12-25, 6:50 AM MST (InDesign menu and tool names, not built). Previous: 2026-12-25, 6:30 AM MST (build 11, version 0.1.0-alpha.4, passed; release branch release-0.1.0-alpha.4 pushed; release is the owner's to post; see docs/releases/v0.1.0-alpha.4.md). Previous: 2026-12-24, 10:40 PM MST (version 0.1.0-alpha.4, build asked for). Previous: 2026-12-24, 10:12 PM MST (InDesign list items 51-60, not built). Previous: 2026-12-24, 7:38 PM MST (InDesign list items 41-50, not built). Previous: 2026-12-24, 5:16 PM MST (InDesign list items 31-40, not built). Previous: 2026-12-24, 4:42 PM MST (sizing handles, two-finger move, interface scale at start-up, crash fix, not built). Previous: 2026-12-24, 3:40 PM MST (text importer load failures fixed, not built). Previous: 2026-12-24, 3:03 PM MST (InDesign interface list, items 21-30, and Krimble icon sizing, not built). Previous: 2026-12-24, 2:38 PM MST (items 11-20 and Adobe theme). Previous: 2026-12-24, 2:02 PM MST (items 1-10). Previous: 2026-12-24, 12:50 PM MST (Krimble icons, not built). Previous: 2026-12-24, 6:45 AM MST (banner splash, version 0.1.0-alpha.3, build asked for). Previous: 2026-12-23, 11:05 AM MST. Previous update: 2026-12-21, 3:54 PM MST.
 
 ## Dev log
 docs/DEVELOPER_LOG.md, started 2026-12-24. Owner: "Keep detailed thorough notes in the dev log." Add a dated entry there
@@ -12,6 +12,16 @@ what is already in the app as well as new work. Check names against Adobe's curr
 
 Dec 25: menus, commands, tool names and "parent page" wording were matched (not built; table, sources and what is still
 unlike InDesign in DEVELOPER_LOG.md, "6:30 AM - 6:50 AM" entry). New names go in actionmanager.cpp's Scrimble block.
+
+## Dec 25: crash on every touch (build 11), crash report (pushed, not built)
+- Owner: "It crashes every time I touch it." / "Not the scale box." Not reproduced on the desktop copy with real touch
+  events (about 1,500), the Android-only code switched on, and window resizes. Detail: DEVELOPER_LOG.md, "9:50 AM" entry.
+- New ui/scrimblecrashlog.* (phones only, installed in main_nix.cpp after initCrashHandler): a crash writes
+  $HOME/scrimble_crash.txt (signal, pc/lr, call stack as library + offset + nearest exported name, last 40 touches and
+  notes, last 40 messages), then Scribus's handler runs as before. Next start shows it full screen with Copy; the file
+  becomes scrimble_crash.txt.previous. ScrimbleCrashLog::note() adds a line; every finger press is noted by
+  ScrimbleWindowKeeper.
+- Next: owner's report after the next build, then the real fix.
 
 ## Goal
 Real Scribus running on Android phones, then an InDesign-style layout: menu bar, toolbox, docked/floating panels,
