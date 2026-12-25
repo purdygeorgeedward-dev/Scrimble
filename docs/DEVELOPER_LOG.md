@@ -396,3 +396,15 @@ Asked: "Make sure to use the correct terminology and menu item names used in Ado
 - He was told: menu items and terms get checked against InDesign's own names, including what is already in the app.
 - The work belongs to the InDesign list work, and the ask was passed to it.
 - State when this was written (Dec 25, 6:00 AM): no check of the existing names is recorded in the repo yet.
+
+## 2026-12-25
+
+### 6:00 AM - 6:30 AM: build 11 (version 0.1.0-alpha.4)
+
+- Build 11, first attempt (commit 8472e25): every C++ file compiled. "Make the APK" failed: Gradle got HTTP 429 Too
+  Many Requests from repo.maven.apache.org.
+- Re-ran the failed job, no code change. Passed at 6:25 AM. APK 138,367,297 bytes, versionCode 11, saved debug key
+  restored from cache (the same key build 10 restored).
+- Release branch release-0.1.0-alpha.4 pushed at 8472e25. Build details added to docs/releases/v0.1.0-alpha.4.md.
+- Not done: the APK has not been installed on a phone. The release itself is the owner's to post. The InDesign name
+  check (10:41 PM entry) is not part of this build.
