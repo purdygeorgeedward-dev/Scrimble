@@ -29,7 +29,8 @@ CopyPageToMasterPageDialog::CopyPageToMasterPageDialog(int existingMasterNamesCo
 			b->setText(CommonStrings::tr_Cancel);
 	}
 
-	nameLineEdit->setText( tr("New Master Page %1").arg(existingMasterNamesCount));
+	// nameLineEdit->setText( tr("New Master Page %1").arg(existingMasterNamesCount));  // SCRIMBLE 2026-12-25: InDesign says parent page
+	nameLineEdit->setText( tr("New Parent %1").arg(existingMasterNamesCount));
 	if (currentLocation==-1)
 		pagePositionComboBox->hide();
 	else

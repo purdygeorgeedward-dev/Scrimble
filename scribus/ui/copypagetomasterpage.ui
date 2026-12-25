@@ -14,7 +14,8 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Convert Page to Master Page</string>
+   <!-- SCRIMBLE 2026-12-25, was: <string>Convert Page to Master Page</string> -->
+   <string>Save As Parent</string>
   </property>
   <layout class="QVBoxLayout">
    <property name="leftMargin">
@@ -49,7 +50,8 @@
    <item>
     <widget class="QCheckBox" name="copyMasterItemsCheckBox">
      <property name="text">
-      <string>Copy Applied Master Page Items</string>
+      <!-- SCRIMBLE 2026-12-25, was: <string>Copy Applied Master Page Items</string> -->
+      <string>Copy Applied Parent Page Items</string>
      </property>
     </widget>
    </item>

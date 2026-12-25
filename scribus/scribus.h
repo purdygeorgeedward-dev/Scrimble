@@ -385,6 +385,8 @@ public slots:
 	void scrimblePlaceImages();
 	/// SCRIMBLE 2026-12-24: File > Package, the summary window first.
 	void scrimblePackage();
+	void scrimbleInDesignMenus(); // SCRIMBLE 2026-12-25
+	void scrimblePluginNames();
 	void slotGetContent2(); // kk2006
 	void slotGetClipboardImage();
 	void toogleInlineState();

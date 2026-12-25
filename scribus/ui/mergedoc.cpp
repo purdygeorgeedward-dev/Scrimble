@@ -35,7 +35,8 @@ MergeDoc::MergeDoc(QWidget* parent, bool importMasterPages, int targetDocPageCou
 {
 	masterPages = importMasterPages;
 	setModal(true);
-	setWindowTitle((masterPages) ? tr("Import Master Page") : tr( "Import Page(s)" ));
+	// setWindowTitle((masterPages) ? tr("Import Master Page") : tr( "Import Page(s)" ));  // SCRIMBLE 2026-12-25: InDesign says parent page
+	setWindowTitle((masterPages) ? tr("Import Parent Page") : tr( "Import Page(s)" ));
 	setWindowIcon(IconManager::instance().loadIcon("app-icon"));
 
 	dialogLayout = new QVBoxLayout(this);
@@ -58,7 +59,8 @@ MergeDoc::MergeDoc(QWidget* parent, bool importMasterPages, int targetDocPageCou
 
 	if (masterPages)
 	{
-		importPageLabel->setText( tr("&Import Master Page:") );
+		// importPageLabel->setText( tr("&Import Master Page:") );  // SCRIMBLE 2026-12-25: InDesign says parent page
+		importPageLabel->setText( tr("&Import Parent Page:") );
 		masterPageNameData = new QListWidget(this);
 		masterPageNameData->setEnabled(false);
 		masterPageNameData->setSelectionMode(QAbstractItemView::ExtendedSelection);

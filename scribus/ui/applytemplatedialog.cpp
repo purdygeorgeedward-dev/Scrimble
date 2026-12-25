@@ -49,7 +49,8 @@ enum {
 ApplyMasterPageDialog::ApplyMasterPageDialog( QWidget* parent ) : QDialog( parent )
 {
 	setModal(true);
-	setWindowTitle( tr( "Apply Master Page" ));
+	// setWindowTitle( tr( "Apply Master Page" ));  // SCRIMBLE 2026-12-25: InDesign says parent page
+	setWindowTitle( tr( "Apply Parent" ));
 	setWindowIcon(IconManager::instance().loadIcon("app-icon"));
 	ApplyMasterPageDialogLayout = new QVBoxLayout(this);
 	ApplyMasterPageDialogLayout->setContentsMargins(9, 9, 9, 9);
@@ -252,8 +253,10 @@ void ApplyMasterPageDialog::changeEvent(QEvent *e)
 
 void ApplyMasterPageDialog::languageChange()
 {
-	setWindowTitle( tr( "Apply Master Page" ) );
-	masterPageLabel->setText( tr( "&Master Page:" ) );
+	// setWindowTitle( tr( "Apply Master Page" ) );  // SCRIMBLE 2026-12-25: InDesign says parent page
+	setWindowTitle( tr( "Apply Parent" ) );
+	// masterPageLabel->setText( tr( "&Master Page:" ) );  // SCRIMBLE 2026-12-25: InDesign says parent page
+	masterPageLabel->setText( tr( "&Parent:" ) );
 	applyToPageButtonGroup->setTitle( tr( "Apply to" ) );
 	currentPageRadioButton->setText( tr( "Current &Page" ) );
 	currentPageRadioButton->setShortcut( QKeySequence( tr( "Alt+P" ) ) );
@@ -265,6 +268,7 @@ void ApplyMasterPageDialog::languageChange()
 	allPagesRadioButton->setShortcut( QKeySequence( tr( "Alt+A" ) ) );
 	useRangeCheckBox->setText( tr( "&Within Range" ) );
 	useRangeCheckBox->setShortcut( QKeySequence( tr( "Alt+W" ) ) );
-	useRangeCheckBox->setToolTip( "<qt>" + tr( "Apply the selected master page to even, odd or all pages within the following range") + "</qt>" );
+	// useRangeCheckBox->setToolTip( "<qt>" + tr( "Apply the selected master page to even, odd or all pages within the following range") + "</qt>" );  // SCRIMBLE 2026-12-25: InDesign says parent page
+	useRangeCheckBox->setToolTip( "<qt>" + tr( "Apply the selected parent page to even, odd or all pages within the following range") + "</qt>" );
 	toPageLabel->setText( tr( "to" ) );
 }

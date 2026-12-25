@@ -1634,7 +1634,8 @@ int PSLib::createPS(const QString& outputFileName)
 		{
 			QStringList barNames, barTexts;
 			barNames << "EMP" << "EP";
-			barTexts << tr("Processing Master Page:") << tr("Exporting Page:");
+			// barTexts << tr("Processing Master Page:") << tr("Exporting Page:");  // SCRIMBLE 2026-12-25: InDesign says parent page
+			barTexts << tr("Processing Parent Page:") << tr("Exporting Page:");
 			QList<bool> barsNumeric;
 			barsNumeric << true << true;
 			progressDialog->addExtraProgressBars(barNames, barTexts, barsNumeric);

@@ -200,7 +200,8 @@ void ScrimbleStatusItems::changeEvent(QEvent* e)
 void ScrimbleStatusItems::languageChange()
 {
 	m_preflightButton->setToolTip(tr("Live preflight with the document's current profile. Tap to open the Preflight Verifier."));
-	m_parentPageLabel->setToolTip(tr("Parent (master) page of the current page"));
+	// m_parentPageLabel->setToolTip(tr("Parent (master) page of the current page"));  // SCRIMBLE 2026-12-25: InDesign says parent page
+	m_parentPageLabel->setToolTip(tr("Parent page of the current page"));
 	m_profileLabel->setToolTip(tr("Preflight profile")); // SCRIMBLE 2026-12-24
 	updateProfile();
 	showResult(m_problems);

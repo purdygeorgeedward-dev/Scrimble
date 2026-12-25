@@ -172,11 +172,13 @@ void PagePalette_MasterPages::deleteMasterPage()
 			for (int i=0; i < m_doc->DocPages.count(); ++i )
 			{
 				if (m_doc->DocPages[i]->masterPageName() == m_currentPage)
-					extraWarn = tr("This master page is used at least once in the document.");
+					// extraWarn = tr("This master page is used at least once in the document.");  // SCRIMBLE 2026-12-25: InDesign says parent page
+					extraWarn = tr("This parent page is used at least once in the document.");
 			}
 			int exit = ScMessageBox::warning(this,
 										CommonStrings::trWarning,
-										tr("Do you really want to delete master page \"%1\"?").arg(m_currentPage)+"\n"+extraWarn,
+										// tr("Do you really want to delete master page \"%1\"?").arg(m_currentPage)+"\n"+extraWarn,  // SCRIMBLE 2026-12-25: InDesign says parent page
+										tr("Do you really want to delete parent page \"%1\"?").arg(m_currentPage)+"\n"+extraWarn,
 										QMessageBox::Yes | QMessageBox::YesToAll | QMessageBox::No | QMessageBox::Cancel,
 										QMessageBox::NoButton,	// GUI default
 										QMessageBox::YesToAll);	// batch default
@@ -209,7 +211,8 @@ void PagePalette_MasterPages::deleteMasterPage()
 void PagePalette_MasterPages::duplicateMasterPage()
 {
 	QString name = getUniqueName(m_currentPage, m_doc->MasterNames);
-	QScopedPointer<NewTm> dia(new NewTm(this, tr("&Name:"), tr("New Master Page"), m_doc, name));
+	// QScopedPointer<NewTm> dia(new NewTm(this, tr("&Name:"), tr("New Master Page"), m_doc, name));  // SCRIMBLE 2026-12-25: InDesign says parent page
+	QScopedPointer<NewTm> dia(new NewTm(this, tr("&Name:"), tr("New Parent"), m_doc, name));
 	if (!dia->exec())
 		return;
 
@@ -318,7 +321,9 @@ void PagePalette_MasterPages::newMasterPage()
 {
 	int nr = m_doc->Pages->count();
 
-	QScopedPointer<NewTm> dia(new NewTm(this, tr("Name:"), tr("New Master Page"), m_doc, tr("New Master Page %1").arg(nr)));
+	// // QScopedPointer<NewTm> dia(new NewTm(this, tr("Name:"), tr("New Master Page"), m_doc, tr("New Master Page %1").arg(nr)));  // SCRIMBLE 2026-12-25: InDesign says parent page  // SCRIMBLE 2026-12-25: InDesign says parent page
+	// QScopedPointer<NewTm> dia(new NewTm(this, tr("Name:"), tr("New Parent"), m_doc, tr("New Parent %1").arg(nr)));  // SCRIMBLE 2026-12-25: InDesign says parent page
+	QScopedPointer<NewTm> dia(new NewTm(this, tr("Name:"), tr("New Parent"), m_doc, tr("New Parent %1").arg(nr)));
 	if (!dia->exec())
 		return;
 
@@ -405,7 +410,8 @@ void PagePalette_MasterPages::importPage()
 	qApp->restoreOverrideCursor();
 
 	if (loadFailed)
-		ScMessageBox::warning(this, CommonStrings::trWarning, tr("Could not complete the master page import. Some master pages may be incomplete."));
+		// ScMessageBox::warning(this, CommonStrings::trWarning, tr("Could not complete the master page import. Some master pages may be incomplete."));  // SCRIMBLE 2026-12-25: InDesign says parent page
+		ScMessageBox::warning(this, CommonStrings::trWarning, tr("Could not complete the parent page import. Some parent pages may be incomplete."));
 }
 
 void PagePalette_MasterPages::selectMasterPage(QListWidgetItem *item)

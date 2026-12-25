@@ -69,14 +69,16 @@
        <item>
         <widget class="QLabel" name="masterPageLabel">
          <property name="text">
-          <string>Available Master Pages:</string>
+          <!-- SCRIMBLE 2026-12-25, was: <string>Available Master Pages:</string> -->
+          <string>Available Parent Pages:</string>
          </property>
         </widget>
        </item>
        <item>
         <widget class="SeList" name="masterPageList">
          <property name="toolTip">
-          <string>&lt;qt&gt;List of master pages in the document. Master page names may be dragged onto the page view below to apply master pages, or onto the empty space between pages to create new pages.&lt;/qt&gt;</string>
+          <!-- SCRIMBLE 2026-12-25, was: <string>&lt;qt&gt;List of master pages in the document. Master page names may be dragged onto the page view below to apply master pages, or onto the empty space between pages to create new pages.&lt;/qt&gt;</string> -->
+          <string>&lt;qt&gt;List of parent pages in the document. Parent page names may be dragged onto the page view below to apply parent pages, or onto the empty space between pages to create new pages.&lt;/qt&gt;</string>
          </property>
          <property name="iconSize">
           <size>
@@ -201,7 +203,8 @@
             </size>
            </property>
            <property name="toolTip">
-            <string>&lt;qt&gt;Drag pages or master pages onto the trash to delete them&lt;/qt&gt;</string>
+            <!-- SCRIMBLE 2026-12-25, was: <string>&lt;qt&gt;Drag pages or master pages onto the trash to delete them&lt;/qt&gt;</string> -->
+            <string>&lt;qt&gt;Drag pages or parent pages onto the trash to delete them&lt;/qt&gt;</string>
            </property>
            <property name="text">
             <string/>

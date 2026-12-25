@@ -474,6 +474,7 @@ int ScribusMainWindow::initScMW(bool primaryMainWindow)
 	if (primaryMainWindow)
 		ScCore->setSplashStatus( tr("Initializing Story Editor") );
 	storyEditor = new StoryEditor(this);
+	scrimblePluginNames(); // SCRIMBLE 2026-12-25: the story editor reloads the plugins' texts
 
 	if (primaryMainWindow)
 		ScCore->setSplashStatus( tr("Initializing Languages") );
@@ -721,6 +722,9 @@ void ScribusMainWindow::initToolBars()
 		connect(scrActions["tableScrimbleFromText"], &QAction::triggered, this, [this]() { ScrimbleTables::convertTextToTable(this); });
 		// SCRIMBLE 2026-12-24 (list item 56)
 		connect(scrActions["editScrimbleFindFont"], &QAction::triggered, this, [this]() { ScrimbleDocDialogs::findFont(this); });
+		// SCRIMBLE 2026-12-25: InDesign's Object > Transform > Scale... and Shear... (the same windows as the tools).
+		connect(scrActions["itemScrimbleScale"], &QAction::triggered, this, [this]() { ScrimbleDocDialogs::scale(this); });
+		connect(scrActions["itemScrimbleShear"], &QAction::triggered, this, [this]() { ScrimbleDocDialogs::shear(this); });
 		// SCRIMBLE 2026-12-24 (InDesign list items 38-40)
 		connect(scrActions["editScrimbleMarginsColumns"], &QAction::triggered, this, [this]() { ScrimbleDialogs::marginsAndColumns(this); });
 		connect(scrActions["itemScrimbleTextFrameOptions"], &QAction::triggered, this, [this]() { ScrimbleDialogs::textFrameOptions(this); });
@@ -1603,8 +1607,10 @@ void ScribusMainWindow::initMenuBar()
 			scrMenuMgr->addMenuItemString(name, "ScrimbleType");
 
 		// SCRIMBLE 2026-12-24 (list item 58): InDesign's Object > Transform > Scale and Shear.
-		scrMenuMgr->addMenuItemString("scrimbleScaleTool", "DuplicateTransform");
-		scrMenuMgr->addMenuItemString("scrimbleShearTool", "DuplicateTransform");
+		// scrMenuMgr->addMenuItemString("scrimbleScaleTool", "DuplicateTransform");  // 2026-12-25: InDesign calls
+		// scrMenuMgr->addMenuItemString("scrimbleShearTool", "DuplicateTransform");  // them Scale... and Shear...
+		scrMenuMgr->addMenuItemString("itemScrimbleScale", "DuplicateTransform");
+		scrMenuMgr->addMenuItemString("itemScrimbleShear", "DuplicateTransform");
 
 		// Object: Scribus's Insert menu becomes its first submenu.
 		scrMenuMgr->setText("Item", tr("&Object"));
@@ -1615,7 +1621,81 @@ void ScribusMainWindow::initMenuBar()
 		scrMenuMgr->setText("Windows", tr("&Window"));
 		scrMenuMgr->setText("Extras", tr("&Utilities"));
 		scrMenuMgr->removeMenuItemString("extrasManageImages", "Extras");
+
+		scrimbleInDesignMenus();
 	}
+}
+
+// SCRIMBLE 2026-12-25: InDesign's menu names, and its places for the commands Scribus keeps elsewhere.
+void ScribusMainWindow::scrimbleInDesignMenus()
+{
+	// Edit: Duplicate and Step and Repeat are InDesign's Edit commands, and Preferences is in Edit on Windows.
+	scrMenuMgr->removeMenuItemString("itemDuplicate", "DuplicateTransform");
+	scrMenuMgr->removeMenuItemString("itemMulDuplicate", "DuplicateTransform");
+	scrMenuMgr->addMenuItemStringAfter("itemDuplicate", "itemDelete", "Edit");
+	scrMenuMgr->addMenuItemStringAfter("itemMulDuplicate", "itemDuplicate", "Edit");
+	scrMenuMgr->removeMenuItemString("filePreferences", "File");
+	scrMenuMgr->addMenuItemString("SEPARATOR", "Edit");
+	scrMenuMgr->addMenuItemString("filePreferences", "Edit");
+
+	// View > Grids & Guides holds the snapping commands.
+	scrMenuMgr->addMenuItemString("SEPARATOR", "ViewGrids");
+	for (const char* name : { "viewSnapToGrid", "viewSnapToGuides", "viewSnapToItems" })
+	{
+		scrMenuMgr->removeMenuItemString(name, "Page");
+		scrMenuMgr->addMenuItemString(name, "ViewGrids");
+	}
+
+	// Type > Create Outlines.
+	scrMenuMgr->addMenuItemStringAfter("itemConvertToOutlines", "editScrimbleFindFont", "ScrimbleType");
+
+	// Object, in InDesign's order: Transform, Arrange, Group and Lock, Text Frame Options, Fitting, then the rest.
+	const QStringList objectMenu = {
+		"Insert", "SEPARATOR",
+		"DuplicateTransform", "ItemLevel", "SEPARATOR",
+		"itemGroup", "itemUngroup", "itemGroupAdjust", "itemLock", "itemLockSize", "itemLockAspectRatio", "SEPARATOR",
+		"itemScrimbleTextFrameOptions", "Adjust", "SEPARATOR",
+		"ItemConvertTo", "ItemPathOps", "Image", "ItemPDFOptions", "SEPARATOR",
+		"ItemLayer", "SendTo", "Weld", "SEPARATOR",
+		"itemAttributes" };
+	while (scrMenuMgr->removeMenuItemString("SEPARATOR", "Item")) {}
+	scrMenuMgr->removeMenuItemString("Grouping", "Item");
+	scrMenuMgr->removeMenuItemString("Locking", "Item");
+	for (const QString& name : objectMenu)
+		scrMenuMgr->removeMenuItemString(name, "Item");
+	for (const QString& name : objectMenu)
+		scrMenuMgr->addMenuItemString(name, "Item");
+	const QStringList arrange = { "itemRaiseToTop", "itemRaise", "itemLower", "itemLowerToBottom" };
+	for (const QString& name : arrange)
+		scrMenuMgr->removeMenuItemString(name, "ItemLevel");
+	for (const QString& name : arrange)
+		scrMenuMgr->addMenuItemString(name, "ItemLevel");
+
+	scrMenuMgr->setText("DuplicateTransform", tr("Transform"));
+	scrMenuMgr->setText("ItemLevel", tr("Arrange"));
+	scrMenuMgr->setText("Adjust", tr("Fitting"));
+	scrMenuMgr->setText("ItemPathOps", tr("Paths"));
+	scrMenuMgr->setText("ItemPreviewSettings", tr("Display Performance"));
+	scrMenuMgr->setText("ItemPDFOptions", tr("Interactive"));
+	scrMenuMgr->setText("TextFeatures", tr("Text Formatting"));
+	scrMenuMgr->setText("TextTransformation", tr("Change Case"));
+	scrMenuMgr->setText("TextLinking", tr("Text Threads"));
+	scrMenuMgr->setText("InsertChar", tr("Insert Special Character"));
+	scrMenuMgr->setText("InsertQuote", tr("Quotation Marks"));
+	scrMenuMgr->setText("InsertSpace", tr("Insert White Space && Breaks"));
+	scrMenuMgr->setText("ViewGrids", tr("Grids && Guides"));
+	scrMenuMgr->setText("InsertMark", tr("Insert Mark"));
+}
+
+// Commands added by plugins carry the plugin's own wording, set again whenever the plugins reload their texts.
+void ScribusMainWindow::scrimblePluginNames()
+{
+	if (!ScrimbleWorkspace::isEnabled())
+		return;
+	if (ScrAction* action = scrActions.value("PathFinder"))
+		action->setTexts(tr("Pathfinder..."));
+	if (ScrAction* action = scrActions.value("PathConnect"))
+		action->setTexts(tr("Join..."));
 }
 
 void ScribusMainWindow::createMenuBar()
@@ -9200,6 +9280,7 @@ void ScribusMainWindow::languageChange()
 	{
 		actionManager->languageChange();
 		ScCore->pluginManager->languageChange();
+		scrimblePluginNames(); // SCRIMBLE 2026-12-25
 		initKeyboardShortcuts();
 	}
 	//Update menu texts

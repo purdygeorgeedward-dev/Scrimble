@@ -103,11 +103,13 @@ void PagePalette_Pages::deleteMasterPage(const QString &tmp)
 	for (int i = 0; i < currView->m_doc->DocPages.count(); ++i)
 	{
 		if (currView->m_doc->DocPages[i]->masterPageName() == tmp)
-			extraWarn = tr("This master page is used at least once in the document.");
+			// extraWarn = tr("This master page is used at least once in the document.");  // SCRIMBLE 2026-12-25: InDesign says parent page
+			extraWarn = tr("This parent page is used at least once in the document.");
 	}
 	int exit = ScMessageBox::warning(this,
 									 CommonStrings::trWarning,
-									 tr("Do you really want to delete this master page?") + "\n"
+									 // tr("Do you really want to delete this master page?") + "\n"  // SCRIMBLE 2026-12-25: InDesign says parent page
+									 tr("Do you really want to delete this parent page?") + "\n"
 									 + extraWarn,
 									 QMessageBox::Yes | QMessageBox::No,
 									 QMessageBox::NoButton, // GUI default

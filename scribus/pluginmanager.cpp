@@ -32,6 +32,7 @@ for which a new license (GPL+exception) is in place.
 #include "scpaths.h"
 #include "commonstrings.h"
 #include "ui/storyeditor.h"
+#include "ui/scrimbleworkspace.h" // SCRIMBLE 2026-12-25
 
 #ifdef HAVE_DLFCN_H
 #include <dlfcn.h>
@@ -314,6 +315,12 @@ bool PluginManager::setupPluginActions(ScribusMainWindow *mw)
 		assert(plugin);
 
 		ScActionPlugin::ActionInfo ai(plugin->actionInfo());
+		// SCRIMBLE 2026-12-25: InDesign has spelling in the Edit menu (Edit > Spelling > Check Spelling).
+		if (ai.name == "HunspellPlugin" && ScrimbleWorkspace::isEnabled())
+		{
+			ai.menu = "Edit";
+			ai.menuAfterName = "editDeselectAll";
+		}
 		ScrAction* action = new ScrAction(ScrAction::ActionDLL, ai.iconPath1, ai.iconPath2, ai.text, ai.keySequence, mw);
 		Q_CHECK_PTR(action);
 		action->setStatusTip(ai.helpText);

@@ -590,7 +590,8 @@ PDFLibCore::PDFLibCore(ScribusDoc & docu, const PDFOptions& options)
 		Q_CHECK_PTR(progressDialog);
 		QStringList barNames, barTexts;
 		barNames << "EMP" << "EP" << "ECPI";
-		barTexts << tr("Exporting Master Page:") << tr("Exporting Page:") << tr("Exporting Items on Current Page:");
+		// barTexts << tr("Exporting Master Page:") << tr("Exporting Page:") << tr("Exporting Items on Current Page:");  // SCRIMBLE 2026-12-25: InDesign says parent page
+		barTexts << tr("Exporting Parent Page:") << tr("Exporting Page:") << tr("Exporting Items on Current Page:");
 		QList<bool> barsNumeric;
 		barsNumeric << true << true << false;
 		progressDialog->addExtraProgressBars(barNames, barTexts, barsNumeric);

@@ -408,3 +408,56 @@ Asked: "Make sure to use the correct terminology and menu item names used in Ado
 - Release branch release-0.1.0-alpha.4 pushed at 8472e25. Build details added to docs/releases/v0.1.0-alpha.4.md.
 - Not done: the APK has not been installed on a phone. The release itself is the owner's to post. The InDesign name
   check (10:41 PM entry) is not part of this build.
+
+### 6:30 AM - 6:50 AM: InDesign's menu, command and tool names
+
+Asked (Dec 24, 10:41 PM): "Make sure to use the correct terminology and menu item names used in Adobe InDesign."
+All changes are in the Scrimble workspace only, except the "parent page" wording, which is in the windows themselves.
+Where: actionmanager.cpp languageChange (names), scribus.cpp scrimbleInDesignMenus() and scrimblePluginNames()
+(menu titles and places), pluginmanager.cpp (spelling into Edit), the parent page windows.
+
+Sources. Adobe's help pages came back without their article text, so most names were checked against published command
+lists instead:
+- https://redokun.com/blog/indesign-shortcuts and https://redokun.com/blog/indesign-parent-pages
+- https://training-nyc.com/legacy/indesign_cs6_all_keyboard_shortcuts_sheet.pdf (CS6)
+- https://creativepro.com/parent-pages-indesign/
+- https://openlab.citytech.cuny.edu/arch1112fa21/files/2020/08/InDesign-reference-guide.pdf and SMU's beginner handout
+Not found word for word in any of them, so less certain: Left Justify, Justify All Lines, Select All Frames in Thread,
+Last Page Number, Clear Character/Paragraph Overrides, Update Link, Join, Interactive, Revert, Move Pages.
+
+Changed (old -> new):
+- File: New -> New Document; Revert to Saved -> Revert; Create PDF -> Export PDF.
+- Edit: Paste Plain Text -> Paste without Formatting; Delete -> Clear; Duplicate and Multiple Duplicate (now Step and
+  Repeat) moved here from Object; Check Spelling moved here from Layout > Utilities; Preferences moved here from File.
+- Layout: Insert/Import/Delete/Move -> Insert/Import/Delete/Move Pages; Copy -> Duplicate Pages; Apply Master Page ->
+  Apply Parent to Pages; Convert to Master Page -> Save As Parent; Manage Guides -> Create Guides; Manage Page
+  Properties -> Page Properties; Generate Table of Contents -> Update Table of Contents and Index. Snap commands moved
+  to View > Grids & Guides.
+- Type: Text Transformation -> Change Case (Capitalize -> Title Case); Text Frame Links -> Text Threads (Thread /
+  Unthread Text Frames); Text Features -> Text Formatting (Align Left/Center/Right, Left Justify, Justify All Lines,
+  Strikethrough, Clear ... Overrides); Glyph -> Glyphs; Character -> Insert Special Character; Quote -> Quotation Marks;
+  Spaces & Breaks -> Insert White Space & Breaks; InDesign's names for the characters; Sample Text -> Fill with
+  Placeholder Text; Create Outlines added.
+- Object: order now Transform, Arrange, Group, Lock, Text Frame Options, Fitting, then the rest. Duplicate/Transform ->
+  Transform (Scale..., Shear...); Level -> Arrange (Bring to Front, Bring Forward, Send Backward, Send to Back);
+  Grouping and Locking submenus removed (commands are direct); Adjust -> Fitting; Shape & Paths -> Paths (Make /
+  Release Compound Path, Pathfinder, Join); Preview Settings -> Display Performance; PDF Options -> Interactive;
+  Update Image -> Update Link.
+- View: Fit to Height -> Fit Page in Window; 100% -> Actual Size; Show Text Chain -> Show Text Threads; Show Control
+  Characters -> Show Hidden Characters; Show Frames -> Show Frame Edges; Show Grid -> Show Document Grid.
+- Window: Toggle Palettes -> Show/Hide All Panels; Measurements -> Measure Tool.
+- Tools: Select Item -> Selection Tool, and InDesign's names for Type, Line, Pen, Pencil, Rectangle Frame, Rectangle,
+  Polygon, Rotate, Eyedropper, Zoom.
+- Windows: "master page" -> "parent page" (Apply Parent, Save As Parent, Insert Pages, Pages panel, preflight, export).
+
+Still unlike InDesign (these are missing or differently built commands, not names):
+- File has Place Text and Place Image; InDesign has one Place. Export PDF sits beside an Export submenu; InDesign has
+  one File > Export.
+- No Object > Transform Again, Select, Hide / Show All, Unlock All on Spread, Effects, Corner Options; no Edit > Paste
+  Into / Paste in Place; no Layout > Pages, Table > Insert / Delete or Window panel submenus.
+- Scribus-only commands keep Scribus's names (Welding, Send to, Script menu, Short Words and so on).
+- Labels inside Scribus's own windows (Preferences, Document Setup, Print) were not gone through.
+- Check Spelling has no spelling dictionary in the app (only hyphenation ones), so it has nothing to check with.
+
+Tried in the desktop phone-sized copy: all menus listed from the running app; Object > Transform > Scale, Edit >
+Duplicate then undo, Layout > Apply Parent to Pages and Save As Parent opened. Not built for Android, not on a phone.

@@ -86,7 +86,8 @@ InsPage::InsPage( QWidget* parent, ScribusDoc* currentDoc, int currentPage, int 
 		}
 		if (m_doc->MasterNames.contains( CommonStrings::trMasterPageNormal))
 			setCurrentComboItem(pageData, CommonStrings::trMasterPageNormal);
-		masterPageLabel = new QLabel(tr("&Master Page:"), masterPageGroup);
+		// masterPageLabel = new QLabel(tr("&Master Page:"), masterPageGroup);  // SCRIMBLE 2026-12-25: InDesign says parent page
+		masterPageLabel = new QLabel(tr("&Parent Page:"), masterPageGroup);
 		masterPageLabel->setBuddy(pageData);
 		masterPageLayout->addWidget(masterPageLabel, 0, 0);
 		masterPageLayout->addWidget(pageData, 0, 1);
@@ -229,7 +230,8 @@ InsPage::InsPage( QWidget* parent, ScribusDoc* currentDoc, int currentPage, int 
 	prefsPageSizeName = psi.id;
 
 	dialogLayout->addWidget(masterPageGroup);
-	overrideMPSizingCheckBox = new QCheckBox( tr("Override Master Page Sizing"));
+	// overrideMPSizingCheckBox = new QCheckBox( tr("Override Master Page Sizing"));  // SCRIMBLE 2026-12-25: InDesign says parent page
+	overrideMPSizingCheckBox = new QCheckBox( tr("Override Parent Page Sizing"));
 	dialogLayout->addWidget(overrideMPSizingCheckBox);
 	dsGroupBox7 = new QGroupBox( this );
 	dsGroupBox7->setTitle( tr( "Page Size" ) );

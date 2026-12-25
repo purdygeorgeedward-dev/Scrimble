@@ -1047,7 +1047,8 @@ void ActionManager::initWindowsMenuActions()
 	for (const char* scrimbleName : { "editScrimbleMarginsColumns", "itemScrimbleTextFrameOptions",
 									  "viewScrimbleScreenNormal", "viewScrimbleScreenPreview", "viewScrimbleScreenBleed",
 									  "editScrimbleFindChange", "tableScrimbleFromText", // 2026-12-24: list items 47, 50
-									  "editScrimbleFindFont" }) // 2026-12-24: list item 56
+									  "editScrimbleFindFont", // 2026-12-24: list item 56
+									  "itemScrimbleScale", "itemScrimbleShear" }) // 2026-12-25: Object > Transform > Scale..., Shear...
 		scrActions->insert(scrimbleName, new ScrAction("", defaultKey(scrimbleName), mainWindow));
 	// SCRIMBLE 2026-12-24 (list items 48 and 49): the toolbox's extra tools are commands like any other, so they can
 	// have InDesign's keys. Their keys are put aside while text is typed (nonEditActionNames). Until then
@@ -1916,6 +1917,8 @@ void ActionManager::languageChange()
 	(*scrActions)["scrimbleScaleTool"]->setTexts( tr("Scale Tool"));
 	(*scrActions)["scrimbleShearTool"]->setTexts( tr("Shear Tool"));
 	(*scrActions)["scrimbleGapTool"]->setTexts( tr("Gap Tool"));
+	(*scrActions)["itemScrimbleScale"]->setTexts( tr("Scale...")); // SCRIMBLE 2026-12-25
+	(*scrActions)["itemScrimbleShear"]->setTexts( tr("Shear..."));
 	(*scrActions)["scrimbleDirectSelect"]->setTexts( tr("Direct Selection Tool"));
 
 	//Help Menu
@@ -2016,6 +2019,103 @@ void ActionManager::languageChange()
 		(*scrActions)["extrasManageImages"]->setTexts( tr("Lin&ks..."));
 		(*scrActions)["extrasGenerateTableOfContents"]->setTexts( tr("&Table of Contents and Index"));
 		(*scrActions)["toolsEditWithStoryEditor"]->setText( tr("Edit in Story Editor..."));
+
+		// SCRIMBLE 2026-12-25 (owner: "Make sure to use the correct terminology and menu item names used in Adobe
+		// InDesign"): the rest of the menus. Commands InDesign has no counterpart for keep their Scribus names.
+		const std::initializer_list<std::pair<const char*, QString>> inDesignNames = {
+			// File
+			{ "fileNew", tr("New Document...") },
+			{ "fileRevert", tr("Revert") },
+			{ "fileExportAsPDF", tr("Export PDF...") },
+			// Edit
+			{ "editPastePlainText", tr("Paste without Formatting") },
+			{ "itemDelete", tr("Clear") },
+			{ "itemMulDuplicate", tr("Step and Repeat...") },
+			// Layout
+			{ "pageInsert", tr("Insert Pages...") },
+			{ "pageImport", tr("Import Pages...") },
+			{ "pageDelete", tr("Delete Pages...") },
+			{ "pageCopy", tr("Duplicate Pages...") },
+			{ "pageMove", tr("Move Pages...") },
+			{ "pageApplyMasterPage", tr("Apply Parent to Pages...") },
+			{ "pageCopyToMasterPage", tr("Save As Parent...") },
+			{ "pageManageGuides", tr("Create Guides...") },
+			{ "pageManageProperties", tr("Page Properties...") },
+			{ "extrasGenerateTableOfContents", tr("Update Table of Contents and Index") },
+			// Type
+			{ "alignLeft", tr("Align Left") },
+			{ "alignCenter", tr("Align Center") },
+			{ "alignRight", tr("Align Right") },
+			{ "alignBlock", tr("Left Justify") },
+			{ "alignForced", tr("Justify All Lines") },
+			{ "typeEffectStrikeThrough", tr("Strikethrough") },
+			{ "styleClearDirectCharFormatting", tr("Clear Character Overrides") },
+			{ "styleClearDirectParagraphFormatting", tr("Clear Paragraph Overrides") },
+			{ "itemTextTransformCapitalize", tr("Title Case") },
+			{ "toolsLinkTextFrame", tr("Thread Text Frames") },
+			{ "toolsUnlinkTextFrame", tr("Unthread Text Frames") },
+			{ "toolsUnlinkTextFrameAndCutText", tr("Unthread Text Frames and Cut Text") },
+			{ "itemSelectChain", tr("Select All Frames in Thread") },
+			{ "insertGlyph", tr("Glyphs") },
+			{ "insertSampleText", tr("Fill with Placeholder Text...") },
+			{ "insertMarkNote", tr("Footnote/Endnote") },
+			{ "unicodePageNumber", tr("Current Page Number") },
+			{ "unicodePageCount", tr("Last Page Number") },
+			{ "unicodeSoftHyphen", tr("Discretionary Hyphen") },
+			{ "unicodeNonBreakingHyphen", tr("Nonbreaking Hyphen") },
+			{ "unicodeNonBreakingSpace", tr("Nonbreaking Space") },
+			{ "unicodeNewLine", tr("Forced Line Break") },
+			{ "unicodeCopyRight", tr("Copyright Symbol") },
+			{ "unicodeRegdTM", tr("Registered Trademark Symbol") },
+			{ "unicodeTM", tr("Trademark Symbol") },
+			{ "unicodeBullet", tr("Bullet Character") },
+			// Object
+			{ "itemRaiseToTop", tr("Bring to Front") },
+			{ "itemRaise", tr("Bring Forward") },
+			{ "itemLower", tr("Send Backward") },
+			{ "itemLowerToBottom", tr("Send to Back") },
+			{ "itemLock", tr("Lock") },
+			{ "itemLockSize", tr("Lock Size") },
+			{ "itemLockAspectRatio", tr("Lock Aspect Ratio") },
+			{ "itemAdjustFrameToImage", tr("Fit Frame to Content") },
+			{ "itemAdjustImageToFrame", tr("Fit Content to Frame") },
+			{ "itemAdjustFrameHeightToText", tr("Fit Frame to Text") },
+			{ "itemCombinePolygons", tr("Make Compound Path") },
+			{ "itemSplitPolygons", tr("Release Compound Path") },
+			{ "itemConvertToImageFrame", tr("Graphic Frame") },
+			{ "itemConvertToOutlines", tr("Create Outlines") },
+			{ "itemUpdateImage", tr("Update Link") },
+			{ "itemPreviewFull", tr("High Quality Display") },
+			{ "itemPreviewNormal", tr("Typical Display") },
+			{ "itemPreviewLow", tr("Fast Display") },
+			// View and Window
+			{ "viewFitInWindow", tr("Fit Page in Window") },
+			{ "viewFit100", tr("Actual Size") },
+			{ "viewShowTextChain", tr("Show Text Threads") },
+			{ "viewShowTextControls", tr("Show Hidden Characters") },
+			{ "viewShowFrames", tr("Show Frame Edges") },
+			{ "viewShowGrid", tr("Show Document Grid") },
+			{ "viewSnapToGrid", tr("Snap to Document Grid") },
+			{ "specialToggleAllPalettes", tr("Show/Hide All Panels") },
+			// Tools, as InDesign names them in its Tools panel
+			{ "toolsSelect", tr("Selection Tool") },
+			{ "toolsEditContents", tr("Edit Content") },
+			{ "toolsInsertTextFrame", tr("Type Tool") },
+			{ "toolsInsertLine", tr("Line Tool") },
+			{ "toolsInsertBezier", tr("Pen Tool") },
+			{ "toolsInsertFreehandLine", tr("Pencil Tool") },
+			{ "toolsInsertImageFrame", tr("Rectangle Frame Tool") },
+			{ "toolsInsertShape", tr("Rectangle Tool") },
+			{ "toolsInsertPolygon", tr("Polygon Tool") },
+			{ "toolsInsertTable", tr("Insert Table...") },
+			{ "toolsRotate", tr("Rotate Tool") },
+			{ "toolsEyeDropper", tr("Eyedropper Tool") },
+			{ "toolsMeasurements", tr("Measure Tool") },
+			{ "toolsZoom", tr("Zoom Tool") },
+		};
+		for (const auto& entry : inDesignNames)
+			if (ScrAction* action = scrActions->value(entry.first))
+				action->setTexts(entry.second);
 	}
 
 	//Reset tooltips on actions after the translation process
@@ -2641,7 +2741,7 @@ void ActionManager::createDefaultMenus()
 		<< "editScrimbleMarginsColumns" << "itemScrimbleTextFrameOptions" // SCRIMBLE 2026-12-24
 		<< "viewScrimbleScreenNormal" << "viewScrimbleScreenPreview" << "viewScrimbleScreenBleed"
 		<< "editScrimbleFindChange" << "tableScrimbleFromText" // SCRIMBLE 2026-12-24: list items 47-50
-		<< "editScrimbleFindFont" << "scrimbleScaleTool" << "scrimbleShearTool" << "scrimbleGapTool" << "scrimbleDirectSelect" // list items 56-60
+		<< "editScrimbleFindFont" << "itemScrimbleScale" << "itemScrimbleShear" << "scrimbleScaleTool" << "scrimbleShearTool" << "scrimbleGapTool" << "scrimbleDirectSelect" // list items 56-60
 		<< "scrimbleRectangle" << "scrimbleEllipse" << "scrimblePageTool" << "scrimbleTypeOnPath" << "scrimbleScissors"
 		<< "scrimbleGradient" << "scrimbleAnchorAdd" << "scrimbleAnchorDelete"
 		<< "toolsProperties"
