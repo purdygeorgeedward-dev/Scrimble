@@ -546,3 +546,32 @@ shows a crash that Scribus's own handler is holding open). Screenshots, logcat, 
 the branch emulator-results, because artifact downloads are blocked from Claude's session. emulator/run.sh does the work.
 First run: a tap on the page, then the File menu at three heights (where the menu bar sits on that screen is not known
 before the first screenshot).
+
+### 1:05 PM - 2:35 PM: emulator runs 1 to 4 (build 11 does not crash there)
+
+All on GitHub Actions (Scrimble emulator test), x86_64 Google APIs emulator, Pixel 6 screen (1080 x 2400, 420 dpi), the
+arm64 APK running through Android's ARM translation. Results are on the branch emulator-results (only the last run is
+kept there). Run ids: 51840358189, 51841339313, 51842395738, 51843552804.
+
+- Run 1 (Android 14, build 11 fresh): the start-up scale box was still showing: writing scrimble_ui_scale_ask into
+  files/ does not reach it, so Scrimble's home folder is somewhere else on Android. No taps reached the app.
+- Run 2 (Android 14, build 11 fresh): OK on the scale box, the main window opened (menu bar, Control panel, toolbox,
+  panel strip, Contextual Task Bar, Document-1 @ 100%). A tap on the page: no crash. A tap on File (40, 150): the File
+  menu opened (New..., New from Template..., Open..., Open Recent, Close, Save, Save As..., Save as Template..., Revert
+  to Saved, Place Text..., Place Image..., Package..., Import, Export, Document Setup..., Preferences..., Create PDF...,
+  Print..., Quit). Two more taps closed it. No crash, no tombstone.
+- Run 3 (Android 14, build 10 first, then build 11 installed over it with its data kept, as an update on the phone):
+  build 10 stopped at its "problem loading 12 of 59 plugins" box (the fault fixed in 24758b8), so it saved little.
+  Build 11 over it: scale box, page, File menu open. No crash.
+- Run 4 (Android 16, API 36, the phone's Android version, build 11 fresh): scale box, page, File menu open, then a tap
+  on Open... opened the Open window. No crash.
+- emulator/run.sh now also takes the steps install RUNID, start, stop, files NAME, noinstall; emulator/run_id may list
+  several build runs; emulator/api_level sets the Android version.
+
+What the phone still has that the emulator does not: a real arm64 processor (the emulator translates arm64 to x86_64),
+Samsung's Android 16 and keyboard, the saved settings and files of every earlier build installed on it, its own fonts.
+Not confirmed yet which build is on the phone.
+
+Debuggerd stacks from the emulator show only the translator (x86_64 frames), so a crash there would not be readable;
+the crash report in 3c0378a runs inside the app and would be. Next, on the owner's word: build with 3c0378a, then the
+phone's report (and the emulator can run that build too).

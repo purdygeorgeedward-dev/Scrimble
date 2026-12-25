@@ -1,22 +1,14 @@
-# Dec 25: build 11. Start-up (data unpacking on first start), then a tap on the page, then the File menu.
-wait 60
-shot start-60s
-wait 60
-shot start-120s
-wait 60
-shot start-180s
-stacks before-taps
-tap 540 1300 page
-wait 4
-stacks after-page
-# File is the first item of the menu bar at the top left; a few heights, as the bar's place is not known yet.
-tap 45 100 file-y100
-wait 4
-stacks after-file1
-tap 45 150 file-y150
-wait 4
-stacks after-file2
-tap 45 200 file-y200
+# Run 4, Dec 25: Android 16 (API 36, as on the phone), build 11 fresh.
+wait 150
+shot start
+tap 520 1350 scalebox-ok
+wait 30
+shot main
+tap 540 1500 page
 wait 6
-stacks after-file3
+tap 40 150 file
+wait 8
+tap 300 400 menu-item-area
+wait 8
+stacks end
 shot end
