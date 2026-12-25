@@ -1,22 +1,18 @@
-# Dec 25: build 11. Start-up (data unpacking on first start), then a tap on the page, then the File menu.
-wait 60
-shot start-60s
-wait 60
-shot start-120s
-wait 60
-shot start-180s
-stacks before-taps
-tap 540 1300 page
+# Run 2, Dec 25: build 11. The start-up scale box shows (its file is not where the app looks), so OK is tapped.
+wait 150
+shot start-150s
+tap 520 1350 scalebox-ok
+wait 30
+shot main-window
+stacks main-window
+tap 540 1500 page
 wait 4
-stacks after-page
-# File is the first item of the menu bar at the top left; a few heights, as the bar's place is not known yet.
-tap 45 100 file-y100
-wait 4
-stacks after-file1
-tap 45 150 file-y150
-wait 4
-stacks after-file2
-tap 45 200 file-y200
+# File: the menu bar is under the 128 px status bar.
+tap 40 150 file-y150
 wait 6
-stacks after-file3
+tap 40 178 file-y178
+wait 6
+tap 40 205 file-y205
+wait 6
+stacks end
 shot end

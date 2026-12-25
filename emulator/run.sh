@@ -20,6 +20,8 @@ stacks() {
 }
 
 adb root >/dev/null 2>&1; sleep 3; adb wait-for-device
+# No "isn't responding" boxes from the slow emulator over the screenshots.
+adb shell settings put global hide_error_dialogs 1
 { adb shell getprop ro.product.cpu.abilist; adb shell getprop ro.dalvik.vm.native.bridge; adb shell wm size; adb shell wm density; } > "$OUT/device.txt" 2>&1
 APK=$(ls apk/*.apk | head -1)
 log "installing $APK"
@@ -49,7 +51,10 @@ adb shell "ls -l /data/tombstones" > "$OUT/tombstones-list.txt" 2>&1
 mkdir -p "$OUT/tombstones"
 adb pull /data/tombstones "$OUT/tombstones" >/dev/null 2>&1 || true
 adb shell "ls -la /data/data/$PKG/files" > "$OUT/files-list.txt" 2>&1
-adb shell "cat /data/data/$PKG/files/scrimble_crash.txt" > "$OUT/scrimble_crash.txt" 2>&1
+adb shell "find /data/data/$PKG -maxdepth 4 -name 'scrimble*'" > "$OUT/scrimble-files.txt" 2>&1
+for f in $(adb shell "find /data/data/$PKG -maxdepth 4 -name 'scrimble_crash*'" | tr -d '\r'); do
+  adb shell "cat $f" > "$OUT/$(basename "$f").txt" 2>&1
+done
 adb shell dumpsys dropbox --print data_app_native_crash > "$OUT/dropbox-native.txt" 2>&1
 adb shell dumpsys dropbox --print data_app_crash > "$OUT/dropbox-java.txt" 2>&1
 log "done"
