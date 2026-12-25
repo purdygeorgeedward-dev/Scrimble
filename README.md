@@ -2,7 +2,7 @@
 
 **Open-source desktop publishing, reimagined for Android.**
 
-Scrimble is a native page-layout application from Purdy Design. It brings a professional publishing engine to phones and tablets, with a workspace designed around touch, typography, document structure, and the printed page.
+Scrimble is an Android page-layout application from Purdy Design. It brings a professional publishing engine to phones and tablets, with a workspace designed around touch, typography, document structure, and the printed page.
 
 Scrimble's goal is to make serious layout work possible on a mobile device: books, magazines, newsletters, brochures, portfolios, game manuals, and other multi-page publications. Rather than replacing desktop-publishing tools with a simplified template editor, the project adapts a fully featured open-source publishing engine to a smaller screen.
 
