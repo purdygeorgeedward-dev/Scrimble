@@ -44,8 +44,18 @@ protected:
 
 private slots:
 	void fillHomeMenu();
+	void fillWorkspaceMenu();
 
 private:
+	// SCRIMBLE 2026-12-24 (list item 57): named workspaces, as in InDesign's workspace menu. A workspace is which of
+	// the toolbox, Control panel, panel strip and Contextual Task Bar are shown, and which panel is open.
+	QString currentWorkspace() const; ///< empty: Essentials
+	QString layoutNow() const;
+	void useWorkspace(const QString& name);
+	void newWorkspace();
+	void deleteWorkspace(const QString& name);
+	void showWorkspaceName();
+
 	ScribusMainWindow* m_ScMW {nullptr};
 	QToolButton* m_homeButton {nullptr};
 	QToolButton* m_workspaceButton {nullptr};

@@ -374,6 +374,8 @@ public slots:
 	void editMasterPagesEnd();
 	/** \brief generate a new document in the current view */
 	bool slotFileNew();
+	/// SCRIMBLE 2026-12-24: File > New asked in InDesign's window.
+	bool scrimbleFileNew();
 	void newFileFromTemplate();
 	bool slotPageImport();
 	bool loadPage(const QString& fileName, int Nr, bool Mpa, const QString& renamedPageName = QString());
@@ -381,6 +383,8 @@ public slots:
 	void slotGetContent();
 	/** SCRIMBLE 2026-12-24: InDesign's Place with nothing selected: pick pictures, then tap or drag on the page. */
 	void scrimblePlaceImages();
+	/// SCRIMBLE 2026-12-24: File > Package, the summary window first.
+	void scrimblePackage();
 	void slotGetContent2(); // kk2006
 	void slotGetClipboardImage();
 	void toogleInlineState();

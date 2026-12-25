@@ -186,7 +186,9 @@ void ActionManager::initFileMenuActions()
 	connect( (*scrActions)["fileDocSetup"], SIGNAL(triggered()), mainWindow, SLOT(slotDocSetup()) );
 	connect( (*scrActions)["filePreferences"], SIGNAL(triggered()), mainWindow, SLOT(slotPrefsOrg()) );
 	connect( (*scrActions)["fileRevert"], SIGNAL(triggered()), mainWindow, SLOT(slotFileRevert()) );
-	connect( (*scrActions)["fileCollect"], SIGNAL(triggered()), mainWindow, SLOT(fileCollect()) );
+	// SCRIMBLE 2026-12-24: File > Package shows InDesign's summary first; elsewhere it is Collect for Output as before.
+	// connect( (*scrActions)["fileCollect"], SIGNAL(triggered()), mainWindow, SLOT(fileCollect()) );
+	connect( (*scrActions)["fileCollect"], SIGNAL(triggered()), mainWindow, SLOT(scrimblePackage()) );
 	connect( (*scrActions)["fileQuit"], SIGNAL(triggered()), mainWindow, SLOT(slotFileQuit()) );
 	//File Import Menu
 	connect( (*scrActions)["fileImportText"], SIGNAL(triggered()), mainWindow, SLOT(slotGetContent()) );
@@ -1044,14 +1046,16 @@ void ActionManager::initWindowsMenuActions()
 	// SCRIMBLE 2026-12-24 (InDesign list items 38-40): Margins and Columns, Text Frame Options, Screen Mode.
 	for (const char* scrimbleName : { "editScrimbleMarginsColumns", "itemScrimbleTextFrameOptions",
 									  "viewScrimbleScreenNormal", "viewScrimbleScreenPreview", "viewScrimbleScreenBleed",
-									  "editScrimbleFindChange", "tableScrimbleFromText" }) // 2026-12-24: list items 47, 50
+									  "editScrimbleFindChange", "tableScrimbleFromText", // 2026-12-24: list items 47, 50
+									  "editScrimbleFindFont" }) // 2026-12-24: list item 56
 		scrActions->insert(scrimbleName, new ScrAction("", defaultKey(scrimbleName), mainWindow));
 	// SCRIMBLE 2026-12-24 (list items 48 and 49): the toolbox's extra tools are commands like any other, so they can
 	// have InDesign's keys. Their keys are put aside while text is typed (nonEditActionNames). Until then
 	// ScrimbleExtraTools made them itself, without keys. Measure and Preview have keys now too.
 	for (const char* toolName : { "scrimbleOvalFrame", "scrimblePolygonFrame", "scrimbleTypeOnPath", "scrimbleAnchorAdd",
 								  "scrimbleAnchorDelete", "scrimbleScissors", "scrimbleGradient", "scrimbleEllipse", "scrimbleRectangle",
-								  "scrimblePageTool" })
+								  "scrimblePageTool",
+								  "scrimbleScaleTool", "scrimbleShearTool", "scrimbleGapTool", "scrimbleDirectSelect" }) // list items 58-60
 	{
 		scrActions->insert(toolName, new ScrAction("", defaultKey(toolName), mainWindow));
 		*nonEditActionNames << toolName;
@@ -1907,6 +1911,12 @@ void ActionManager::languageChange()
 	(*scrActions)["scrimbleEllipse"]->setTexts( tr("Ellipse Tool"));
 	(*scrActions)["scrimbleRectangle"]->setTexts( tr("Rectangle Tool"));
 	(*scrActions)["scrimblePageTool"]->setTexts( tr("Page Tool"));
+	// SCRIMBLE 2026-12-24 (list items 56, 58-60)
+	(*scrActions)["editScrimbleFindFont"]->setTexts( tr("Find/Replace Font..."));
+	(*scrActions)["scrimbleScaleTool"]->setTexts( tr("Scale Tool"));
+	(*scrActions)["scrimbleShearTool"]->setTexts( tr("Shear Tool"));
+	(*scrActions)["scrimbleGapTool"]->setTexts( tr("Gap Tool"));
+	(*scrActions)["scrimbleDirectSelect"]->setTexts( tr("Direct Selection Tool"));
 
 	//Help Menu
 	(*scrActions)["helpAboutScribus"]->setTexts( tr("&About Scribus"));
@@ -2207,7 +2217,12 @@ QList<ActionManager::ScrimbleKey> ActionManager::scrimbleKeys()
 	const QKeySequence none;
 	return {
 		{ "toolsSelect", QKeySequence("V"), QKeySequence("C") },
-		{ "toolsEditContents", QKeySequence("A"), QKeySequence("E") },
+		// { "toolsEditContents", QKeySequence("A"), QKeySequence("E") },   (2026-12-24: A is Direct Selection, list item 60)
+		{ "toolsEditContents", none, QKeySequence("E") },
+		{ "scrimbleDirectSelect", QKeySequence("A"), none },
+		{ "scrimbleScaleTool", QKeySequence("S"), none },
+		{ "scrimbleShearTool", QKeySequence("O"), none },
+		{ "scrimbleGapTool", QKeySequence("U"), none },
 		{ "toolsInsertTable", QKeySequence("Ctrl+Alt+Shift+T"), QKeySequence("A") },
 		{ "toolsInsertImageFrame", QKeySequence("F"), QKeySequence("I") },
 		{ "toolsInsertFreehandLine", QKeySequence("N"), QKeySequence("F") },
@@ -2626,6 +2641,7 @@ void ActionManager::createDefaultMenus()
 		<< "editScrimbleMarginsColumns" << "itemScrimbleTextFrameOptions" // SCRIMBLE 2026-12-24
 		<< "viewScrimbleScreenNormal" << "viewScrimbleScreenPreview" << "viewScrimbleScreenBleed"
 		<< "editScrimbleFindChange" << "tableScrimbleFromText" // SCRIMBLE 2026-12-24: list items 47-50
+		<< "editScrimbleFindFont" << "scrimbleScaleTool" << "scrimbleShearTool" << "scrimbleGapTool" << "scrimbleDirectSelect" // list items 56-60
 		<< "scrimbleRectangle" << "scrimbleEllipse" << "scrimblePageTool" << "scrimbleTypeOnPath" << "scrimbleScissors"
 		<< "scrimbleGradient" << "scrimbleAnchorAdd" << "scrimbleAnchorDelete"
 		<< "toolsProperties"

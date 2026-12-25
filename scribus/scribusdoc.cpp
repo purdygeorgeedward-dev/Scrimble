@@ -114,6 +114,7 @@ for which a new license (GPL+exception) is in place.
 #include "ui/notesstyleseditor.h"
 #include "ui/outlinepalette.h"
 #include "ui/pagepalette.h"
+#include "ui/scrimbleworkspace.h" // SCRIMBLE 2026-12-24
 #include "ui/storyeditor.h"
 #include "ui/tablecolumnwidthsdialog.h"
 #include "ui/tablerowheightsdialog.h"
@@ -3702,7 +3703,10 @@ bool ScribusDoc::changeLayerName(int layerID, const QString& newName)
 
 bool ScribusDoc::canSelectItemOnLayer(int layerID) const
 {
-	if ((m_ActiveLayer != layerID) && !layerSelectable(layerID))
+	// SCRIMBLE 2026-12-24 (list item 60): as in InDesign, a tap selects on any layer that is shown and not locked.
+	// Scribus asks for the layer's "Select" switch on layers that are not the active one.
+	// if ((m_ActiveLayer != layerID) && !layerSelectable(layerID))
+	if ((m_ActiveLayer != layerID) && !layerSelectable(layerID) && !ScrimbleWorkspace::isEnabled())
 		return false;
 
 	bool canSelect = layerVisible(layerID);

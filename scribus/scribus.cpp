@@ -227,6 +227,8 @@ for which a new license (GPL+exception) is in place.
 #include "ui/scrimbleappbar.h" // SCRIMBLE 2026-12-24
 #include "ui/scrimblecontrolpanel.h" // SCRIMBLE 2026-12-24
 #include "ui/scrimbledialogs.h" // SCRIMBLE 2026-12-24
+#include "ui/scrimbledocdialogs.h" // SCRIMBLE 2026-12-24
+#include "ui/scrimblegaptool.h" // SCRIMBLE 2026-12-24
 #include "ui/scrimbletaskbar.h" // SCRIMBLE 2026-12-24
 #include "ui/scrimblepanelstrip.h"
 #include "ui/scrimblemorepanels.h" // SCRIMBLE 2026-12-24 // ANDROID PORT 2026-12-21
@@ -717,6 +719,8 @@ void ScribusMainWindow::initToolBars()
 				scrimblePanelStrip->showPanel(QString("ScrimbleFindChange"));
 		});
 		connect(scrActions["tableScrimbleFromText"], &QAction::triggered, this, [this]() { ScrimbleTables::convertTextToTable(this); });
+		// SCRIMBLE 2026-12-24 (list item 56)
+		connect(scrActions["editScrimbleFindFont"], &QAction::triggered, this, [this]() { ScrimbleDocDialogs::findFont(this); });
 		// SCRIMBLE 2026-12-24 (InDesign list items 38-40)
 		connect(scrActions["editScrimbleMarginsColumns"], &QAction::triggered, this, [this]() { ScrimbleDialogs::marginsAndColumns(this); });
 		connect(scrActions["itemScrimbleTextFrameOptions"], &QAction::triggered, this, [this]() { ScrimbleDialogs::textFrameOptions(this); });
@@ -1588,7 +1592,7 @@ void ScribusMainWindow::initMenuBar()
 		scrMenuMgr->removeMenuItemString("extrasHyphenateText", "Extras");
 		scrMenuMgr->removeMenuItemString("extrasDeHyphenateText", "Extras");
 		const QStringList typeMenu = {
-			"editStyles", "editNotesStyles", "SEPARATOR",
+			"editStyles", "editNotesStyles", "editScrimbleFindFont", "SEPARATOR", // Find/Replace Font: list item 56
 			"TextFeatures", "TextTransformation", "SEPARATOR",
 			"TextLinking", "SEPARATOR",
 			"insertGlyph", "InsertChar", "InsertQuote", "InsertSpace", "InsertLigature", "SEPARATOR",
@@ -1597,6 +1601,10 @@ void ScribusMainWindow::initMenuBar()
 			"extrasHyphenateText", "extrasDeHyphenateText" };
 		for (const QString& name : typeMenu)
 			scrMenuMgr->addMenuItemString(name, "ScrimbleType");
+
+		// SCRIMBLE 2026-12-24 (list item 58): InDesign's Object > Transform > Scale and Shear.
+		scrMenuMgr->addMenuItemString("scrimbleScaleTool", "DuplicateTransform");
+		scrMenuMgr->addMenuItemString("scrimbleShearTool", "DuplicateTransform");
 
 		// Object: Scribus's Insert menu becomes its first submenu.
 		scrMenuMgr->setText("Item", tr("&Object"));
@@ -2484,6 +2492,10 @@ bool ScribusMainWindow::slotFileNew()
 	if (HaveDoc && doc->appMode == modeEditClip)
 		view->requestMode(submodeEndNodeEdit);
 
+	// SCRIMBLE 2026-12-24: InDesign's New Document window in place of Scribus's.
+	if (ScrimbleWorkspace::isEnabled())
+		return scrimbleFileNew();
+
 	bool retVal = false;
 	QScopedPointer<NewDocDialog> dia(new NewDocDialog(this, m_recentDocsList));
 	if (!dia->exec())
@@ -2525,6 +2537,61 @@ bool ScribusMainWindow::slotFileNew()
 	if (docSet)
 		slotDocSetup();
 	return retVal;
+}
+
+// SCRIMBLE 2026-12-24: the same steps as slotFileNew(), asking in InDesign's window.
+bool ScribusMainWindow::scrimbleFileNew()
+{
+	const auto& setup = m_prefsManager.appPrefs.docSetupPrefs;
+	static ScrimbleDocDialogs::NewDocumentSettings last;
+	static bool asked = false;
+	if (!asked)
+	{
+		last.width = setup.pageWidth;
+		last.height = setup.pageHeight;
+		last.top = setup.margins.top();
+		last.bottom = setup.margins.bottom();
+		last.inside = setup.margins.left();
+		last.outside = setup.margins.right();
+		last.unitIndex = setup.docUnitIndex;
+		last.facingPages = setup.pagePositioning == 1;
+		last.bleed = setup.bleeds.top();
+	}
+	ScrimbleDocDialogs::NewDocumentSettings settings = last;
+	if (!ScrimbleDocDialogs::newDocument(this, settings))
+		return false;
+	last = settings;
+	asked = true;
+
+	const int facingPages = settings.facingPages ? 1 : 0;
+	const int firstPage = settings.facingPages ? 1 : 0; // the first page is a right-hand one
+	const int orientation = settings.width > settings.height ? 1 : 0;
+	const QSizeF pageSize(settings.width, settings.height);
+	if (!doFileNew(settings.width, settings.height, settings.top, settings.inside, settings.outside, settings.bottom,
+			settings.gutter, settings.columns, false, facingPages, settings.unitIndex, firstPage, orientation,
+			settings.firstPageNumber, pageSize, true, settings.pages, true, 0, setup.bindingDirection))
+		return false;
+	doc->setPageSetFirstPage(facingPages, firstPage);
+	doc->bleeds()->set(settings.bleed, settings.bleed, settings.bleed, settings.bleed);
+	m_mainWindowStatusLabel->setText( tr("Ready"));
+	HaveNewDoc();
+	doc->reformPages(true);
+	// After HaveNewDoc(): the guide palette sets up the current page there and would take the guides away again.
+	ScrimbleDocDialogs::addColumnGuides(doc, settings.columns, settings.gutter);
+	// The guide palette keeps its own numbers and writes them back to the page it leaves: read the new ones now.
+	guidePalette->setupPage(false);
+	view->DrawNew();
+	doc->setModified(false);
+	updateActiveWindowCaption(doc->documentFileName());
+	return true;
+}
+
+void ScribusMainWindow::scrimblePackage()
+{
+	if (ScrimbleWorkspace::isEnabled())
+		ScrimbleDocDialogs::package(this);
+	else
+		fileCollect();
 }
 
 ScribusDoc *ScribusMainWindow::doFileNew(double width, double height, double topMargin, double leftMargin, double rightMargin, double bottomMargin,

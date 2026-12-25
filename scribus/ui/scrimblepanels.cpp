@@ -9,6 +9,7 @@ for which a new license (GPL+exception) is in place.
  ***************************************************************************/
 
 #include "scrimblepanels.h"
+#include "scrimbledocdialogs.h"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -336,7 +337,30 @@ ScrimbleStylesPanel::ScrimbleStylesPanel(ScribusMainWindow* mw, bool paragraph)
 	m_list = new QListWidget(widget());
 	m_list->setMinimumHeight(160);
 	m_layout->addWidget(m_list, 1);
-	m_layout->addWidget(commandButton(mw, "editStyles", tr("New or Edit Styles..."), widget()));
+	// SCRIMBLE 2026-12-24: InDesign's Style Options windows; Scribus's Style Manager stays behind them.
+	// m_layout->addWidget(commandButton(mw, "editStyles", tr("New or Edit Styles..."), widget()));
+	auto* row = new QHBoxLayout();
+	auto* make = new QPushButton(tr("New..."), widget());
+	auto* options = new QPushButton(tr("Style Options..."), widget());
+	row->addWidget(make);
+	row->addWidget(options);
+	m_layout->addLayout(row);
+	connect(make, &QPushButton::clicked, this, [this]() {
+		ScrimbleDocDialogs::styleOptions(m_ScMW, m_paragraph, QString());
+		refresh();
+	});
+	connect(options, &QPushButton::clicked, this, [this]() {
+		QListWidgetItem* entry = m_list->currentItem();
+		if (!entry)
+		{
+			m_hint->setText(tr("Tap a style in the list first."));
+			m_hint->setVisible(true);
+			return;
+		}
+		ScrimbleDocDialogs::styleOptions(m_ScMW, m_paragraph, entry->data(Qt::UserRole).toString());
+		refresh();
+	});
+	m_layout->addWidget(commandButton(mw, "editStyles", tr("Style Manager..."), widget()));
 	connect(m_list, &QListWidget::itemClicked, this, [this](QListWidgetItem* entry) {
 		if (!ready() || !firstItem() || !firstItem()->isTextFrame())
 			return;

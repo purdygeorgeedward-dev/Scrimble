@@ -31,6 +31,7 @@ for which a new license (GPL+exception) is in place.
 #include <QSpacerItem>
 #include <QSpinBox>
 #include <QStandardItem>
+#include <QTabBar>
 #include <QToolButton>
 #include <QVBoxLayout>
 
@@ -47,6 +48,33 @@ for which a new license (GPL+exception) is in place.
 #include "units.h"
 #include "usertaskstructs.h"
 #include "util.h"
+
+// SCRIMBLE 2026-12-24: General, Compression, Marks and Bleeds, Output, Advanced, Security, as InDesign has them.
+// The boxes are Scribus's own; only the Compression group moves, to a tab of its own.
+void TabPDFOptions::useInDesignCategories()
+{
+	auto* compression = new QWidget();
+	auto* layout = new QVBoxLayout(compression);
+	verticalLayout->removeWidget(Compression);
+	verticalLayout->removeWidget(groupBox);
+	layout->addWidget(Compression);
+	layout->addWidget(groupBox);
+	layout->addStretch(1);
+	insertTab(1, compression, tr("Compression"));
+	auto place = [this](QWidget* page, int at, const QString& title) {
+		const int from = indexOf(page);
+		if (from < 0)
+			return;
+		tabBar()->moveTab(from, at); // keeps a greyed-out tab greyed out
+		setTabText(at, title);
+	};
+	place(tabPDFX, 2, tr("Marks and Bleeds"));
+	place(tabColor, 3, tr("Output"));
+	place(tabFonts, 4, tr("Advanced"));
+	place(tabSecurity, 5, tr("Security"));
+	place(tabPresentation, 6, tr("Interactive"));
+	setCurrentIndex(0);
+}
 
 TabPDFOptions::TabPDFOptions(QWidget* parent, PDFOptions & Optionen,
 								const SCFonts &AllFonts,

@@ -27,6 +27,7 @@ for which a new license (GPL+exception) is in place.
 #include "scribus.h"
 #include "scribusdoc.h"
 #include "scribusview.h"
+#include "ui/guidemanager.h"
 #include "selection.h"
 #include "undomanager.h"
 #include "units.h"
@@ -189,6 +190,8 @@ void marginsAndColumns(ScribusMainWindow* mw)
 	doc->updateEndnotesFrames();
 	doc->changed();
 	doc->changedPagePreview();
+	// SCRIMBLE 2026-12-24: the guide palette kept the old numbers and wrote them back when the page was left.
+	mw->guidePalette->setupPage(false);
 	mw->view->DrawNew();
 }
 

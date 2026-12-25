@@ -378,6 +378,16 @@ void ScrimblePanelStrip::showPanel(const QString& objectName)
 	}
 }
 
+QString ScrimblePanelStrip::openPanelName() const
+{
+	for (const PanelEntry& entry : m_entries)
+	{
+		if (entry.dock && !entry.dock->isClosed())
+			return entry.dock->objectName();
+	}
+	return QString();
+}
+
 void ScrimblePanelStrip::closePanels(ads::CDockWidget* except)
 {
 	m_switching = true;

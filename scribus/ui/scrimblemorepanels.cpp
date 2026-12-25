@@ -274,9 +274,17 @@ void ScrimbleLayersPanel::lineTapped(QTreeWidgetItem* line, int column)
 		QToolTip::showText(QCursor::pos(), tr("Its layer is hidden or locked"), this);
 		return;
 	}
+	// SCRIMBLE 2026-12-24: leaving a drawing tool throws away a path that was never finished, and the line tapped can
+	// be that path (the list shows it while it is being drawn). Selecting it after that crashed the app.
+	const QPointer<PageItem> alive(item);
 	if (m_doc->appMode != modeNormal)
 		m_ScMW->view->requestMode(modeNormal);
 	m_ScMW->view->deselectItems(true);
+	if (!alive || !m_doc->Items->contains(item))
+	{
+		scheduleRefresh();
+		return;
+	}
 	if (item->OwnPage >= 0 && !m_doc->masterPageMode())
 		m_ScMW->view->GotoPage(item->OwnPage);
 	m_doc->setActiveLayer(item->m_layerID);

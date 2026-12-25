@@ -27,6 +27,7 @@ class QAction;
 class PageItem;
 class ScribusDoc;
 class ScribusMainWindow;
+class ScrimbleGapTool;
 
 class SCRIBUS_API ScrimbleExtraTools : public QObject
 {
@@ -42,6 +43,7 @@ public:
 
 private:
 	QAction* addTool(const QString& name);
+	void selectionChanged();
 	/// The one selected object, or a null pointer after saying what to select.
 	PageItem* selectedItem(const QString& hint);
 	void drawFrame(QAction* tool, int shape);
@@ -49,10 +51,19 @@ private:
 	void editPoints(int what);
 	void gradient();
 	void typeOnPath();
+	// SCRIMBLE 2026-12-24 (list items 59 and 60): the two tools that stay in the hand until another is picked.
+	void useGap(bool on);
+	void useDirectSelection(bool on);
+	/// Puts the selected object into Scribus's way of editing its inside or its points.
+	void directSelect();
+	/// The Selection button lets go of its pressed look without changing the mode.
+	void showSelectionTool(bool on);
 
 	ScribusMainWindow* m_ScMW {nullptr};
 	QPointer<ScribusDoc> m_doc;
 	QHash<QString, QAction*> m_tools;
+	ScrimbleGapTool* m_gap {nullptr};
+	bool m_directEditing {false}; ///< Direct Selection has opened an object, not only waiting for one
 };
 
 #endif

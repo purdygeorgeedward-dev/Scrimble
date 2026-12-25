@@ -58,6 +58,8 @@ public:
 	void storeValues(PDFOptions& options) const;
 
 	void unitChange(int docUnitIndex);
+	/// SCRIMBLE 2026-12-24: tabs named and ordered as InDesign's Export Adobe PDF categories.
+	void useInDesignCategories();
 
 	PDFOptions::PDFFontEmbedding fontEmbeddingMode() const;
 	QStringList fontsToEmbed() const;

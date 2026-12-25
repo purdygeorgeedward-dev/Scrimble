@@ -73,6 +73,8 @@ private:
 	void showPanel(ads::CDockWidget* dock);
 	/// ... and one of the strip's own panels, by its name (Edit > Find/Change).
 	void showPanel(const QString& objectName);
+	/// SCRIMBLE 2026-12-24 (list item 57): the name of the strip's panel that is open, or nothing.
+	QString openPanelName() const;
 	private:
 	void addPanel(ads::CDockWidget* dock, const QIcon& icon, const char* tip, bool named = false); // named: 2026-12-24
 	void addCommand(QAction* action, const QIcon& icon, const char* tip);

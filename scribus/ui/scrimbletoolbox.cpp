@@ -484,10 +484,12 @@ ScrimbleToolbox::ScrimbleToolbox(ScribusMainWindow* mw)
 	// addTool({ "toolsMeasurements" });                                        // Measure
 	// addTool({ "toolsZoom" });                                                // Zoom
 	addTool({ "toolsSelect" });                                              // Selection
-	addTool({ "toolsEditContents" });                                        // Direct Selection
+	// addTool({ "toolsEditContents" });   (2026-12-24: the command below, made by ScrimbleExtraTools, takes its slot)
 	// (2026-12-24, third ten: Type on a Path, anchor points, ellipse and polygon frames, scissors and gradient added.)
 	m_extraTools = new ScrimbleExtraTools(m_ScMW, this);
+	addTool({ "scrimbleDirectSelect", "toolsEditContents" });                // Direct Selection (list item 60)
 	addTool({ "scrimblePageTool" });                                         // Page (list item 48)
+	addTool({ "scrimbleGapTool" });                                          // Gap (list item 59)
 	addTool({ "toolsInsertTextFrame", "scrimbleTypeOnPath", "toolsEditWithStoryEditor", "toolsInsertTable", "toolsLinkTextFrame", "toolsUnlinkTextFrame" }); // Type
 	addTool({ "toolsInsertLine" });                                          // Line
 	addTool({ "toolsInsertBezier", "scrimbleAnchorAdd", "scrimbleAnchorDelete" }); // Pen
@@ -495,7 +497,7 @@ ScrimbleToolbox::ScrimbleToolbox(ScribusMainWindow* mw)
 	addTool({ "toolsInsertImageFrame", "scrimbleOvalFrame", "scrimblePolygonFrame", "toolsInsertRenderFrame" }); // Rectangle Frame
 	addTool({ "toolsInsertShape", "scrimbleEllipse", "toolsInsertArc", "toolsInsertPolygon", "toolsInsertSpiral" }); // Rectangle
 	addTool({ "scrimbleScissors" });                                         // Scissors
-	addTool({ "toolsRotate" });                                              // Free Transform / Rotate
+	addTool({ "toolsRotate", "scrimbleScaleTool", "scrimbleShearTool" });    // Free Transform / Rotate, Scale, Shear
 	addTool({ "scrimbleGradient" });                                         // Gradient Swatch
 	addTool({ "toolsEyeDropper", "toolsMeasurements", "toolsCopyProperties" }); // Eyedropper, Measure
 	addTool({ "toolsPan" });                                                 // Hand

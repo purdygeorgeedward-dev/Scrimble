@@ -13,10 +13,13 @@ for which a new license (GPL+exception) is in place.
 
 #include <QAction>
 #include <QCursor>
+#include <QGuiApplication>
+#include <QTimer>
 #include <QToolButton>
 #include <QToolTip>
 
 #include "appmodes.h"
+#include "canvasmode.h"
 #include "commonstrings.h"
 #include "pageitem.h"
 #include "sccolorengine.h"
@@ -26,6 +29,8 @@ for which a new license (GPL+exception) is in place.
 #include "scribusview.h"
 #include "selection.h"
 #include "ui/nodeeditpalette.h"
+#include "ui/scrimbledocdialogs.h"
+#include "ui/scrimblegaptool.h"
 #include "undogui.h"
 #include "undomanager.h"
 #include "undotransaction.h"
@@ -98,7 +103,80 @@ ScrimbleExtraTools::ScrimbleExtraTools(ScribusMainWindow* mw, QObject* parent)
 		});
 	}
 	connect(addTool("scrimbleGradient"), &QAction::triggered, this, [this]() { gradient(); });
+
+	// SCRIMBLE 2026-12-24 (list items 58-60): Scale, Shear, Gap and Direct Selection.
+	connect(addTool("scrimbleScaleTool"), &QAction::triggered, this, [this]() { ScrimbleDocDialogs::scale(m_ScMW); });
+	connect(addTool("scrimbleShearTool"), &QAction::triggered, this, [this]() { ScrimbleDocDialogs::shear(m_ScMW); });
+	m_gap = new ScrimbleGapTool(m_ScMW, this);
+	QAction* gap = addTool("scrimbleGapTool");
+	QAction* direct = addTool("scrimbleDirectSelect");
+	gap->setCheckable(true);
+	direct->setCheckable(true);
+	connect(gap, &QAction::triggered, this, [this](bool on) { useGap(on); });
+	connect(direct, &QAction::triggered, this, [this](bool on) { useDirectSelection(on); });
+	// Picking any other tool puts these two down.
+	auto putDown = [this, gap, direct](const QAction* keep) {
+		if (keep != gap && gap->isChecked())
+		{
+			gap->setChecked(false);
+			m_gap->setActive(false);
+		}
+		if (keep != direct)
+			direct->setChecked(false);
+	};
+	for (const char* name : { "toolsInsertTextFrame", "toolsInsertImageFrame", "toolsInsertTable", "toolsInsertShape", "toolsInsertPolygon",
+							  "toolsInsertArc", "toolsInsertSpiral", "toolsInsertLine", "toolsInsertBezier", "toolsInsertFreehandLine",
+							  "toolsInsertCalligraphicLine", "toolsInsertRenderFrame", "toolsRotate", "toolsZoom", "toolsPan", "toolsEyeDropper",
+							  "toolsMeasurements", "toolsCopyProperties", "toolsLinkTextFrame", "toolsUnlinkTextFrame" })
+	{
+		if (ScrAction* other = m_ScMW->scrActions.value(name))
+			connect(other, &QAction::triggered, this, [putDown]() { putDown(nullptr); });
+	}
+	for (QAction* other : std::as_const(m_tools))
+	{
+		connect(other, &QAction::triggered, this, [putDown, other]() { putDown(other); });
+	}
+	// Picking Selection puts them down. Scribus also presses it by itself after a tap on the page, so that alone
+	// ends Direct Selection only once it has opened an object and Scribus has left that again.
+	if (ScrAction* select = m_ScMW->scrActions.value("toolsSelect"))
+	{
+		connect(select, &QAction::triggered, this, [putDown]() { putDown(nullptr); });
+		connect(select, &QAction::toggled, this, [this, gap, direct](bool on) {
+			if (!on)
+				return;
+			if (gap->isChecked())
+			{
+				gap->setChecked(false);
+				m_gap->setActive(false);
+			}
+			if (!direct->isChecked())
+				return;
+			if (m_directEditing)
+			{
+				m_directEditing = false;
+				direct->setChecked(false);
+				return;
+			}
+			QTimer::singleShot(0, this, [this, direct]() {
+				if (direct->isChecked() && m_doc && m_doc->appMode == modeNormal)
+					showSelectionTool(false);
+			});
+		});
+	}
 	setDoc(nullptr);
+}
+
+void ScrimbleExtraTools::selectionChanged()
+{
+	QAction* direct = m_tools.value("scrimbleDirectSelect");
+	if (!direct || !direct->isChecked())
+		return;
+	QTimer::singleShot(100, this, [this]() {
+		if (QGuiApplication::mouseButtons() != Qt::NoButton)
+			selectionChanged();
+		else
+			directSelect();
+	});
 }
 
 QAction* ScrimbleExtraTools::addTool(const QString& name)
@@ -115,8 +193,105 @@ QAction* ScrimbleExtraTools::addTool(const QString& name)
 	return action;
 }
 
+void ScrimbleExtraTools::showSelectionTool(bool on)
+{
+	ScrAction* select = m_ScMW->scrActions.value("toolsSelect");
+	if (!select || select->isChecked() == on)
+		return;
+	QObject::disconnect(select, SIGNAL(toggledData(bool,int)), m_ScMW, SLOT(setAppModeByToggle(bool,int)));
+	select->setChecked(on);
+	QObject::connect(select, SIGNAL(toggledData(bool,int)), m_ScMW, SLOT(setAppModeByToggle(bool,int)));
+}
+
+void ScrimbleExtraTools::useGap(bool on)
+{
+	QAction* gap = m_tools.value("scrimbleGapTool");
+	if (on && m_doc)
+	{
+		if (m_doc->appMode != modeNormal)
+			m_ScMW->view->requestMode(modeNormal);
+		m_ScMW->view->deselectItems(true);
+		gap->setChecked(true);
+		showSelectionTool(false);
+		m_gap->setActive(true);
+		QToolTip::showText(QCursor::pos(), tr("Drag the space between two objects"));
+	}
+	else
+	{
+		gap->setChecked(false);
+		m_gap->setActive(false);
+		showSelectionTool(m_doc && m_doc->appMode == modeNormal);
+	}
+}
+
+void ScrimbleExtraTools::useDirectSelection(bool on)
+{
+	QAction* direct = m_tools.value("scrimbleDirectSelect");
+	m_directEditing = false;
+	if (!on || !m_doc)
+	{
+		direct->setChecked(false);
+		if (m_doc && (m_doc->appMode == modeEdit || m_doc->appMode == modeEditClip))
+			m_ScMW->view->requestMode(m_doc->appMode == modeEditClip ? int(submodeEndNodeEdit) : int(modeNormal));
+		showSelectionTool(m_doc && m_doc->appMode == modeNormal);
+		return;
+	}
+	if (m_doc->appMode != modeNormal && m_doc->appMode != modeEditClip)
+		m_ScMW->view->requestMode(modeNormal);
+	direct->setChecked(true);
+	if (m_doc->m_Selection->count() == 1)
+		directSelect();
+	else
+	{
+		showSelectionTool(false);
+		QToolTip::showText(QCursor::pos(), tr("Tap an object to edit its points or its picture"));
+	}
+}
+
+void ScrimbleExtraTools::directSelect()
+{
+	QAction* direct = m_tools.value("scrimbleDirectSelect");
+	if (!m_doc || !direct->isChecked() || m_doc->appMode != modeNormal || m_doc->m_Selection->count() != 1)
+		return;
+	PageItem* item = m_doc->m_Selection->itemAt(0);
+	if (item->locked() || item->isGroup() || item->isTable() || item->isSymbol())
+	{
+		QToolTip::showText(QCursor::pos(), tr("This object has no points to edit"));
+		return;
+	}
+	m_directEditing = false;
+	if (item->isImageFrame() && !item->Pfile.isEmpty() && item->imageIsAvailable)
+		m_ScMW->view->requestMode(modeEdit); // the picture inside the frame
+	else
+	{
+		if (item->isLine())
+		{
+			// A straight line has no points to drag until it is a path.
+			if (ScrAction* convert = m_ScMW->scrActions.value("itemConvertToBezierCurve"))
+				convert->trigger();
+		}
+		m_ScMW->view->requestMode(modeEditClip);
+	}
+	direct->setChecked(true);
+	m_directEditing = m_doc->appMode != modeNormal;
+}
+
 void ScrimbleExtraTools::setDoc(ScribusDoc* doc)
 {
+	if (m_gap && m_doc != doc)
+	{
+		m_gap->setActive(false);
+		for (const char* name : { "scrimbleGapTool", "scrimbleDirectSelect" })
+		{
+			if (QAction* action = m_tools.value(name))
+				action->setChecked(false);
+		}
+	}
+	if (doc && m_doc != doc)
+	{
+		// Direct Selection waits for something to be selected. Not at once: the finger may still be down.
+		connect(doc->m_Selection, &Selection::selectionChanged, this, &ScrimbleExtraTools::selectionChanged, Qt::UniqueConnection);
+	}
 	m_doc = doc;
 	for (QAction* action : std::as_const(m_tools))
 		action->setEnabled(doc != nullptr);

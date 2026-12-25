@@ -239,10 +239,26 @@ void applyInDesignKeys(ApplicationPrefs& prefs)
 		return;
 	PrefsFile* prefsFile = PrefsManager::instance().prefsFile;
 	PrefsContext* context = (prefsFile != nullptr) ? prefsFile->getContext(prefsContextName) : nullptr;
-	if (context == nullptr || context->getInt("inDesignKeys", 0) >= 1)
+	// if (context == nullptr || context->getInt("inDesignKeys", 0) >= 1)   (2026-12-24: second round, list items 58-60)
+	const int done = (context != nullptr) ? context->getInt("inDesignKeys", 0) : 0;
+	if (context == nullptr || done >= 2)
 		return;
+	// A was Edit Contents' InDesign key until Direct Selection came: it moves to the new command.
+	if (done == 1)
+	{
+		Keys& edit = prefs.keyShortcutPrefs.KeyActions["toolsEditContents"];
+		if (edit.keySequence == QKeySequence("A"))
+		{
+			edit.actionName = "toolsEditContents";
+			edit.keySequence = QKeySequence();
+		}
+	}
+	const QStringList second { "scrimbleDirectSelect", "scrimbleScaleTool", "scrimbleShearTool", "scrimbleGapTool" };
 	for (const ActionManager::ScrimbleKey& key : ActionManager::scrimbleKeys())
 	{
+		// The first round was done once already: a key changed back since then stays.
+		if (done == 1 && !second.contains(key.action))
+			continue;
 		Keys& saved = prefs.keyShortcutPrefs.KeyActions[key.action];
 		if (saved.actionName.isEmpty() || saved.keySequence == key.scribus)
 		{
@@ -250,7 +266,7 @@ void applyInDesignKeys(ApplicationPrefs& prefs)
 			saved.keySequence = key.inDesign;
 		}
 	}
-	context->set("inDesignKeys", 1);
+	context->set("inDesignKeys", 2);
 }
 
 void applyPhoneStartupPrefs(ApplicationPrefs& prefs)

@@ -316,3 +316,66 @@ Seen, not fixed:
 
 Left on the study's list: Story Editor/History/Preflight layout, style option windows, New Document, Export PDF, Print,
 Package, workspaces, Free Transform/Scale/Shear, Gap tool, Object Styles and missing effects, long-document features.
+
+### 8:19 PM - 10:12 PM: InDesign list items 51-60
+
+Asked: "Go" (8:19 PM, after items 41-50 were reported). Picked in the study's order: dialogs first, then habits.
+How InDesign lays out these windows was checked again first: Adobe's pages on new documents, PDF export categories,
+paragraph and character style options; a university page on the Package window; two published descriptions of the Gap
+tool. No details of Find/Replace Font were found, so that window is kept generic.
+
+- (51) New Document (new ui/scrimbledocdialogs.*): Print, Web and Mobile presets, width, height, units,
+  orientation, pages, start page number, Facing Pages, columns and gutter (column guides on every page), margins with
+  "Same margins all round", bleed. First values come from Preferences > Document Setup; afterwards the last values used
+  in this run. ScribusMainWindow::scrimbleFileNew(). Scribus's own window still shows outside the Scrimble workspace.
+- (52) Paragraph Style Options and New, (53) Character Style Options and New: buttons in the two style panels.
+  Sections named as InDesign's. Only what you change is written; the rest still comes from the parent style. A style
+  cannot be renamed here. "Style Manager..." still opens Scribus's.
+- (54) File > Package: a summary (pages, fonts, images and missing ones, colours), Copy Fonts, Copy Color Profiles,
+  Compress, then Scribus's Collect for Output asks the folder.
+- (55) Export PDF tabs: General, Compression (new tab), Marks and Bleeds (was Pre-Press), Output (was Color),
+  Advanced (was Fonts), Security, Interactive (was Extras), Viewer. The boxes themselves are Scribus's.
+- (56) Type > Find/Replace Font: fonts in use with character counts, Change All (one undo), optionally in styles too
+  (that part has no undo). Covers parent pages, groups, table cells and text on a path.
+- (57) Workspaces, on the Essentials button: New Workspace, switch, Reset, Delete. A workspace is which of the toolbox,
+  Control panel, panel strip and task bar are shown, and which strip panel is open. Not the Scribus windows' places.
+- (58) Scale (S) and Shear (O): boxes with OK, Copy, Cancel; in the toolbox under Rotate and in Object >
+  Duplicate/Transform. They work about the reference point chosen in Properties.
+- (59) Gap tool (U), toolbox after Page (new ui/scrimblegaptool.*): drag the space between two objects; the objects
+  on both sides are resized; with Shift only the two nearest. One undo. Groups, lines, rotated and locked objects and
+  other pages are left alone. InDesign's Ctrl-drag (change the gap's width) is not done.
+- (60) Direct Selection (A), its own command in the toolbox: a shape, line or empty frame shows its points; a frame
+  with a picture opens the picture; with nothing selected it waits for a tap. A straight line becomes a path first
+  (undoable). Text frames show points (the Type tool is for typing). Also: a tap on the page now selects objects on
+  any shown, unlocked layer (ScribusDoc::canSelectItemOnLayer).
+- Keys: A S O U added; an installed copy is moved over once (inDesignKeys 2); E stays nowhere, A leaves Edit Contents.
+
+Changed because of testing:
+- New Document columns were missing on page 1: Scribus's guide palette wrote its old numbers back. It is re-read
+  after the guides are set, here and in Margins and Columns (which had the same fault since items 31-40).
+- Direct Selection waiting for a tap was switched off by the tap itself (Scribus presses Selection after it).
+- Find/Replace Font and Scale/Shear had first gone to menus the Scrimble menu bar does not show there.
+- Crash found by random tapping, present since the Layers panel of items 41-50: tapping the line of a path that was
+  still being drawn. Leaving the drawing tool deletes the path, and the panel then selected it. Fixed.
+
+Tried (desktop phone-sized copy): a new 3-page document with columns, portrait and the window in landscape; New
+Paragraph Style, apply, change its size; New Character Style, apply; Find/Replace Font and undo; Package to a folder
+(document, font and images folder written); Export PDF tabs and an export; a workspace saved, left and chosen again;
+Scale with Copy and undo; Shear; Gap drag and undo; Direct Selection waiting, tap, points, OK; selecting an object on a
+lower layer; old keys carried over with a changed key kept. Menu command sweep: 16 runs, no crash (run before the
+Layers fix). Random tapping: ten rounds and replays after the fix.
+
+Seen, not fixed:
+- One crash in random tapping (seed 902, about step 265), deleting with the Delete key: Scribus's undo crashed while
+  storing the delete (TransactionState::pushBack). Nine replays, some with undo tracing, did not repeat it. Cause not
+  known; it is not known whether these changes matter to it.
+- In the test copy, tapping the zoom box after File > New went back to the first document. Not looked into.
+- Scribus's Nodes window covers the middle of a phone screen while points are edited.
+- Text frames squeezed by the Gap tool can end up too small for their text; that is not warned about.
+
+Not tried: Android build, any phone, touch on the new windows and tools, the on-screen keyboard in the new windows;
+PDF/X and security options after the tab move; Package with pictures; Character Style Options on an existing style;
+Gap with Shift and in a column (top and bottom); Delete Workspace; Web and Mobile presets; bleed.
+
+Left on the study's list: Story Editor/History/Preflight layout, Print (not on Android), Object Styles and missing
+effects, Free Transform, long-document features, pieces of the items above that are noted as not done.

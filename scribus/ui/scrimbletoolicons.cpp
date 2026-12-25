@@ -111,6 +111,11 @@ namespace
 		// SCRIMBLE 2026-12-24: list items 48 and 49
 		{ "scrimbleEllipse", R"svg(<ellipse cx="12" cy="12" rx="9.5" ry="9.5"/>)svg" },
 		{ "scrimblePageTool", R"svg(<path d="M5 3 H15 L19 7 V21 H5 Z M15 3 V7 H19"/><path d="M9 12 H15 M12 9 V15"/>)svg" },
+		// SCRIMBLE 2026-12-24: list items 58-60
+		{ "scrimbleDirectSelect", R"svg(<path d="M7 2.5 L18 13.5 L12.8 14 L15.6 20.4 L12.8 21.6 L10 15.2 L7 18.5 Z" fill="#ffffff" stroke-width="1.6"/>)svg" },
+		{ "scrimbleGapTool", R"svg(<path d="M3 4 H7 V20 H3 Z M17 4 H21 V20 H17 Z"/><path d="M8.5 12 H15.5 M10.5 9.5 L8 12 L10.5 14.5 M13.5 9.5 L16 12 L13.5 14.5"/>)svg" },
+		{ "scrimbleScaleTool", R"svg(<rect x="3.5" y="10.5" width="10" height="10"/><path d="M10 10.5 V3.5 H20.5 V14 H13.5"/><path d="M11 13 L18 6 M14.5 6 H18 V9.5"/>)svg" },
+		{ "scrimbleShearTool", R"svg(<path d="M8 5 H21 L16 19 H3 Z"/><path d="M6 12 H18" stroke-dasharray="2 2"/>)svg" },
 		// SCRIMBLE 2026-12-24: application bar
 		{ "home", R"svg(<path d="M3.5 11.5 L12 4 L20.5 11.5 M6 10 V20 H10 V14.5 H14 V20 H18 V10"/>)svg" },
 		{ "search", R"svg(<circle cx="10" cy="10" r="6"/><path d="M14.5 14.5 L20.5 20.5" stroke-width="2.4"/>)svg" },

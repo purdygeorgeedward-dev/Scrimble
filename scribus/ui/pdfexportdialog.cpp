@@ -112,6 +112,8 @@ PDFExportDialog::PDFExportDialog( QWidget* parent, const QString & docFileName,
 
 	Options = new TabPDFOptions( this, pdfOptions, AllFonts, PDFXProfiles, DocFonts, currView->m_doc );
 	ScrimbleWorkspace::tabsForPhone(Options); // ANDROID PORT 2026-12-21: tabs scroll sideways on phones
+	if (ScrimbleWorkspace::isEnabled())
+		Options->useInDesignCategories(); // SCRIMBLE 2026-12-24: InDesign's names and order
 	PDFExportLayout->addWidget( Options );
 	Layout7 = new QHBoxLayout;
 	Layout7->setSpacing(6);
