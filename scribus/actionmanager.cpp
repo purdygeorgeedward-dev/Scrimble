@@ -1043,8 +1043,21 @@ void ActionManager::initWindowsMenuActions()
 	(*scrActions)[name]->setToggleAction(true);
 	// SCRIMBLE 2026-12-24 (InDesign list items 38-40): Margins and Columns, Text Frame Options, Screen Mode.
 	for (const char* scrimbleName : { "editScrimbleMarginsColumns", "itemScrimbleTextFrameOptions",
-									  "viewScrimbleScreenNormal", "viewScrimbleScreenPreview", "viewScrimbleScreenBleed" })
+									  "viewScrimbleScreenNormal", "viewScrimbleScreenPreview", "viewScrimbleScreenBleed",
+									  "editScrimbleFindChange", "tableScrimbleFromText" }) // 2026-12-24: list items 47, 50
 		scrActions->insert(scrimbleName, new ScrAction("", defaultKey(scrimbleName), mainWindow));
+	// SCRIMBLE 2026-12-24 (list items 48 and 49): the toolbox's extra tools are commands like any other, so they can
+	// have InDesign's keys. Their keys are put aside while text is typed (nonEditActionNames). Until then
+	// ScrimbleExtraTools made them itself, without keys. Measure and Preview have keys now too.
+	for (const char* toolName : { "scrimbleOvalFrame", "scrimblePolygonFrame", "scrimbleTypeOnPath", "scrimbleAnchorAdd",
+								  "scrimbleAnchorDelete", "scrimbleScissors", "scrimbleGradient", "scrimbleEllipse", "scrimbleRectangle",
+								  "scrimblePageTool" })
+	{
+		scrActions->insert(toolName, new ScrAction("", defaultKey(toolName), mainWindow));
+		*nonEditActionNames << toolName;
+	}
+	if (ScrimbleWorkspace::isEnabled())
+		*nonEditActionNames << "toolsMeasurements" << "viewPreviewMode";
 }
 
 void ActionManager::initScriptMenuActions()
@@ -1881,6 +1894,19 @@ void ActionManager::languageChange()
 	(*scrActions)["viewScrimbleScreenNormal"]->setTexts( tr("Normal"));
 	(*scrActions)["viewScrimbleScreenPreview"]->setTexts( tr("Preview"));
 	(*scrActions)["viewScrimbleScreenBleed"]->setTexts( tr("Bleed"));
+	// SCRIMBLE 2026-12-24 (list items 47-50)
+	(*scrActions)["editScrimbleFindChange"]->setTexts( tr("Find/Change..."));
+	(*scrActions)["tableScrimbleFromText"]->setTexts( tr("Convert Text to Table..."));
+	(*scrActions)["scrimbleOvalFrame"]->setTexts( tr("Ellipse Frame Tool"));
+	(*scrActions)["scrimblePolygonFrame"]->setTexts( tr("Polygon Frame Tool"));
+	(*scrActions)["scrimbleTypeOnPath"]->setTexts( tr("Type on a Path Tool"));
+	(*scrActions)["scrimbleAnchorAdd"]->setTexts( tr("Add Anchor Point Tool"));
+	(*scrActions)["scrimbleAnchorDelete"]->setTexts( tr("Delete Anchor Point Tool"));
+	(*scrActions)["scrimbleScissors"]->setTexts( tr("Scissors Tool"));
+	(*scrActions)["scrimbleGradient"]->setTexts( tr("Gradient Swatch Tool"));
+	(*scrActions)["scrimbleEllipse"]->setTexts( tr("Ellipse Tool"));
+	(*scrActions)["scrimbleRectangle"]->setTexts( tr("Rectangle Tool"));
+	(*scrActions)["scrimblePageTool"]->setTexts( tr("Page Tool"));
 
 	//Help Menu
 	(*scrActions)["helpAboutScribus"]->setTexts( tr("&About Scribus"));
@@ -1968,7 +1994,8 @@ void ActionManager::languageChange()
 		(*scrActions)["fileCollect"]->setTexts( tr("Packa&ge..."));
 		(*scrActions)["fileImportText"]->setTexts( tr("Place Text..."));
 		(*scrActions)["fileImportImage"]->setTexts( tr("Place Image..."));
-		(*scrActions)["editSearchReplace"]->setTexts( tr("&Find/Change..."));
+		// (*scrActions)["editSearchReplace"]->setTexts( tr("&Find/Change...")); // until Find/Change searched the whole document
+		(*scrActions)["editSearchReplace"]->setTexts( tr("Find/Change in This Story..."));
 		(*scrActions)["editColorsAndFills"]->setTexts( tr("S&watches..."));
 		(*scrActions)["editStyles"]->setTexts( tr("Paragraph and Character S&tyles..."));
 		(*scrActions)["editMasterPages"]->setTexts( tr("Parent Pa&ges..."));
@@ -2164,6 +2191,57 @@ void ActionManager::createDefaultShortcuts()
 	defKeys.insert("ExportAsImage", Qt::CTRL | Qt::SHIFT | Qt::Key_E);
 	defKeys.insert("NewFromDocumentTemplate", Qt::CTRL | Qt::ALT | Qt::Key_N);
 	defKeys.insert("SaveAsDocumentTemplate", Qt::CTRL | Qt::ALT | Qt::Key_S);
+
+	// SCRIMBLE 2026-12-24 (list item 49): in the Scrimble workspace the keys are InDesign's.
+	if (ScrimbleWorkspace::isEnabled())
+	{
+		for (const ScrimbleKey& key : scrimbleKeys())
+			defKeys.insert(key.action, key.inDesign);
+	}
+}
+
+// InDesign's default keys (checked 2026-12-24 against Adobe's tool names and a published InDesign shortcut sheet),
+// each beside the key Scribus had, so that a key the user changed is left alone.
+QList<ActionManager::ScrimbleKey> ActionManager::scrimbleKeys()
+{
+	const QKeySequence none;
+	return {
+		{ "toolsSelect", QKeySequence("V"), QKeySequence("C") },
+		{ "toolsEditContents", QKeySequence("A"), QKeySequence("E") },
+		{ "toolsInsertTable", QKeySequence("Ctrl+Alt+Shift+T"), QKeySequence("A") },
+		{ "toolsInsertImageFrame", QKeySequence("F"), QKeySequence("I") },
+		{ "toolsInsertFreehandLine", QKeySequence("N"), QKeySequence("F") },
+		{ "toolsInsertBezier", QKeySequence("P"), QKeySequence("B") },
+		{ "toolsInsertPolygon", none, QKeySequence("P") },
+		{ "toolsInsertShape", none, QKeySequence("S") },
+		{ "scrimbleRectangle", QKeySequence("M"), none },
+		{ "toolsInsertLine", QKeySequence("\\"), QKeySequence("L") },
+		{ "toolsEyeDropper", QKeySequence("I"), QKeySequence("Y") },
+		{ "toolsMeasurements", QKeySequence("K"), none },
+		{ "toolsLinkTextFrame", none, QKeySequence("N") },
+		{ "toolsUnlinkTextFrame", none, QKeySequence("U") },
+		{ "toolsEditWithStoryEditor", QKeySequence("Ctrl+Y"), QKeySequence("Ctrl+T") },
+		{ "viewPreviewMode", QKeySequence("W"), QKeySequence("Ctrl+Alt+P") },
+		{ "viewShowRulers", QKeySequence("Ctrl+R"), QKeySequence("Ctrl+Shift+R") },
+		{ "viewShowGuides", QKeySequence("Ctrl+;"), none },
+		{ "editSearchReplace", none, QKeySequence("Ctrl+F") },
+		{ "editScrimbleFindChange", QKeySequence("Ctrl+F"), none },
+		{ "itemScrimbleTextFrameOptions", QKeySequence("Ctrl+B"), none },
+		{ "itemDuplicate", QKeySequence("Ctrl+Alt+Shift+D"), QKeySequence("Ctrl+D") },
+		{ "fileImportText", QKeySequence("Ctrl+D"), QKeySequence("Ctrl+I") },
+		{ "fileImportImage", QKeySequence("Ctrl+D"), QKeySequence("Ctrl+I") },
+		{ "itemRaise", QKeySequence("Ctrl+]"), QKeySequence("Ctrl+Home") },
+		{ "itemLower", QKeySequence("Ctrl+["), QKeySequence("Ctrl+End") },
+		{ "itemRaiseToTop", QKeySequence("Ctrl+Shift+]"), QKeySequence("Home") },
+		{ "itemLowerToBottom", QKeySequence("Ctrl+Shift+["), QKeySequence("End") },
+		{ "scrimbleEllipse", QKeySequence("L"), none },
+		{ "scrimblePageTool", QKeySequence("Shift+P"), none },
+		{ "scrimbleTypeOnPath", QKeySequence("Shift+T"), none },
+		{ "scrimbleScissors", QKeySequence("C"), none },
+		{ "scrimbleGradient", QKeySequence("G"), none },
+		{ "scrimbleAnchorAdd", QKeySequence("="), none },
+		{ "scrimbleAnchorDelete", QKeySequence("-"), none }
+	};
 }
 
 void ActionManager::createDefaultMenuNames()
@@ -2547,6 +2625,9 @@ void ActionManager::createDefaultMenus()
 		<< "windowsScrimbleTaskBar" // SCRIMBLE 2026-12-24
 		<< "editScrimbleMarginsColumns" << "itemScrimbleTextFrameOptions" // SCRIMBLE 2026-12-24
 		<< "viewScrimbleScreenNormal" << "viewScrimbleScreenPreview" << "viewScrimbleScreenBleed"
+		<< "editScrimbleFindChange" << "tableScrimbleFromText" // SCRIMBLE 2026-12-24: list items 47-50
+		<< "scrimbleRectangle" << "scrimbleEllipse" << "scrimblePageTool" << "scrimbleTypeOnPath" << "scrimbleScissors"
+		<< "scrimbleGradient" << "scrimbleAnchorAdd" << "scrimbleAnchorDelete"
 		<< "toolsProperties"
 		<< "toolsContent"
 		<< "toolsOutline"

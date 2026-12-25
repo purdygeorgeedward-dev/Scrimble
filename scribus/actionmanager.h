@@ -63,6 +63,14 @@ class SCRIBUS_API ActionManager : public QObject
 		bool compareKeySeqToShortcut(int k, Qt::KeyboardModifiers km, const QString& actionName);
 		static void createDefaultShortcuts();
 		static QMap<QString, QKeySequence>* defaultShortcuts() {return &defKeys;}
+		/// SCRIMBLE 2026-12-24 (InDesign list item 49): InDesign's key for a command, beside Scribus's old one.
+		struct ScrimbleKey
+		{
+			QString action;
+			QKeySequence inDesign;
+			QKeySequence scribus;
+		};
+		static QList<ScrimbleKey> scrimbleKeys();
 		static void createDefaultMenus();
 		static void createDefaultMenuNames();
 		static void createDefaultNonMenuActions();

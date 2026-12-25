@@ -68,6 +68,11 @@ private:
 	/// SCRIMBLE 2026-12-24: closes every panel the strip opened (Essentials > Reset Essentials).
 	public:
 	void closeAll() { closePanels(nullptr); }
+	/// SCRIMBLE 2026-12-24: opens a panel that has no icon of its own (Scribus's Layers window, from our Layers panel)
+	/// where the strip's panels go.
+	void showPanel(ads::CDockWidget* dock);
+	/// ... and one of the strip's own panels, by its name (Edit > Find/Change).
+	void showPanel(const QString& objectName);
 	private:
 	void addPanel(ads::CDockWidget* dock, const QIcon& icon, const char* tip, bool named = false); // named: 2026-12-24
 	void addCommand(QAction* action, const QIcon& icon, const char* tip);
@@ -80,6 +85,7 @@ private:
 	DockManager* m_dockManager {nullptr};
 	QList<PanelEntry> m_entries;
 	QPointer<ads::CDockAreaWidget> m_panelArea;
+	QPointer<ads::CDockWidget> m_extraDock; ///< SCRIMBLE 2026-12-24: shown by showPanel()
 	bool m_panelAreaAtBottom {false};
 	bool m_switching {false};
 };

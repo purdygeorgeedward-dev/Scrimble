@@ -108,6 +108,9 @@ namespace
 		{ "scrimbleAnchorDelete", R"svg(<path d="M3 21 L6 12 L11 8 L16 13 L12 18 Z M3 21 L9 15"/><path d="M13.5 6.5 H20.5"/>)svg" },
 		{ "scrimbleScissors", R"svg(<circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8 15.8 L18 3 M16 15.8 L6 3"/>)svg" },
 		{ "scrimbleGradient", R"svg(<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#000000"/></linearGradient></defs><rect x="3.5" y="5" width="17" height="14" fill="url(#g)"/>)svg" },
+		// SCRIMBLE 2026-12-24: list items 48 and 49
+		{ "scrimbleEllipse", R"svg(<ellipse cx="12" cy="12" rx="9.5" ry="9.5"/>)svg" },
+		{ "scrimblePageTool", R"svg(<path d="M5 3 H15 L19 7 V21 H5 Z M15 3 V7 H19"/><path d="M9 12 H15 M12 9 V15"/>)svg" },
 		// SCRIMBLE 2026-12-24: application bar
 		{ "home", R"svg(<path d="M3.5 11.5 L12 4 L20.5 11.5 M6 10 V20 H10 V14.5 H14 V20 H18 V10"/>)svg" },
 		{ "search", R"svg(<circle cx="10" cy="10" r="6"/><path d="M14.5 14.5 L20.5 20.5" stroke-width="2.4"/>)svg" },

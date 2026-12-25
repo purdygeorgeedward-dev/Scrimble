@@ -487,12 +487,13 @@ ScrimbleToolbox::ScrimbleToolbox(ScribusMainWindow* mw)
 	addTool({ "toolsEditContents" });                                        // Direct Selection
 	// (2026-12-24, third ten: Type on a Path, anchor points, ellipse and polygon frames, scissors and gradient added.)
 	m_extraTools = new ScrimbleExtraTools(m_ScMW, this);
+	addTool({ "scrimblePageTool" });                                         // Page (list item 48)
 	addTool({ "toolsInsertTextFrame", "scrimbleTypeOnPath", "toolsEditWithStoryEditor", "toolsInsertTable", "toolsLinkTextFrame", "toolsUnlinkTextFrame" }); // Type
 	addTool({ "toolsInsertLine" });                                          // Line
 	addTool({ "toolsInsertBezier", "scrimbleAnchorAdd", "scrimbleAnchorDelete" }); // Pen
 	addTool({ "toolsInsertFreehandLine", "toolsInsertCalligraphicLine" });   // Pencil
 	addTool({ "toolsInsertImageFrame", "scrimbleOvalFrame", "scrimblePolygonFrame", "toolsInsertRenderFrame" }); // Rectangle Frame
-	addTool({ "toolsInsertShape", "toolsInsertArc", "toolsInsertPolygon", "toolsInsertSpiral" }); // Rectangle
+	addTool({ "toolsInsertShape", "scrimbleEllipse", "toolsInsertArc", "toolsInsertPolygon", "toolsInsertSpiral" }); // Rectangle
 	addTool({ "scrimbleScissors" });                                         // Scissors
 	addTool({ "toolsRotate" });                                              // Free Transform / Rotate
 	addTool({ "scrimbleGradient" });                                         // Gradient Swatch

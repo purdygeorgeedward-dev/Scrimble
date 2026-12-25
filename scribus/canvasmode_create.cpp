@@ -42,6 +42,7 @@
 #include "selection.h"
 #include "text/frect.h"
 #include "ui/insertTable.h"
+#include "ui/scrimbleworkspace.h" // SCRIMBLE 2026-12-24
 #include "undomanager.h"
 #include "util_math.h"
 
@@ -384,6 +385,35 @@ void CreateMode::mouseReleaseEvent(QMouseEvent *m)
 	m->accept();
 //	m_view->stopDragTimer();
 
+	// SCRIMBLE 2026-12-24 (InDesign list item 41): a tap with the Type tool on a text frame puts the cursor there.
+	const bool typeTool = ScrimbleWorkspace::isEnabled() && createObjectMode == modeDrawText;
+	const double tapped = 8.0 / m_canvas->scale();
+	if (typeTool && m->button() == Qt::LeftButton
+			&& fabs(canvasCurrCoord.x() - canvasPressCoord.x()) <= tapped && fabs(canvasCurrCoord.y() - canvasPressCoord.y()) <= tapped)
+	{
+		PageItem* under = nullptr;
+		for (int i = m_doc->Items->count() - 1; i >= 0 && !under; --i)
+		{
+			PageItem* item = m_doc->Items->at(i);
+			if (!item->isTextFrame() || item->locked() || !m_doc->layerVisible(item->m_layerID) || m_doc->layerLocked(item->m_layerID))
+				continue;
+			const QPointF inside = item->getTransform().inverted().map(QPointF(canvasPressCoord.x(), canvasPressCoord.y()));
+			if (QRectF(0.0, 0.0, item->width(), item->height()).contains(inside))
+				under = item;
+		}
+		if (under)
+		{
+			const QPoint where = m->globalPosition().toPoint();
+			ScribusView* view = m_view;
+			inItemCreation = false;
+			view->deselectItems(true);
+			view->selectItem(under);
+			view->requestMode(modeEdit);
+			view->slotSetCurs(where.x(), where.y());
+			return;
+		}
+	}
+
 	m_createTransaction = Um::instance()->beginTransaction("creating");
 	currItem = doCreateNewObject();
 	if (m_createTransaction && currItem)
@@ -406,7 +436,14 @@ void CreateMode::mouseReleaseEvent(QMouseEvent *m)
 		m_createTransaction.cancel();
 		m_createTransaction.reset();
 	}
-	if (!PrefsManager::instance().appPrefs.uiPrefs.stickyTools)
+	// SCRIMBLE 2026-12-24 (list item 41): as in InDesign, a new text frame is ready to type in.
+	if (typeTool && currItem && currItem->isTextFrame())
+	{
+		m_view->deselectItems(true);
+		m_view->selectItem(currItem);
+		m_view->requestMode(modeEdit);
+	}
+	else if (!PrefsManager::instance().appPrefs.uiPrefs.stickyTools)
 	{
 		m_view->requestMode(modeNormal);
 	}

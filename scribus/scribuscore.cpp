@@ -261,6 +261,7 @@ int ScribusCore::initCorePrefs(bool showSplash, bool showFontInfo)
 	// ANDROID PORT 2026-12-22: phones keep the set-up screens off, and Scrimble's defaults are put over
 	// whatever an older build saved, once per install.
 	ScrimbleWorkspace::applyPhoneStartupPrefs(m_prefsManager.appPrefs);
+	ScrimbleWorkspace::applyInDesignKeys(m_prefsManager.appPrefs); // SCRIMBLE 2026-12-24
 
 	return 0;
 }

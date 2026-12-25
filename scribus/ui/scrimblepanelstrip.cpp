@@ -17,12 +17,15 @@ for which a new license (GPL+exception) is in place.
 #include <QPainterPath>
 #include <QPixmap>
 #include <QStyle>
+#include <QCoreApplication>
+#include <QTimer>
 #include <QToolButton>
 
 #include "manager/dock_manager.h"
 #include "scraction.h"
 #include "scribus.h"
 #include "ui/scrimblepanels.h" // SCRIMBLE 2026-12-24
+#include "ui/scrimblemorepanels.h" // SCRIMBLE 2026-12-24
 #include "third_party/Qt-Advanced-Docking-System/src/DockAreaWidget.h"
 #include "third_party/Qt-Advanced-Docking-System/src/DockWidget.h"
 #include "ui/contentpalette.h"
@@ -35,7 +38,8 @@ namespace
 {
 	// Simple drawn icons in the mockup's style, for the strip entries that have no Scribus icon.
 	enum class StripIcon { Links, Stroke, Swatches, Paragraph, Character, Toc, Preflight,
-						   ParagraphStyles, CharacterStyles, Effects, TextWrap };
+						   ParagraphStyles, CharacterStyles, Effects, TextWrap,
+						   Align, Glyphs, Color, Gradient, FindChange }; // 2026-12-24: the last five
 
 	QIcon stripIcon(StripIcon kind)
 	{
@@ -104,6 +108,54 @@ namespace
 					   kind == StripIcon::ParagraphStyles ? QString(QChar(0x00B6)) : QString("A"));
 			for (int i = 0; i < 4; ++i)
 				p.drawLine(31, 13 + i * 7, 43, 13 + i * 7);
+			break;
+		}
+		case StripIcon::Align: // two bars against a line
+		{
+			p.drawLine(9, 6, 9, 42);
+			p.fillRect(QRect(12, 12, 28, 9), p.pen().color());
+			p.fillRect(QRect(12, 27, 18, 9), p.pen().color());
+			break;
+		}
+		case StripIcon::Glyphs:
+		case StripIcon::Color:
+		case StripIcon::Gradient:
+		case StripIcon::FindChange:
+		{
+			const QColor ink = p.pen().color();
+			if (kind == StripIcon::Glyphs)
+			{
+				QFont f = p.font();
+				f.setPixelSize(30);
+				f.setFamily("serif");
+				p.setFont(f);
+				p.drawText(QRect(0, 0, size, size), Qt::AlignCenter, QString("A&"));
+			}
+			else if (kind == StripIcon::Color)
+			{
+				p.setPen(Qt::NoPen);
+				const QColor parts[3] = { QColor("#00aeef"), QColor("#ec008c"), QColor("#fff200") };
+				for (int i = 0; i < 3; ++i)
+				{
+					p.setBrush(parts[i]);
+					p.drawPie(QRect(7, 7, 34, 34), (90 + 120 * i) * 16, 120 * 16);
+				}
+			}
+			else if (kind == StripIcon::Gradient)
+			{
+				QLinearGradient blend(8, 0, 40, 0);
+				blend.setColorAt(0.0, Qt::white);
+				blend.setColorAt(1.0, Qt::black);
+				p.fillRect(QRect(8, 11, 32, 26), blend);
+				p.drawRect(QRect(8, 11, 32, 26));
+			}
+			else
+			{
+				p.setPen(QPen(ink, 5, Qt::SolidLine, Qt::RoundCap));
+				p.setBrush(Qt::NoBrush);
+				p.drawEllipse(QRect(8, 8, 22, 22));
+				p.drawLine(28, 28, 40, 40);
+			}
 			break;
 		}
 		case StripIcon::Effects: // fx
@@ -190,6 +242,12 @@ void ScrimblePanelStrip::addPanel(ads::CDockWidget* dock, const QIcon& icon, con
 		else
 			dock->toggleView(false);
 		button->setChecked(!dock->isClosed());
+		// SCRIMBLE 2026-12-24: in landscape the strip is longer than the window and unfolds a second column, which would
+		// stay on top of the panel just opened. Qt folds it again once the pointer has left, which a finger never does.
+		QTimer::singleShot(0, this, [this]() {
+			QEvent left(QEvent::Leave);
+			QCoreApplication::sendEvent(this, &left);
+		});
 	});
 	// Opened or closed some other way (Window menu, the panel's own close button): follow it.
 	connect(dock, &ads::CDockWidget::viewToggled, this, [this, dock, button](bool open) {
@@ -247,7 +305,16 @@ void ScrimblePanelStrip::setupPanels(DockManager* dockManager)
 	// addCommand(act("toolsPreflightVerifier"), stripIcon(StripIcon::Preflight), QT_TR_NOOP("Preflight"));
 	addPanel(dockManager->propertiesPalette, QIcon(), QT_TR_NOOP("Properties"), true);
 	addPanel(dockManager->pagePalette, QIcon(), QT_TR_NOOP("Pages"), true);
-	addPanel(dockManager->layerPalette, QIcon(), QT_TR_NOOP("Layers"), true);
+	// SCRIMBLE 2026-12-24 (list item 42): Layers with the objects listed under each layer, as InDesign's. Until then
+	// Scribus's own window, which "Layer Options..." in the new panel still opens:
+	// addPanel(dockManager->layerPalette, QIcon(), QT_TR_NOOP("Layers"), true);
+	{
+		auto* dock = new ads::CDockWidget(dockManager, tr("Layers"));
+		dock->setObjectName(QLatin1String("ScrimbleLayers"));
+		dock->setWidget(new ScrimbleLayersPanel(m_ScMW), ads::CDockWidget::ForceNoScrollArea);
+		dockManager->addDockFromPlugin(dock, true);
+		addPanel(dock, dockManager->layerPalette->icon(), QT_TR_NOOP("Layers"), true);
+	}
 	addSeparator();
 	// SCRIMBLE 2026-12-24 (InDesign list items 31-37): panels of their own. Until then these opened Scribus's windows
 	// or a section of Properties:
@@ -271,6 +338,12 @@ void ScrimblePanelStrip::setupPanels(DockManager* dockManager)
 	addPanel(dockManager->contentPalette, stripIcon(StripIcon::Character), QT_TR_NOOP("Character and Paragraph"));
 	own(new ScrimbleEffectsPanel(m_ScMW), tr("Effects"), "ScrimbleEffects", StripIcon::Effects, QT_TR_NOOP("Effects"));
 	own(new ScrimbleTextWrapPanel(m_ScMW), tr("Text Wrap"), "ScrimbleTextWrap", StripIcon::TextWrap, QT_TR_NOOP("Text Wrap"));
+	// SCRIMBLE 2026-12-24 (list items 43-47):
+	own(new ScrimbleColorPanel(m_ScMW), tr("Color"), "ScrimbleColor", StripIcon::Color, QT_TR_NOOP("Color"));
+	own(new ScrimbleGradientPanel(m_ScMW), tr("Gradient"), "ScrimbleGradient", StripIcon::Gradient, QT_TR_NOOP("Gradient"));
+	own(new ScrimbleAlignPanel(m_ScMW), tr("Align"), "ScrimbleAlign", StripIcon::Align, QT_TR_NOOP("Align"));
+	own(new ScrimbleGlyphsPanel(m_ScMW), tr("Glyphs"), "ScrimbleGlyphs", StripIcon::Glyphs, QT_TR_NOOP("Glyphs"));
+	own(new ScrimbleFindPanel(m_ScMW), tr("Find/Change"), "ScrimbleFindChange", StripIcon::FindChange, QT_TR_NOOP("Find/Change"));
 	addCommand(act("extrasGenerateTableOfContents"), stripIcon(StripIcon::Toc), QT_TR_NOOP("Table of Contents and Index"));
 	addCommand(act("toolsPreflightVerifier"), stripIcon(StripIcon::Preflight), QT_TR_NOOP("Preflight"));
 
@@ -283,9 +356,33 @@ bool ScrimblePanelStrip::wantBottomSheet() const
 	return m_ScMW->height() > m_ScMW->width();
 }
 
+void ScrimblePanelStrip::showPanel(ads::CDockWidget* dock)
+{
+	if (dock == nullptr)
+		return;
+	closePanels(nullptr);
+	m_extraDock = dock;
+	openPanel(dock);
+}
+
+void ScrimblePanelStrip::showPanel(const QString& objectName)
+{
+	for (const PanelEntry& entry : std::as_const(m_entries))
+	{
+		if (entry.dock && entry.dock->objectName() == objectName)
+		{
+			openPanel(entry.dock);
+			entry.button->setChecked(!entry.dock->isClosed());
+			return;
+		}
+	}
+}
+
 void ScrimblePanelStrip::closePanels(ads::CDockWidget* except)
 {
 	m_switching = true;
+	if (m_extraDock && m_extraDock != except && !m_extraDock->isClosed())
+		m_extraDock->toggleView(false);
 	for (const PanelEntry& entry : std::as_const(m_entries))
 	{
 		if (entry.dock && entry.dock != except && !entry.dock->isClosed())

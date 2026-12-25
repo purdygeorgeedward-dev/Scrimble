@@ -41,10 +41,11 @@ public:
 	void setDoc(ScribusDoc* doc);
 
 private:
-	QAction* addTool(const QString& name, const QString& text);
+	QAction* addTool(const QString& name);
 	/// The one selected object, or a null pointer after saying what to select.
 	PageItem* selectedItem(const QString& hint);
 	void drawFrame(QAction* tool, int shape);
+	void drawShape(int subMode); ///< 0 rectangle, 1 ellipse
 	void editPoints(int what);
 	void gradient();
 	void typeOnPath();

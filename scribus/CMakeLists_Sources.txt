@@ -596,6 +596,7 @@ set(SCRIBUS_SOURCES
 	ui/scrimbledocumentpanel.cpp # SCRIMBLE 2026-12-24: Properties with nothing selected
 	ui/scrimbledialogs.cpp # SCRIMBLE 2026-12-24: Text Frame Options, Margins and Columns
 	ui/scrimblepanels.cpp # SCRIMBLE 2026-12-24: Swatches, Stroke, Styles, Links, Effects, Text Wrap panels
+	ui/scrimblemorepanels.cpp # SCRIMBLE 2026-12-24: Layers, Align, Glyphs, Color, Gradient, Find/Change, text to table
 	ui/scrimbleextratools.cpp # SCRIMBLE 2026-12-24: InDesign tools made from Scribus commands
 	ui/scrimbletaskbar.cpp # SCRIMBLE 2026-12-24: Contextual Task Bar
 	ui/scrimbletoolbox.cpp # ANDROID PORT 2026-12-21: InDesign-style two-column toolbox

@@ -29,6 +29,7 @@ for which a new license (GPL+exception) is in place.
 #include <QTabWidget>
 #include <QtGlobal>
 
+#include "actionmanager.h" // SCRIMBLE 2026-12-24: InDesign's keys
 #include "prefscontext.h"
 #include "prefsfile.h"
 #include "manager/pagepreset_manager.h"
@@ -228,6 +229,28 @@ void applyPhoneDefaults(ApplicationPrefs& prefs)
 		return;
 	setPhoneDocumentDefaults(prefs);
 	setNoSetupScreens(prefs);
+}
+
+// SCRIMBLE 2026-12-24 (InDesign list item 49): a copy installed before InDesign's keys has Scribus's keys saved in its
+// preferences. Once, each saved key that is still Scribus's own gives way to InDesign's.
+void applyInDesignKeys(ApplicationPrefs& prefs)
+{
+	if (!isEnabled())
+		return;
+	PrefsFile* prefsFile = PrefsManager::instance().prefsFile;
+	PrefsContext* context = (prefsFile != nullptr) ? prefsFile->getContext(prefsContextName) : nullptr;
+	if (context == nullptr || context->getInt("inDesignKeys", 0) >= 1)
+		return;
+	for (const ActionManager::ScrimbleKey& key : ActionManager::scrimbleKeys())
+	{
+		Keys& saved = prefs.keyShortcutPrefs.KeyActions[key.action];
+		if (saved.actionName.isEmpty() || saved.keySequence == key.scribus)
+		{
+			saved.actionName = key.action;
+			saved.keySequence = key.inDesign;
+		}
+	}
+	context->set("inDesignKeys", 1);
 }
 
 void applyPhoneStartupPrefs(ApplicationPrefs& prefs)

@@ -30,6 +30,7 @@ for which a new license (GPL+exception) is in place.
 #include "undomanager.h"
 #include "undotransaction.h"
 #include "vgradient.h"
+#include "ui/modetoolbar.h"
 
 namespace
 {
@@ -41,8 +42,9 @@ ScrimbleExtraTools::ScrimbleExtraTools(ScribusMainWindow* mw, QObject* parent)
 	: QObject(parent),
 	  m_ScMW(mw)
 {
-	QAction* oval = addTool("scrimbleOvalFrame", tr("Ellipse Frame Tool"));
-	QAction* polygon = addTool("scrimblePolygonFrame", tr("Polygon Frame Tool"));
+	// 2026-12-24: the names and keys are set in actionmanager.cpp now.
+	QAction* oval = addTool("scrimbleOvalFrame");
+	QAction* polygon = addTool("scrimblePolygonFrame");
 	oval->setCheckable(true);
 	polygon->setCheckable(true);
 	connect(oval, &QAction::triggered, this, [this, oval]() { drawFrame(oval, OvalFrame); });
@@ -64,18 +66,51 @@ ScrimbleExtraTools::ScrimbleExtraTools(ScribusMainWindow* mw, QObject* parent)
 		});
 	}
 
-	connect(addTool("scrimbleTypeOnPath", tr("Type on a Path Tool")), &QAction::triggered, this, [this]() { typeOnPath(); });
-	connect(addTool("scrimbleAnchorAdd", tr("Add Anchor Point Tool")), &QAction::triggered, this, [this]() { editPoints(AddPoint); });
-	connect(addTool("scrimbleAnchorDelete", tr("Delete Anchor Point Tool")), &QAction::triggered, this, [this]() { editPoints(DeletePoint); });
-	connect(addTool("scrimbleScissors", tr("Scissors Tool")), &QAction::triggered, this, [this]() { editPoints(CutPath); });
-	connect(addTool("scrimbleGradient", tr("Gradient Swatch Tool")), &QAction::triggered, this, [this]() { gradient(); });
+	connect(addTool("scrimbleTypeOnPath"), &QAction::triggered, this, [this]() { typeOnPath(); });
+	connect(addTool("scrimbleAnchorAdd"), &QAction::triggered, this, [this]() { editPoints(AddPoint); });
+	connect(addTool("scrimbleAnchorDelete"), &QAction::triggered, this, [this]() { editPoints(DeletePoint); });
+	connect(addTool("scrimbleScissors"), &QAction::triggered, this, [this]() { editPoints(CutPath); });
+	// SCRIMBLE 2026-12-24 (list item 48): InDesign's Page tool. Here it opens the page's size and margins.
+	connect(addTool("scrimblePageTool"), &QAction::triggered, this, [this]() {
+		if (!m_doc)
+			return;
+		if (ScrAction* properties = m_ScMW->scrActions.value("pageManageProperties"))
+			properties->trigger();
+	});
+	// InDesign's Rectangle and Ellipse tools: Scribus's shape tool set to one shape. Two commands of their own, so the
+	// M and L keys always give that shape (the Scribus tool's key switched the tool off when pressed a second time).
+	QAction* rectangle = addTool("scrimbleRectangle");
+	QAction* ellipse = addTool("scrimbleEllipse");
+	ellipse->setCheckable(true);
+	connect(rectangle, &QAction::triggered, this, [this, ellipse]() {
+		ellipse->setChecked(false);
+		drawShape(0);
+	});
+	connect(ellipse, &QAction::triggered, this, [this, ellipse]() {
+		drawShape(1);
+		ellipse->setChecked(m_doc != nullptr);
+	});
+	if (ScrAction* shapes = m_ScMW->scrActions.value("toolsInsertShape"))
+	{
+		connect(shapes, &QAction::toggled, this, [ellipse](bool on) {
+			if (!on)
+				ellipse->setChecked(false);
+		});
+	}
+	connect(addTool("scrimbleGradient"), &QAction::triggered, this, [this]() { gradient(); });
 	setDoc(nullptr);
 }
 
-QAction* ScrimbleExtraTools::addTool(const QString& name, const QString& text)
+QAction* ScrimbleExtraTools::addTool(const QString& name)
 {
-	auto* action = new QAction(text, this);
+	// Made by the ActionManager, so it has a key like any command. Given to the window so the key works.
+	QAction* action = m_ScMW->scrActions.value(name);
+	if (action == nullptr)
+	{
+		action = new QAction(name, this);
+	}
 	action->setObjectName(name);
+	m_ScMW->addAction(action);
 	m_tools.insert(name, action);
 	return action;
 }
@@ -97,6 +132,19 @@ PageItem* ScrimbleExtraTools::selectedItem(const QString& hint)
 		return m_doc->m_Selection->itemAt(0);
 	QToolTip::showText(QCursor::pos(), hint);
 	return nullptr;
+}
+
+void ScrimbleExtraTools::drawShape(int subMode)
+{
+	if (!m_doc)
+		return;
+	m_ScMW->view->deselectItems(true);
+	m_ScMW->view->requestMode(modeNormal);
+	// The shape tool takes its shape from Scribus's mode toolbar; it is put back so that the shape picker's choice stays.
+	const int picked = m_ScMW->modeToolBar->SubMode;
+	m_ScMW->modeToolBar->SubMode = subMode;
+	m_ScMW->view->requestMode(modeDrawShapes);
+	m_ScMW->modeToolBar->SubMode = picked;
 }
 
 // Draws an image frame; the canvas then gives it the shape (canvasmode_create.cpp).

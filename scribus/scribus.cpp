@@ -228,7 +228,8 @@ for which a new license (GPL+exception) is in place.
 #include "ui/scrimblecontrolpanel.h" // SCRIMBLE 2026-12-24
 #include "ui/scrimbledialogs.h" // SCRIMBLE 2026-12-24
 #include "ui/scrimbletaskbar.h" // SCRIMBLE 2026-12-24
-#include "ui/scrimblepanelstrip.h" // ANDROID PORT 2026-12-21
+#include "ui/scrimblepanelstrip.h"
+#include "ui/scrimblemorepanels.h" // SCRIMBLE 2026-12-24 // ANDROID PORT 2026-12-21
 #include "ui/scrimblestatus.h" // ANDROID PORT 2026-12-21
 #include "ui/scrimbleworkspace.h" // ANDROID PORT 2026-12-21
 #include "ui/movepage.h"
@@ -710,6 +711,12 @@ void ScribusMainWindow::initToolBars()
 			});
 			taskBar = new ScrimbleTaskBar(this, mdiArea);
 		}
+		// SCRIMBLE 2026-12-24 (InDesign list items 47 and 50)
+		connect(scrActions["editScrimbleFindChange"], &QAction::triggered, this, [this]() {
+			if (scrimblePanelStrip)
+				scrimblePanelStrip->showPanel(QString("ScrimbleFindChange"));
+		});
+		connect(scrActions["tableScrimbleFromText"], &QAction::triggered, this, [this]() { ScrimbleTables::convertTextToTable(this); });
 		// SCRIMBLE 2026-12-24 (InDesign list items 38-40)
 		connect(scrActions["editScrimbleMarginsColumns"], &QAction::triggered, this, [this]() { ScrimbleDialogs::marginsAndColumns(this); });
 		connect(scrActions["itemScrimbleTextFrameOptions"], &QAction::triggered, this, [this]() { ScrimbleDialogs::textFrameOptions(this); });
@@ -1129,6 +1136,8 @@ void ScribusMainWindow::initMenuBar()
 	scrMenuMgr->addMenuItemString("editSelectAllOnLayer", "Edit");
 	scrMenuMgr->addMenuItemString("editDeselectAll", "Edit");
 	scrMenuMgr->addMenuItemString("SEPARATOR", "Edit");
+	if (ScrimbleWorkspace::isEnabled()) // SCRIMBLE 2026-12-24 (list item 47): Find/Change across the document
+		scrMenuMgr->addMenuItemString("editScrimbleFindChange", "Edit");
 	scrMenuMgr->addMenuItemString("editSearchReplace", "Edit");
 	scrMenuMgr->addMenuItemString("toolsEditWithStoryEditor", "Edit");
 	scrMenuMgr->addMenuItemString("editEditWithImageEditor", "Edit");
@@ -1478,6 +1487,11 @@ void ScribusMainWindow::initMenuBar()
 	scrMenuMgr->addMenuItemString("tableAdjustFrameToTable", "ItemTable");
 	scrMenuMgr->addMenuItemString("tableAdjustTableToFrame", "ItemTable");
 	scrMenuMgr->addMenuItemString("tableAdjustRowHeights", "ItemTable");
+	if (ScrimbleWorkspace::isEnabled()) // SCRIMBLE 2026-12-24 (list item 50)
+	{
+		scrMenuMgr->addMenuItemString("SEPARATOR", "ItemTable");
+		scrMenuMgr->addMenuItemString("tableScrimbleFromText", "ItemTable");
+	}
 
 	//Extra menu
 	scrMenuMgr->createMenu("Extras", ActionManager::defaultMenuNameEntryTranslated("Extras"));

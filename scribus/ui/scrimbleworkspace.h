@@ -61,6 +61,8 @@ namespace ScrimbleWorkspace
 	/// Phones: called right after the saved preferences are read. The set-up screens stay off on every start;
 	/// the rest of the phone defaults are put over values an older build saved, once per install.
 	SCRIBUS_API void applyPhoneStartupPrefs(ApplicationPrefs& prefs);
+	/// SCRIMBLE 2026-12-24: once, gives an installed copy InDesign's keys in place of Scribus's.
+	SCRIBUS_API void applyInDesignKeys(ApplicationPrefs& prefs);
 
 	/// Colours of the workspace. Light theme since 2026-12-22 (owner: "light theme");
 	/// the mockup's dark colours are kept in comments in scrimbleworkspace.cpp.

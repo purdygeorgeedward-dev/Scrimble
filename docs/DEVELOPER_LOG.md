@@ -263,3 +263,56 @@ Left on the study's list for later: Layers with objects listed, Glyphs/Story Edi
 style option windows, New Document, Export PDF, Print, Package, InDesign keyboard shortcuts, workspaces, Free
 Transform/Scale/Shear, Page and Gap tools, Object Styles and missing effects, long-document features.
 
+
+### 5:21 PM - 7:45 PM: InDesign list items 41-50
+
+Asked: "Continue" (5:21 PM, after items 31-40). Picked in the study's order:
+
+- (41) Type tool types at once: a new text frame opens with the cursor in it, and a tap with the Type tool on a text
+  frame puts the cursor where you tapped (canvasmode_create.cpp). A tap on empty page still opens Scribus's size box.
+- (42) Layers panel with the objects listed under each layer (new ui/scrimblemorepanels.*): eye and padlock per layer,
+  padlock per object, tap an object to select it, New Layer, Layer Options (Scribus's Layers window). Scribus cannot
+  hide one object on its own, so the eye is per layer only.
+- (43) Align panel: align to selection, margins or page; six align buttons and four distribute buttons.
+- (44) Glyphs panel: the current font's characters by group, tap to put one at the cursor.
+- (45) Color panel: CMYK or RGB sliders; adds a swatch named InDesign's way ("C=0 M=100 Y=100 K=0") and applies it.
+- (46) Gradient panel: none, linear, radial; start and end swatches; angle (undoable); reverse; drag on page.
+- (47) Find/Change across every page's text frames (Ctrl+F): Find Next, Change, Change All, case sensitive, one undo
+  for Change All. Scribus's own dialog stays as "Find/Change in This Story". Text inside tables is not searched.
+- (48) Page tool (Shift+P) in the toolbox. It opens the page's size and margins box; you cannot drag page edges.
+- (49) InDesign's keys: V A T Shift+T P N F M L \ R C G I K H Z W Shift+P = -, Ctrl+D (Place), Ctrl+Alt+Shift+D
+  (Duplicate), Ctrl+F, Ctrl+Y (Story Editor), Ctrl+B (Text Frame Options), Ctrl+R (rulers), Ctrl+; (guides),
+  Ctrl+[ ] (arrange), Ctrl+Alt+Shift+T (Insert Table). Sources: Adobe's tool names page and a published InDesign
+  shortcut sheet (training.utdailybeacon.com); Adobe's own shortcut table could not be read from here. An installed
+  copy is moved over once; keys the user changed are left alone. New Rectangle and Ellipse commands so M and L always
+  give that shape.
+- (50) Table > Convert Text to Table: rows at paragraph ends, columns at tab, comma or semicolon; keeps the text's
+  formatting; replaces the frame; one undo. Linked or locked frames are refused.
+
+Changed because of testing:
+- Redo after Convert Text to Table brought back empty cells: rows, columns and words are no longer separate undo steps.
+- The Layers checkboxes could hardly be seen on the dark theme: replaced by eye and padlock drawings.
+- Glyphs were drawn outside their squares: drawn at the font's own unit size now.
+- L then M gave no rectangle: Rectangle and Ellipse are commands of their own.
+- Landscape: the panel icons run past the window and unfold a second column, which stayed on top of the panel just
+  opened. The strip now folds up again after a tap.
+
+Tried (desktop phone-sized copy): typing straight into a new frame, including letters that are tool keys; text to
+table, undo and redo; align left; Find Next, Change, Change All, undo and redo; Layers select, lock, hide, New Layer,
+Layer Options; a CMYK swatch applied from Color; linear gradient, angle 90 and its undo; a glyph inserted; Shift+P,
+W, A, G, M, L; old saved keys moved over with a user-changed key kept; landscape panels. The menu command sweep (8
+selection states, dialogs rejected and accepted: 16 runs) and three rounds of random tapping ran without a crash. A cut
+in the session stopped the sweep part way at about 6:49 PM MT; the rest was run afterwards.
+
+Not tried: Android build, any phone, touch on the new panels; the on-screen keyboard after (41); Glyphs groups other
+than Basic Latin; RGB mode in Color; radial gradient, Reverse, Drag on Page from the panel; distribute buttons and
+Align to Margins/Page; Find/Change on linked frames or several pages; Convert Text to Table with comma or semicolon.
+
+Seen, not fixed:
+- A tap on the page does not select an object on a layer other than the active one (Scribus's rule). The Layers list
+  does. InDesign selects across layers.
+- While typing, the toolbox highlights Direct Selection, not Type.
+- A (Direct Selection) does nothing with nothing selected, or on a plain shape; InDesign shows the anchor points.
+
+Left on the study's list: Story Editor/History/Preflight layout, style option windows, New Document, Export PDF, Print,
+Package, workspaces, Free Transform/Scale/Shear, Gap tool, Object Styles and missing effects, long-document features.
