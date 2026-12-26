@@ -460,3 +460,16 @@ Asked (owner, 3:08 PM MST, main chat): "Yes" to "Should it add the log and crash
   start wizard, no New Document dialog at start, a US Letter page in inches made at start, phone defaults applied.
 - Kept: scale box, start-up log and crash report, name translator, splash, icon, plugin fix, one signing key.
 - Not built; waits for the owner.
+
+## 2026-12-26 3:50 PM MST: build 17, white screen after Force stop
+
+Owner: "The other me says its still a fucking white screen and a total failure as a project. Force stop just kills the white screen."
+
+Code check (main_nix.cpp, scrimblecrashlog.cpp). Before the last-run log box can show, start-up must get through, in order:
+1. Qt starting up on Android (ScribusQApp built, Android window made).
+2. The data-file copy from the APK (ScPaths::instance(); first start after an install; restarts from the beginning if the app is killed mid-copy, since the done-stamp is written only at the end).
+3. fontconfig FcInit() over Android's fonts.
+4. A Qt window able to draw (the box is a Qt dialog).
+The splash in build 17's first run means steps 1-3 finished at least once. The box also needs a log file from a previous fresh start (files/scrimble_log.txt in the app's private folder), and only a fresh process shows it.
+Weak point: everything that shows the log depends on Qt itself working. The log file is in the app's private folder, which the owner can't open on the phone.
+Offer (not done, waiting on the owner): a small plain Android screen, written in Java, that opens before Qt loads, shows the last log with Copy and Continue, then starts Qt. It doesn't depend on Qt, fonts or the data copy. Copying the log to the shared Download folder was considered; Android 11+ storage rules make direct writes there unreliable, so the Java screen is the better route.
