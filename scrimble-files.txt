@@ -1,0 +1,1 @@
+/data/data/org.qtproject.example.scribus_app/files/scrimble_ui_scale_ask

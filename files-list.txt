@@ -1,0 +1,11 @@
+total 80
+drwxrwxrwx 8 u0_a216 root    4096 2026-12-26 04:03 .
+drwx------ 7 u0_a216 u0_a216 4096 2026-12-26 04:01 ..
+drwx------ 2 u0_a216 u0_a216 4096 2026-12-26 04:01 fonts
+drwx------ 5 u0_a216 u0_a216 4096 2026-12-26 04:01 install
+drwx------ 2 u0_a216 u0_a216 4096 2026-12-26 04:03 pagepresets
+drwx------ 3 u0_a216 u0_a216 4096 2026-12-26 04:03 palettes
+-rw------- 1 u0_a216 u0_a216   24 2026-12-26 04:01 profileInstalled
+drwx------ 4 u0_a216 u0_a216 4096 2026-12-26 04:03 scrapbook
+-rw-rw-rw- 1 u0_a216 root       2 2026-12-26 04:01 scrimble_ui_scale_ask
+drwx------ 2 u0_a216 u0_a216 4096 2026-12-26 04:03 settings

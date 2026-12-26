@@ -1,0 +1,27 @@
+04:01:27 installing apk/scrimble-0.1.0-alpha.5-arm64-debug.apk
+Performing Streamed Install
+Success
+04:01:38 starting Scrimble
+  bash arg: -p
+  bash arg: org.qtproject.example.scribus_app
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+args: [-p, org.qtproject.example.scribus_app, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "org.qtproject.example.scribus_app"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="org.qtproject.example.scribus_app"
+data="android.intent.category.LAUNCHER"
+Events injected: 1
+## Network stats: elapsed time=161ms (0ms mobile, 0ms wifi, 161ms not connected)
+04:03:29 waited 110 s, pid: 2810
+04:03:29 tap 520 1350 (scalebox-ok)
+04:03:33 screenshot after-scalebox-ok
+04:03:33 pid after tap: 2810
+04:04:04 waited 30 s, pid: 2810
+04:04:04 screenshot main
+04:04:04 environment and scrimble files main
+04:04:07 done

@@ -1,0 +1,8 @@
+/data/user/0/org.qtproject.example.scribus_app/files/scrimble_ui_scale_ask
+/data/user/0/org.qtproject.example.scribus_app/files/install/share/scribus/icons/1_7_0/images/scrimble_splash_closeup.png
+/data/user/0/org.qtproject.example.scribus_app/files/install/share/scribus/icons/1_7_0/images/scrimble_splash_dark.png
+/data/user/0/org.qtproject.example.scribus_app/files/install/share/scribus/icons/1_7_0/images/scrimble_splash_light.png
+/data/data/org.qtproject.example.scribus_app/files/scrimble_ui_scale_ask
+/data/data/org.qtproject.example.scribus_app/files/install/share/scribus/icons/1_7_0/images/scrimble_splash_closeup.png
+/data/data/org.qtproject.example.scribus_app/files/install/share/scribus/icons/1_7_0/images/scrimble_splash_dark.png
+/data/data/org.qtproject.example.scribus_app/files/install/share/scribus/icons/1_7_0/images/scrimble_splash_light.png
