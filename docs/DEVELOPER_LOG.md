@@ -349,3 +349,6 @@ the items we removed was responsible?" (The scale box thread is writing the full
 - Note: with the set-up removal off, Scribus's New Document dialog opens at start, as in build 7 (too big, no Back cancel:
   the dialog fitter f79378e is not on this branch). At 75 % it may fit; not known.
 - Not built. Which branch to build waits for the owner's build 14 result.
+- Pushed: android-restart 016ee71 (switches, all on); restart-test-none e40b301, restart-test-setup c1c805c,
+  restart-test-name 45e796d, restart-test-splash c95b642. GitHub keeps build caches per branch, so a first build on a test
+  branch rebuilds the libraries (about 35 minutes) and makes its own signing key (uninstall between test builds).
