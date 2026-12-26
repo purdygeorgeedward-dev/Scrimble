@@ -410,7 +410,16 @@ if(ANDROID)
 	# android/package-source/res in the repo (android/icon/make_icons.py); the workflow copies them into the folder above.
 	set_property(TARGET ${EXE_NAME}_app PROPERTY QT_ANDROID_APP_ICON "@mipmap/ic_launcher")
 	# RESTART 2026-12-26 (from android-port 4233044): launcher name. Owner, Dec 26: "change all mentions of Scribus to Scrimble".
+	# 2026-12-26: this did not change the launcher name in build 15 ("It still says Scribus_app."); the name is now written
+	# in android/package-source/AndroidManifest.xml. Kept for Qt's own use.
 	set_property(TARGET ${EXE_NAME}_app PROPERTY QT_ANDROID_APP_NAME "Scrimble")
+	# RESTART 2026-12-26: the version Android shows in Settings > Apps > Scrimble, so each phone test names its build.
+	# The version code is the workflow's build number and goes up with every build.
+	set_property(TARGET ${EXE_NAME}_app PROPERTY QT_ANDROID_VERSION_NAME "0.0.1-restart.4")
+	if (NOT SCRIMBLE_VERSION_CODE)
+		set(SCRIMBLE_VERSION_CODE 1) # the workflow passes its run number
+	endif()
+	set_property(TARGET ${EXE_NAME}_app PROPERTY QT_ANDROID_VERSION_CODE "${SCRIMBLE_VERSION_CODE}")
 endif()
 
 #do we want a lib suffix on osx? doubt it

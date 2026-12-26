@@ -200,3 +200,30 @@ Asked (owner, 10:59 AM MST, in the mockup thread): "Push all of it and build it"
 - Signing key: still a new one each build (8c3bdc3 not on this branch), so uninstall first.
 - Not checked: the APK was not opened (artifact downloads are blocked from the session); not run on a phone.
 - Waiting for the owner's phone result of build 14 and/or 15.
+
+### 11:52 AM - 11:54 PM: phone report on build 15; launcher name fixed in the manifest; build names on downloads
+
+Reported (owner, 11:52-11:53 AM MST, in the scale box thread): "It still says Scribus_app." / "And the Scribus setup I asked
+you to remove" / "And now white screen again"
+
+Checked:
+- Build 15 (Actions run 51986870583) was built from 76c8496 (the job log's checkout fetched exactly that commit), and
+  76c8496 holds batch 3 (1af0517 is its ancestor): ui/scrimblephone.cpp and ui/scrimbleuiscale.cpp were compiled
+  (build steps 651 and 653), QT_ANDROID_APP_NAME "Scrimble" was set in scribus/CMakeLists.txt.
+- In the code of 76c8496 the first start wizard is skipped on Android and the New Document dialog is replaced by a new
+  page, and the scale box comes before any window. So a first start wizard or New Document dialog on the phone does not
+  match build 15's code. Not known: which APK was installed (every build's download was named scribus-android-apk,
+  the files inside only differ by run number, and none set a version Android shows).
+- Launcher name: the job log does not show the final manifest, and the APK can't be opened from this session. Qt's docs
+  (cmake-target-property-qt-android-app-name, Qt 6.9+) say QT_ANDROID_APP_NAME sets the launcher name unless the manifest
+  names it; the restart branch had no manifest of its own, and the result on the phone may still be scribus_app.
+
+Pushed (not built):
+- android/package-source/AndroidManifest.xml: android-port's manifest (4233044; built in android-port builds 9-12) with
+  android:label="Scrimble" written on the application and the activity, so the name no longer depends on
+  QT_ANDROID_APP_NAME. adjustResize (keyboard batch) left out for now.
+- scribus/CMakeLists.txt: version name 0.0.1-restart.4 and version code = build number (QT_ANDROID_VERSION_NAME/CODE, as on
+  android-port), shown in Android's Settings > Apps > Scrimble > App info.
+- .github/workflows/android-port.yml: download named scrimble-restart-build<N>-apk and the APK inside
+  scrimble-restart-build<N>-arm64-debug.apk (old names commented). -DSCRIMBLE_VERSION_CODE=<build number>.
+- Asked the owner which file he installed and what he saw in order.

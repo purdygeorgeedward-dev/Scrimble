@@ -1,0 +1,64 @@
+<?xml version="1.0"?>
+<!-- RESTART 2026-12-26: android-port's manifest (4233044, Dec 22: Qt 6.10's template manifest, qtbase
+     src/android/templates/AndroidManifest.xml, as built in android-port builds 9-12) with:
+     - android:label written as Scrimble on the application and the activity. Owner, Dec 26, on build 15: "It still says
+       Scribus_app." QT_ANDROID_APP_NAME (scribus/CMakeLists.txt) did not change the launcher name, so the name is put
+       here directly; Qt's docs say QT_ANDROID_APP_NAME does nothing when the manifest names the app itself.
+     - android:roundIcon for the red S icon (android:icon comes from QT_ANDROID_APP_ICON in scribus/CMakeLists.txt).
+     - android-port's android:windowSoftInputMode="adjustResize" line is left out (commented) for now: it belongs to the
+       on-screen keyboard batch (android-port abf8c53/4233044), which is not on this branch yet.
+     The workflow copies android/package-source/ into build/android-package-source before configure. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.qtproject.example"
+    android:installLocation="auto"
+    android:versionCode="-- %%INSERT_VERSION_CODE%% --"
+    android:versionName="-- %%INSERT_VERSION_NAME%% --">
+    <!-- %%INSERT_PERMISSIONS -->
+    <!-- %%INSERT_FEATURES -->
+    <supports-screens
+        android:anyDensity="true"
+        android:largeScreens="true"
+        android:normalScreens="true"
+        android:smallScreens="true" />
+    <application
+        android:name="org.qtproject.qt.android.bindings.QtApplication"
+        android:hardwareAccelerated="true"
+        android:label="Scrimble"
+        android:icon="-- %%INSERT_APP_ICON%% --"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:requestLegacyExternalStorage="true"
+        android:enableOnBackInvokedCallback="false"
+        android:allowBackup="true"
+        android:fullBackupOnly="false">
+        <activity
+            android:name="org.qtproject.qt.android.bindings.QtActivity"
+            android:configChanges="orientation|uiMode|screenLayout|screenSize|smallestScreenSize|layoutDirection|locale|fontScale|keyboard|keyboardHidden|navigation|mcc|mnc|density"
+            android:label="Scrimble"
+            android:launchMode="singleTop"
+            android:screenOrientation="unspecified"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+          <meta-data
+                android:name="android.app.lib_name"
+                android:value="-- %%INSERT_APP_LIB_NAME%% --" />
+
+          <meta-data
+                android:name="android.app.arguments"
+                android:value="-- %%INSERT_APP_ARGUMENTS%% --" />
+        </activity>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.qtprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/qtprovider_paths"/>
+        </provider>
+    </application>
+</manifest>
