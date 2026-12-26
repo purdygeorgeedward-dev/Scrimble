@@ -305,3 +305,19 @@ the items we removed was responsible?" (The scale box thread is writing the full
   4. Phone defaults: Fusion style, light palette, en_US, inches, US Letter (e01c3ba).
 - Free test for 1 with build 15: pick 100 % in the box, close Scrimble fully, open it again (it starts at 100 %, no
   fractional scale), press OK, tap File. Build 15 saves the size (814ff2a part is in it).
+
+### 12:09 PM - 12:10 PM: "a crash as soon as it's touched"
+
+- Owner, 12:09 PM MST: "It has nothing to do with File. It's just a crash as soon as it's touched." So any first touch on the
+  main window crashes build 15; touches on the scale box and the plugin warning (both shown before the main window) work.
+- The restart branch has no touch code of its own in the main window: no QTouchEvent, gesture or tablet handlers in
+  scribus/ (only the scale box turns its own touch events off). Qt turns the touch into a mouse press.
+- Lead 1 in the dev log above (QT_SCALE_FACTOR 0.75) fits this: the scale box and warning are touched before the main
+  window, but they are also at 0.75, so it would have to be something about the main window at a fractional scale. The
+  scale box thread asked him for the 100 % test.
+- Fresh research (Dec 26): Qt forum thread "Qt 6.9.1 Android screen scale factor issues" (QT_SCALE_FACTOR used on Samsung
+  phones: layout problems, no crash reported); QTBUG-109025 "High DPI scaling breaks Mouse/Stylus on Android" (menus and
+  combo boxes stop taking input with high DPI scaling; no crash reported). No report found of a crash on touch with a
+  fractional QT_SCALE_FACTOR. Not settled.
+- Lead 2: the document made at start without the New Document dialog (newDocFromDefaults), first touched as the first
+  event on its view. Not checked on a phone.
