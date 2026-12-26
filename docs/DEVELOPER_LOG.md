@@ -439,3 +439,16 @@ Asked (owner, 3:08 PM MST, main chat): "Yes" to "Should it add the log and crash
   Scrimble has to be closed fully (swiped away in Android's recent apps), since reopening a stuck app only brings it back,
   then opened again; the box comes up after the font set-up, before the splash.
 - No code changed, no build.
+- Owner, 3:40 PM MST (main chat, relayed), asked whether reopening showed the log box: "No. White screen."
+- Why the box may not show:
+  1. Reopening without closing first: Android brings back the same running (stuck) app, still white, and the box only
+     comes up in a new start. A full stop (swipe away in recent apps, or Settings > Apps > Scrimble > Force stop) starts it fresh.
+  2. In a fresh start the box comes after the data check and FcInit. The data copy is skipped when its stamp matches; the
+     stamp is written only after a complete copy, so a run stopped during the copy starts the whole copy again next time
+     (white until it ends). Build 17's first run reached the splash, so its copy finished; the next start should skip it.
+  3. The log file itself: opened in install(), right after the app object, before anything else; each line is written with
+     write() at once. So the file should hold everything up to where the run stopped. It is in the app's private folder,
+     which he can't open without the app.
+- Ways to see where it stops without the box (not done, offered): show the current start-up step as large text on the
+  splash and stop a tap from hiding the splash (ScSplashScreen: no hide on press; status text drawn on the banner), so the
+  phone screen itself says where it is stuck; or also copy the log into the phone's shared Downloads folder.
