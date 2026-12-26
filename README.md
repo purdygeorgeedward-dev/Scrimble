@@ -8,7 +8,7 @@ By George Edward Purdy. Built on the work of the Scribus Team (see [Credits and 
 
 ## Status: alpha
 
-- **Version:** 0.1.0-alpha.4 (December 24, 2026), arm64, debug-signed. Not yet tested on a phone.
+- **Version:** 0.1.0-alpha.5 (December 25, 2026), arm64, debug-signed. [Release notes](docs/releases/v0.1.0-alpha.5.md).
 - **0.1.0-alpha.4:** sixty items toward InDesign: toolbox, panels, Control panel, shortcuts, New Document, style
   options, Gap and Direct Selection tools and more. Release notes: [docs/releases](docs/releases/v0.1.0-alpha.4.md).
 - **December 24, 2026:** a splash screen with Scrimble's banner, shown whole on black while the app loads.
