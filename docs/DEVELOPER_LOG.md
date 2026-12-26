@@ -261,3 +261,11 @@ Lead (from the code, not proven on the phone):
 - Possible fix if confirmed: no scale change while running; the chosen size is saved (works since 814ff2a) and used from the
   next start through QT_SCALE_FACTOR, which Qt reads before the app starts. Discuss with the owner before changing code.
 Asked the owner what he touched and whether he changed the size in the box.
+
+### 11:57 AM - 11:58 PM: the touch that crashes build 15 is File
+
+- Owner, 11:57 AM MST: "File" (tapping the File menu crashes build 15, as build 11 did on android-port on Dec 25).
+- The File menu has no code that runs when it opens (scribus.cpp connects aboutToShow only for Extras and Windows);
+  android-port's Dec 25 trace found the same. Opening it only makes a new pop-up window, which Qt sizes with its scale
+  factor. That fits the lead above: a scale factor changed while the app runs (setGlobalFactor) could break the first new
+  window made after the change. Still unproven; the 75 % test with build 15 tells.
