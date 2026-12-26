@@ -181,3 +181,12 @@ Batch 3, taken from android-port where the work exists (code copied, Scrimble-wo
 - Checked: scrimbleuiscale.cpp compiles with no warnings (g++ -Wall -Wextra, Qt 6.4.2 desktop headers, private headers
   included) and the box was drawn off-screen with SCRIMBLE_PHONE=1; it matches the mockup. Not compiled with the Android
   toolchain or Qt 6.10, not built, not run on a phone.
+
+### 10:59 AM - 11:05 AM: metal scale box and glossy S merged; build 15 started
+
+Asked (owner, 10:59 AM MST, in the mockup thread): "Push all of it and build it"
+- Branch restart-metal-scale (mockup thread, 76c8496: metal Interface scale box with Audio Equalizer Pro's steel thumb and
+  orange triangles, glossy red S launcher icon; its own notes are in the entry above) was made from android-restart at
+  b2850a5, so android-restart was fast-forwarded to 76c8496. No conflicts, nothing else changed.
+- 11:03 AM MST: build 15 started by hand (workflow_dispatch on android-restart, Actions run 51986870583) at 76c8496.
+  It holds batches 1-3 plus the metal scale box and glossy S.
