@@ -96,3 +96,21 @@ Batch 1 pushed (scaling prompt), from android-port, code unchanged except where 
   814ff2a part (writableFolder) never was.
 - Note: the box comes after the data copy and font scan above, so a first start still shows white until those finish.
 - Not built. Build waits for the owner.
+
+### 10:29 AM - 10:31 AM: owner's new icon as the launcher icon (batch 2), build started
+
+Asked (owner, scrimble channel): 10:29 AM MST "Yes. Do you need other resolutions on the icon?" (yes to putting his new icon
+in as the app icon on android-restart); 10:30 AM MST "Yea" to "Should it also build 6ec6474, with the scale prompt and the icon?"
+
+Done:
+- android/icon/scrimble-icon-512.png: his icon (512 x 512, red serif S on a half black, half white square), unchanged.
+- android/icon/make_icons.py (based on android-port's Dec 22 script): makes android/package-source/res/mipmap-*:
+  ic_launcher.png (whole square) and ic_launcher_round.png (circle) at 48 dp for mdpi-xxxhdpi; adaptive icon layers at
+  108 dp: background (black left, white right, split at x 256, full bleed), foreground (the S in red 249,2,1, scaled to
+  0.55 so every pixel of it is inside the 66 dp safe circle), monochrome (S shape, themed icons); mipmap-anydpi-v26 XML.
+  Checked by a preview with a circle mask: nothing of the S is cut.
+- .github/workflows/android-port.yml: copies android/package-source/ into build/android-package-source before configure.
+- scribus/CMakeLists.txt: QT_ANDROID_APP_ICON @mipmap/ic_launcher. No manifest of our own: Qt's template is used as in
+  build 7. No old icon reference existed on this branch (Qt's default icon), so nothing to comment out.
+- Launcher name not changed (still scribus_app at this point in the history); not asked.
+- Build 14 started by hand (workflow_dispatch on android-restart) with batch 1 (scale prompt) and batch 2 (icon).

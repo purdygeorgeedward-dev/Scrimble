@@ -406,6 +406,9 @@ if(ANDROID)
 	# Data files (icons, profiles, dictionaries, ...) are put under assets/scribus in this folder by the build workflow
 	# (cmake --install, then copy), before the apk target runs.
 	set_property(TARGET ${EXE_NAME}_app PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_BINARY_DIR}/android-package-source")
+	# RESTART 2026-12-26: launcher icon (owner's red S on half black, half white). The icon files are in
+	# android/package-source/res in the repo (android/icon/make_icons.py); the workflow copies them into the folder above.
+	set_property(TARGET ${EXE_NAME}_app PROPERTY QT_ANDROID_APP_ICON "@mipmap/ic_launcher")
 endif()
 
 #do we want a lib suffix on osx? doubt it
