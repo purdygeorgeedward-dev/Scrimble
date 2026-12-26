@@ -238,3 +238,26 @@ Pushed (not built):
 - .github/workflows/android-port.yml (from android-port 8c3bdc3): the debug key is made with keytool when the cache has none
   and Gradle uses it through ANDROID_USER_HOME; the existing save step keeps it. The next build makes the key once (one more
   uninstall needed); builds after it install over each other. Not built; asked the owner before building.
+
+### 11:56 AM - 11:57 PM: build 15 crashes on touch; lead: the scale box changes Qt's scale while the app runs
+
+Reported (owner, 11:56 AM MST, scale box thread): "I have the new one now and it crashes on touch", with two screenshots
+(docs/phone-reports/2026-12-26_build15_*.jpg):
+- Main window reached: Scribus's own layout (File Edit Item Insert Page Table Extras, tool bar, Custom Shapes panel),
+  a page with inch rulers, unit "in". So batch 3's phone defaults are in force and no New Document dialog showed.
+- Warning at start: "There is a problem loading 12 of 59 plugins" (the 12 text importers). Same warning as android-port before
+  24758b8 (Dec 24), which fixed it; not on this branch yet.
+
+Lead (from the code, not proven on the phone):
+- ScrimbleUiScale::askAtStart() calls QHighDpiScaling::setGlobalFactor() (Qt private API) while the application is running,
+  but only when the chosen size differs from the saved one (scrimbleuiscale.cpp, "if (chosen != before)").
+- History matches it: the box with this call came in android-port 9632f24 (Dec 24), first built in build 11, the first build
+  reported as "It crashes every time I touch it." The size never saved on Android until 814ff2a (Dec 26, never built
+  there), so on the phone every start began at 75 % and any other choice called setGlobalFactor every time. The emulator
+  runs on Dec 25 likely pressed OK without moving the slider, which skips the call, and did not crash.
+- The restart builds 13 (no box) did not get far enough to touch; 14 and 15 have the box.
+- Free test with build 15, no build needed: start it, leave the box at 75 % and press OK, then touch. If that does not
+  crash and a changed size does, the runtime scale change is the cause.
+- Possible fix if confirmed: no scale change while running; the chosen size is saved (works since 814ff2a) and used from the
+  next start through QT_SCALE_FACTOR, which Qt reads before the app starts. Discuss with the owner before changing code.
+Asked the owner what he touched and whether he changed the size in the box.
