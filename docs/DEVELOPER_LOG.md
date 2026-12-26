@@ -414,3 +414,12 @@ Asked (owner, 3:08 PM MST, main chat): "Yes" to "Should it add the log and crash
 - Start-up screens stay on (as in build 16), name translator, splash, scale box, icon, plugin fix kept.
 - How to use: install build 17 over build 16, open it until it stops (white screen or crash), close it, open it again:
   the box shows the last run's log; Copy, paste it into the chat.
+
+### 3:33 PM - 3:36 PM: build 17 passed; release restart.5 prepared
+
+- Actions run 52016218760 (build 17) SUCCESS at 3:33 PM MST from 9c0ff1e. scrimblecrashlog.cpp compiled for Android
+  (step 652). Signing key restored from build 16's cache, so it installs over build 16.
+- APK: scrimble-restart-build17-arm64-debug.apk, artifact scrimble-restart-build17-apk (id 17939721329, 116,104,309 bytes
+  zipped), expires 2027-01-09. Logs artifact 17938329312, apk.log artifact 17939133182.
+- Release target branch release-restart.5 pushed at 9c0ff1e. Release details: docs/releases/v0.0.1-restart.5.md.
+- Not checked: the APK was not opened (artifact downloads are blocked from the session); not run on a phone.
