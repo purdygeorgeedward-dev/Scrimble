@@ -55,3 +55,4 @@ Dated record of every push for the Scribus Android port. Times are Mountain Time
 - 3:36 PM MST, android-restart (docs only, [skip ci], starts no build): build 17 (Actions run 52016218760) SUCCESS at 3:33 PM MST from 9c0ff1e; APK scrimble-restart-build17-arm64-debug.apk (artifact 17939721329). Release target branch release-restart.5 pushed at 9c0ff1e; docs/releases/v0.0.1-restart.5.md.
 - 3:40 PM MST, android-restart (docs only, [skip ci], starts no build): owner (main chat): "Sticks on splash. Tap then white." (build 17). Dev log: start order, why a tap shows white, how to get the log. No code changed.
 - 3:41 PM MST, android-restart (docs only, [skip ci], starts no build): owner (main chat): "No. White screen." (no log box on reopening build 17). Dev log: reasons, ways to surface the log. No code changed.
+- 3:41 PM MST, android-restart ([skip ci], starts no build): owner: "Remove startup screen again. No fix there." SCRIMBLE_SKIP_SETUP_SCREENS 1 again. Not built.

@@ -452,3 +452,11 @@ Asked (owner, 3:08 PM MST, main chat): "Yes" to "Should it add the log and crash
 - Ways to see where it stops without the box (not done, offered): show the current start-up step as large text on the
   splash and stop a tap from hiding the splash (ScSplashScreen: no hide on press; status text drawn on the banner), so the
   phone screen itself says where it is stuck; or also copy the log into the phone's shared Downloads folder.
+
+### 3:41 PM - 3:41 PM: start-up screens removed again (not built)
+
+- Owner, 3:41 PM MST: "Remove startup screen again. No fix there."
+- scribus/ui/scrimblephone.h: SCRIMBLE_SKIP_SETUP_SCREENS back to 1 (the 0 line kept as a comment). On the phone: no first
+  start wizard, no New Document dialog at start, a US Letter page in inches made at start, phone defaults applied.
+- Kept: scale box, start-up log and crash report, name translator, splash, icon, plugin fix, one signing key.
+- Not built; waits for the owner.

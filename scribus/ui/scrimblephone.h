@@ -27,7 +27,9 @@ struct ApplicationPrefs;
 #ifndef SCRIMBLE_SKIP_SETUP_SCREENS
 // #define SCRIMBLE_SKIP_SETUP_SCREENS 1   // no first start wizard, no New Document dialog, page made at start, phone defaults
 // 2026-12-26 12:15 PM MST, owner: "Restore the startup screen." Set-up removal off on android-restart.
-#define SCRIMBLE_SKIP_SETUP_SCREENS 0
+// #define SCRIMBLE_SKIP_SETUP_SCREENS 0
+// 2026-12-26 3:41 PM MST, owner: "Remove startup screen again. No fix there." Set-up removal on again.
+#define SCRIMBLE_SKIP_SETUP_SCREENS 1
 #endif
 #ifndef SCRIMBLE_NAME_TRANSLATOR
 #define SCRIMBLE_NAME_TRANSLATOR 1      // Scribus -> Scrimble in the interface's text
