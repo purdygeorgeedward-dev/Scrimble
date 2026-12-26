@@ -152,3 +152,7 @@ Batch 3, taken from android-port where the work exists (code copied, Scrimble-wo
 - docs/releases/restart.1.md renamed to v0.0.1-restart.1.md (files are named by tag from now on).
 - Batch 3 (1af0517) is not in build 14.
 - Not checked: the APK was not opened (artifact downloads are blocked from the session); not run on a phone.
+- Correction (same push window): the debug signing key was not kept between builds 13 and 14 ("Cache not found for input
+  keys: scrimble-debug-keystore-v1" in both logs). At 3810095 the workflow's save step does not find Gradle's key; android-port
+  fixed that later in 8c3bdc3 (workflow only: makes the key with keytool when the cache has none, sets ANDROID_USER_HOME).
+  So each restart build so far needs the old one uninstalled. 8c3bdc3 is a candidate for the next batch.
