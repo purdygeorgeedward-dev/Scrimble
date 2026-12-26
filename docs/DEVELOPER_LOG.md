@@ -368,3 +368,11 @@ the items we removed was responsible?" (The scale box thread is writing the full
 - Owner, 12:15 PM MST: "Build it." Build 16 started by hand at 12:15 PM MST (workflow_dispatch on android-restart, Actions
   run 51995569931, at 66283fc). First build with one kept signing key (it makes the key; uninstall once more), version
   0.0.1-restart.4 (code 16), download scrimble-restart-build16-apk.
+
+### 12:47 PM - 12:50 PM: build 16 passed; release restart.4 prepared
+
+- Actions run 51995569931 (build 16) SUCCESS at 12:47 PM MST from 66283fc.
+- APK: scrimble-restart-build16-arm64-debug.apk, artifact scrimble-restart-build16-apk (id 17931468641, 116,099,805 bytes
+  zipped), expires 2027-01-09. Logs artifact 17932246525, apk.log artifact 17932265518.
+- Release target branch release-restart.4 pushed at 66283fc. Release details: docs/releases/v0.0.1-restart.4.md.
+- Not checked: the APK was not opened (artifact downloads are blocked from the session); not run on a phone.
