@@ -327,3 +327,5 @@ the items we removed was responsible?" (The scale box thread is writing the full
   Android port itself (docking without X11, start-up code, plugin loading). Looked at the docking changes for Android
   (DockFocusController, DockManager): nothing found that would crash on a first touch. A crash report from the phone is the
   next step; asked him whether to add it and build.
+- Owner, 12:11 PM MST: "I already tried 100%" / "And other sizes. Rule out those." Scale fully ruled out (100 % and other
+  sizes crash on touch too).
