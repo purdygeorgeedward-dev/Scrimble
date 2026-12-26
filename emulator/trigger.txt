@@ -1,1 +1,1 @@
-Run 5, Dec 25 8:55 PM MT: build 12 crash on boot
+Run 6, Dec 25 9:20 PM MT: HOME on Android
