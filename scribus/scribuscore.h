@@ -85,6 +85,7 @@ public:
 	const QString& getGuiLanguage() const;
 
 	void initSplash(bool showSplash);
+	void initPhoneSplash(); // RESTART 2026-12-26
 	bool initFonts(bool showFontInfo);
 	void showSplash(bool);
 	bool splashShowing() const;

@@ -32,9 +32,13 @@ class SCRIBUS_API ScSplashScreen : public QSplashScreen
 		\param message const QString& message to display as actions are performed on startup when SplashScreen is displayed.
 		*/
 		void setStatus( const QString &message );
+		// RESTART 2026-12-26 (from android-port ef028ab): with a banner set (phones), the splash is black with the whole
+		// picture drawn as large as it fits, and no status or version text over it.
+		void setBanner( const QPixmap &banner ) { m_banner = banner; }
 
 	protected:
 		QRect m_messageRect;
+		QPixmap m_banner; // RESTART 2026-12-26
 		void drawContents(QPainter *painter);
 };
 

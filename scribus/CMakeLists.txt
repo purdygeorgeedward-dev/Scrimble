@@ -409,6 +409,8 @@ if(ANDROID)
 	# RESTART 2026-12-26: launcher icon (owner's red S on half black, half white). The icon files are in
 	# android/package-source/res in the repo (android/icon/make_icons.py); the workflow copies them into the folder above.
 	set_property(TARGET ${EXE_NAME}_app PROPERTY QT_ANDROID_APP_ICON "@mipmap/ic_launcher")
+	# RESTART 2026-12-26 (from android-port 4233044): launcher name. Owner, Dec 26: "change all mentions of Scribus to Scrimble".
+	set_property(TARGET ${EXE_NAME}_app PROPERTY QT_ANDROID_APP_NAME "Scrimble")
 endif()
 
 #do we want a lib suffix on osx? doubt it

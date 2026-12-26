@@ -589,6 +589,7 @@ set(SCRIBUS_SOURCES
 	ui/docks/dock_centralwidget.cpp
 	ui/docks/dock_panelbase.cpp
 	ui/factories/scribusproxystyle.cpp
+	ui/scrimblephone.cpp # RESTART 2026-12-26 (from android-port e01c3ba): phone start-up defaults, no set-up screens
 	ui/scrimbleuiscale.cpp # RESTART 2026-12-26 (from android-port aafc50b/9632f24/814ff2a): interface scale on phones
 	ui/widgets/color_button.cpp
 	ui/widgets/color_slider.cpp

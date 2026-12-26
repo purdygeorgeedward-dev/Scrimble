@@ -64,6 +64,7 @@ for which a new license (GPL+exception) is in place.
 #include "util_text.h"
 
 #include "ui/missing.h"
+#include "ui/scrimblephone.h" // RESTART 2026-12-26
 #include "ui/modetoolbar.h"
 #include "ui/preferences/prefs_keyboardshortcuts.h"
 
@@ -588,6 +589,9 @@ void PrefsManager::initDefaults()
 	appPrefs.experimentalFeaturePrefs.notesEnabled = false;
 
 	initDefaultActionKeys();
+	// RESTART 2026-12-26 (from android-port e01c3ba): Scrimble's phone defaults (US English, light theme, inches, US Letter,
+	// no set-up screens). Owner, Dec 26: "remove all startup setup prompts".
+	ScrimblePhone::applyPhoneDefaults(appPrefs);
 }
 
 void PrefsManager::initDefaultActionKeys()

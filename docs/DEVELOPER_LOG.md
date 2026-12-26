@@ -114,3 +114,31 @@ Done:
   build 7. No old icon reference existed on this branch (Qt's default icon), so nothing to comment out.
 - Launcher name not changed (still scribus_app at this point in the history); not asked.
 - Build 14 started by hand (workflow_dispatch on android-restart) with batch 1 (scale prompt) and batch 2 (icon).
+
+### 10:35 AM - 10:43 AM: batch 3 pushed (no set-up screens, Scribus to Scrimble, Scrimble splash), not built
+
+Asked (owner, 10:31 AM MST): "Keep excellent notes and put the docs in the doc folder, prep all the releases."
+(10:35 AM MST): "Next time remove all startup setup prompts and change all mentions of Scribus to Scrimble and make sure the
+splash is the Scrimble splash." The Interface scale box he asked for today stays.
+
+Batch 3, taken from android-port where the work exists (code copied, Scrimble-workspace parts left out):
+- New scribus/ui/scrimblephone.h/.cpp (namespace ScrimblePhone): isPhone(), applyPhoneDefaults(), applyPhoneStartupPrefs().
+  These are the start-up parts of android-port's ScrimbleWorkspace (e01c3ba, Dec 22) on their own: US English, light theme
+  (Fusion, light palette), inches, US Letter, no first start wizard, no New Document start-up dialog; older saved values
+  replaced once per install (prefs context "scrimble", key phoneDefaultsVersion 1).
+- prefsmanager.cpp: applyPhoneDefaults() at the end of initDefaults(). scribuscore.cpp: applyPhoneStartupPrefs() after
+  readPrefs(); no first start wizard on phones; phones open straight to a new page (ScribusMainWindow::newDocFromDefaults(),
+  new in scribus.cpp/.h) instead of the start-up dialog, also when there are files to recover and the recovery is declined.
+  File > New still opens the New Document dialog.
+- scribusapp.cpp (from e1aeb7c): ScrimbleNameTranslator turns the word Scribus into Scrimble in every tr() string;
+  applicationDisplayName Scrimble. Kept as Scribus, as in the plan he approved on Dec 22: the About dialog (credits, licence),
+  file type filters (Scribus Documents (*.sla ...)), Scribus version and format names (also "Scribus 1.7.0..." in the
+  window title, because a version number follows), scribus.net and the Scribus website.
+- scribus/CMakeLists.txt (from 4233044): launcher name Scrimble (was scribus_app).
+- Splash (from ef028ab, Dec 24): his close-up banner, resources/iconsets/1_7_0/images/scrimble_splash_closeup.png (1672 x 941),
+  whole on black, maximized (ScribusCore::initPhoneSplash, ScSplashScreen::setBanner/drawContents); phones always show it
+  (scribusapp.cpp parseCommandLine), and the theme pixmap swap is skipped on phones (scribuscore.cpp initCoreServices).
+  Order at start: data copy and fonts, Interface scale box, splash, rest of start-up.
+- Not in this batch (still say Scribus): colour set names "Scribus Basic"/"Scribus Small" and PDF Creator/Producer metadata
+  (android-port aafc50b also renamed those, with a migration of saved names); Android package name.
+- Not compiled here (no Qt in this session); not built. Build waits for the owner.
