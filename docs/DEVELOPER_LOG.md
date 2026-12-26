@@ -376,3 +376,17 @@ the items we removed was responsible?" (The scale box thread is writing the full
   zipped), expires 2027-01-09. Logs artifact 17932246525, apk.log artifact 17932265518.
 - Release target branch release-restart.4 pushed at 66283fc. Release details: docs/releases/v0.0.1-restart.4.md.
 - Not checked: the APK was not opened (artifact downloads are blocked from the session); not run on a phone.
+
+### 1:23 PM - 1:25 PM: build 16 shows a white screen
+
+- Owner, 1:23 PM MST (main chat, relayed): "White screen." (build 16, start-up screens back).
+- Pattern: builds with Scribus's start-up screens (13, 16) stop on a white screen; build 15 (screens removed) reaches the
+  main window and crashes on the first touch. Build 7 (Dec 21, same base code as 13) did show the New Document dialog.
+- On a fresh install the first thing shown after the data copy, fonts, scale box (16 only) and splash (16 only) is
+  Scribus's first start wizard (FirstStartWizard, scribuscore.cpp startGUI), then the New Document dialog. Read the wizard's
+  pages (ui/fsw/): no external programs or waits found that would hang. Cause not found from the code.
+- Not known: whether the scale box and splash showed before the white screen in build 16 (tells how far start-up got).
+- Proposal (not started, asked the owner): a start-up log on the phone: each start-up step and every Qt/Scribus message
+  written straight to a file in the app's own folder (as android-port 814ff2a made possible), plus the crash report
+  (android-port 3c0378a); at the next start the log of the last run is shown with Copy. That covers both the white screen
+  (shows the last step reached) and the touch crash (shows where it crashed).
