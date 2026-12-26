@@ -423,3 +423,19 @@ Asked (owner, 3:08 PM MST, main chat): "Yes" to "Should it add the log and crash
   zipped), expires 2027-01-09. Logs artifact 17938329312, apk.log artifact 17939133182.
 - Release target branch release-restart.5 pushed at 9c0ff1e. Release details: docs/releases/v0.0.1-restart.5.md.
 - Not checked: the APK was not opened (artifact downloads are blocked from the session); not run on a phone.
+
+### 3:40 PM - 3:40 PM: build 17 "Sticks on splash. Tap then white."
+
+- Owner, 3:40 PM MST (main chat, relayed): "Sticks on splash. Tap then white." No log pasted yet.
+- Order at start in build 17 (main_nix.cpp, scribuscore.cpp): log starts -> data copy (first start after an install only)
+  -> FcInit -> last run's log box (only when a previous scrimble_log.txt exists) -> app.init -> scale box (if "Show this at
+  start-up" is still ticked) -> phone splash -> core services (fonts and the rest, splash stays up) -> first start
+  wizard (fresh profile only) -> main window -> New Document dialog.
+- The first run of build 17 has no previous log (build 16 never wrote one), so no box: it shows from the second start on.
+- "Tap then white": Qt's QSplashScreen hides itself when it is clicked or tapped (standard Qt behaviour), so a tap on the
+  splash removes it and shows the empty window under it. The white is the app still busy (or stuck) in start-up behind the
+  splash. So the white screen in builds 13 and 16 is likely the same: start-up never reaching the next window.
+- The log of that run is on the phone: it is written line by line, so it shows the last step reached. To see it,
+  Scrimble has to be closed fully (swiped away in Android's recent apps), since reopening a stuck app only brings it back,
+  then opened again; the box comes up after the font set-up, before the splash.
+- No code changed, no build.
