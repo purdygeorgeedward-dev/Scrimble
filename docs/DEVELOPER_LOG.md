@@ -190,3 +190,13 @@ Asked (owner, 10:59 AM MST, in the mockup thread): "Push all of it and build it"
   b2850a5, so android-restart was fast-forwarded to 76c8496. No conflicts, nothing else changed.
 - 11:03 AM MST: build 15 started by hand (workflow_dispatch on android-restart, Actions run 51986870583) at 76c8496.
   It holds batches 1-3 plus the metal scale box and glossy S.
+
+### 11:23 AM - 11:28 AM: build 15 passed; release restart.3 prepared
+
+- Actions run 51986870583 (build 15) SUCCESS at 11:23 AM MST from 76c8496 (batches 1-3, metal scale box, glossy S).
+- APK: scrimble-arm64-debug-run15.apk, artifact scribus-android-apk (id 17927664655, 116,100,267 bytes zipped), expires
+  2027-01-09. Logs artifact 17927917279, apk.log artifact 17928700225.
+- Release target branch release-restart.3 pushed at 76c8496. Release details: docs/releases/v0.0.1-restart.3.md.
+- Signing key: still a new one each build (8c3bdc3 not on this branch), so uninstall first.
+- Not checked: the APK was not opened (artifact downloads are blocked from the session); not run on a phone.
+- Waiting for the owner's phone result of build 14 and/or 15.
