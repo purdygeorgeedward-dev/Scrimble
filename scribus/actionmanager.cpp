@@ -1043,6 +1043,16 @@ void ActionManager::initWindowsMenuActions()
 	name = "windowsScrimbleTaskBar"; // SCRIMBLE 2026-12-24: InDesign's Window > Contextual Task Bar
 	scrActions->insert(name, new ScrAction("", defaultKey(name), mainWindow));
 	(*scrActions)[name]->setToggleAction(true);
+	// SCRIMBLE 2026-12-25 (owner: "It needs collapsible UI elements."): InDesign's Window > Tools and Window > Control,
+	// and Shift+Tab's "all panels but the Tools panel and the Control panel" as a menu command for fingers.
+	for (const char* toggleName : { "windowsScrimbleTools", "windowsScrimbleControl" })
+	{
+		scrActions->insert(toggleName, new ScrAction("", defaultKey(toggleName), mainWindow));
+		(*scrActions)[toggleName]->setToggleAction(true);
+		(*scrActions)[toggleName]->setChecked(true);
+	}
+	name = "windowsScrimbleHidePanelsKeepTools";
+	scrActions->insert(name, new ScrAction("", defaultKey(name), mainWindow));
 	// SCRIMBLE 2026-12-24 (InDesign list items 38-40): Margins and Columns, Text Frame Options, Screen Mode.
 	for (const char* scrimbleName : { "editScrimbleMarginsColumns", "itemScrimbleTextFrameOptions",
 									  "viewScrimbleScreenNormal", "viewScrimbleScreenPreview", "viewScrimbleScreenBleed",
@@ -1894,6 +1904,9 @@ void ActionManager::languageChange()
 	(*scrActions)["specialToggleAllPalettes"]->setTexts( tr("Toggle Palettes"));
 	(*scrActions)["windowsScrimbleWorkspace"]->setTexts( tr("InDesign-Style Workspace")); // ANDROID PORT 2026-12-21
 	(*scrActions)["windowsScrimbleTaskBar"]->setTexts( tr("Contextual Task Bar")); // SCRIMBLE 2026-12-24
+	(*scrActions)["windowsScrimbleTools"]->setTexts( tr("Tools")); // SCRIMBLE 2026-12-25: InDesign's Window > Tools
+	(*scrActions)["windowsScrimbleControl"]->setTexts( tr("Control")); // SCRIMBLE 2026-12-25: InDesign's Window > Control
+	(*scrActions)["windowsScrimbleHidePanelsKeepTools"]->setTexts( tr("Show/Hide Panels except Tools and Control")); // SCRIMBLE 2026-12-25
 	(*scrActions)["editScrimbleMarginsColumns"]->setTexts( tr("Margins and Columns...")); // SCRIMBLE 2026-12-24
 	(*scrActions)["itemScrimbleTextFrameOptions"]->setTexts( tr("Text Frame Options..."));
 	(*scrActions)["viewScrimbleScreenNormal"]->setTexts( tr("Normal"));
@@ -2355,7 +2368,10 @@ QList<ActionManager::ScrimbleKey> ActionManager::scrimbleKeys()
 		{ "scrimbleScissors", QKeySequence("C"), none },
 		{ "scrimbleGradient", QKeySequence("G"), none },
 		{ "scrimbleAnchorAdd", QKeySequence("="), none },
-		{ "scrimbleAnchorDelete", QKeySequence("-"), none }
+		{ "scrimbleAnchorDelete", QKeySequence("-"), none },
+		// SCRIMBLE 2026-12-25: InDesign's key to show or hide the Control panel (Adobe community experts give
+		// Ctrl+Alt+6 on Windows, Cmd+Opt+6 on Mac).
+		{ "windowsScrimbleControl", QKeySequence("Ctrl+Alt+6"), none }
 	};
 }
 
@@ -2738,6 +2754,7 @@ void ActionManager::createDefaultMenus()
 		<< "specialToggleAllPalettes"
 		<< "windowsScrimbleWorkspace" // ANDROID PORT 2026-12-21
 		<< "windowsScrimbleTaskBar" // SCRIMBLE 2026-12-24
+		<< "windowsScrimbleTools" << "windowsScrimbleControl" << "windowsScrimbleHidePanelsKeepTools" // SCRIMBLE 2026-12-25
 		<< "editScrimbleMarginsColumns" << "itemScrimbleTextFrameOptions" // SCRIMBLE 2026-12-24
 		<< "viewScrimbleScreenNormal" << "viewScrimbleScreenPreview" << "viewScrimbleScreenBleed"
 		<< "editScrimbleFindChange" << "tableScrimbleFromText" // SCRIMBLE 2026-12-24: list items 47-50

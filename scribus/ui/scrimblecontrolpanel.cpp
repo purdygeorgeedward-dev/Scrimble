@@ -47,6 +47,10 @@ for which a new license (GPL+exception) is in place.
 #include "ui/propertiespalette_xyz.h"
 #include "ui/scrimbletoolicons.h"
 #include "ui/scrimbleworkspace.h"
+#include "ui/scrimblecollapse.h" // SCRIMBLE 2026-12-25
+#include "prefscontext.h" // SCRIMBLE 2026-12-25
+#include "prefsfile.h" // SCRIMBLE 2026-12-25
+#include "prefsmanager.h" // SCRIMBLE 2026-12-25
 #include "ui/stylecombos.h"
 
 ScrimbleControlPanel::ScrimbleControlPanel(ScribusMainWindow* mw)
@@ -79,7 +83,44 @@ ScrimbleControlPanel::ScrimbleControlPanel(ScribusMainWindow* mw)
 	m_scroll->setWidget(m_content);
 	m_scroll->viewport()->setAutoFillBackground(false);
 	m_content->setAutoFillBackground(false);
+	// SCRIMBLE 2026-12-25: a double arrow at the left end folds the panel away to a thin bar, and back.
+	m_collapseButton = new QToolButton(this);
+	m_collapseButton->setAutoRaise(true);
+	m_collapseButton->setIconSize(QSize(14, 14));
+	m_collapseButton->setStyleSheet("QToolButton { min-width: 0px; min-height: 0px; padding: 1px; margin: 0px; }");
+	connect(m_collapseButton, &QToolButton::clicked, this, [this]() { setCollapsed(!m_collapsed); });
+	addWidget(m_collapseButton);
 	addWidget(m_scroll);
+	bool collapsed = false;
+	if (PrefsFile* prefsFile = PrefsManager::instance().prefsFile)
+		collapsed = prefsFile->getContext("scrimble")->getBool("controlPanelCollapsed", false);
+	m_collapseButton->setIcon(ScrimbleCollapse::doubleArrowIcon(Qt::UpArrow));
+	m_collapseButton->setToolTip(tr("Collapse Control Panel"));
+	if (collapsed)
+		setCollapsed(true);
+}
+
+void ScrimbleControlPanel::setCollapsed(bool collapsed)
+{
+	if (collapsed == m_collapsed)
+		return;
+	m_collapsed = collapsed;
+	m_scroll->setVisible(!collapsed);
+	m_collapseButton->setIcon(ScrimbleCollapse::doubleArrowIcon(collapsed ? Qt::DownArrow : Qt::UpArrow));
+	m_collapseButton->setToolTip(collapsed ? tr("Expand Control Panel") : tr("Collapse Control Panel"));
+	// Thin while folded: the button only; full height when open (the scroll area sets it).
+	if (collapsed)
+		m_collapseButton->setFixedHeight(16);
+	else
+	{
+		m_collapseButton->setMinimumHeight(0);
+		m_collapseButton->setMaximumHeight(QWIDGETSIZE_MAX);
+	}
+	if (PrefsFile* prefsFile = PrefsManager::instance().prefsFile)
+	{
+		prefsFile->getContext("scrimble")->set("controlPanelCollapsed", collapsed);
+		prefsFile->write();
+	}
 }
 
 PageItem* ScrimbleControlPanel::firstItem() const

@@ -231,6 +231,7 @@ for which a new license (GPL+exception) is in place.
 #include "ui/scrimblegaptool.h" // SCRIMBLE 2026-12-24
 #include "ui/scrimbletaskbar.h" // SCRIMBLE 2026-12-24
 #include "ui/scrimblepanelstrip.h"
+#include "ui/scrimblecollapse.h" // SCRIMBLE 2026-12-25
 #include "ui/scrimblemorepanels.h" // SCRIMBLE 2026-12-24 // ANDROID PORT 2026-12-21
 #include "ui/scrimblestatus.h" // ANDROID PORT 2026-12-21
 #include "ui/scrimbleworkspace.h" // ANDROID PORT 2026-12-21
@@ -690,6 +691,8 @@ void ScribusMainWindow::initToolBars()
 				scrimbleToolbox->show();
 			if (controlPanel)
 				controlPanel->show();
+			if (scrimblePanelVisibility) // SCRIMBLE 2026-12-25: what Tab hid comes back too
+				scrimblePanelVisibility->showIfHidden();
 		});
 		// SCRIMBLE 2026-12-24: the two-row InDesign-style Control panel takes the place of the two bars.
 		// controlBar = new ControlBar(this);
@@ -742,6 +745,17 @@ void ScribusMainWindow::initToolBars()
 		// Panel strip on the right edge; its panels are hooked up after the workspaces exist (setupMainWindow).
 		scrimblePanelStrip = new ScrimblePanelStrip(this);
 		addToolBar(Qt::RightToolBarArea, scrimblePanelStrip);
+		// SCRIMBLE 2026-12-25 (owner: "Scrimble has a very crowded interface." / "It needs collapsible UI elements."):
+		// Tab and Shift+Tab hide the panels as in InDesign; Window > Tools and Window > Control show or hide those two.
+		scrimblePanelVisibility = new ScrimblePanelVisibility(this);
+		connect(scrActions["windowsScrimbleTools"], &QAction::toggled, scrimbleToolbox, &QWidget::setVisible);
+		connect(scrimbleToolbox, &QToolBar::visibilityChanged, scrActions["windowsScrimbleTools"], &QAction::setChecked);
+		connect(scrActions["windowsScrimbleControl"], &QAction::toggled, controlPanel, &QWidget::setVisible);
+		connect(controlPanel, &QToolBar::visibilityChanged, scrActions["windowsScrimbleControl"], &QAction::setChecked);
+		connect(scrActions["windowsScrimbleHidePanelsKeepTools"], &QAction::triggered, this, [this]() {
+			if (scrimblePanelVisibility)
+				scrimblePanelVisibility->togglePanelsExceptToolsAndControl();
+		});
 	}
 	connect(modeToolBar, SIGNAL(visibilityChanged(bool)), scrActions["toolsToolbarTools"], SLOT(setChecked(bool)));
 	connect(scrActions["toolsToolbarPDF"], SIGNAL(toggled(bool)), pdfToolBar, SLOT(setVisible(bool)));
@@ -1764,6 +1778,12 @@ void ScribusMainWindow::addDefaultWindowMenuItems()
 	scrMenuMgr->addMenuItemString("windowsScrimbleWorkspace", "Windows"); // ANDROID PORT 2026-12-21
 	if (ScrimbleWorkspace::isEnabled()) // SCRIMBLE 2026-12-24
 		scrMenuMgr->addMenuItemString("windowsScrimbleTaskBar", "Windows");
+	if (ScrimbleWorkspace::isEnabled()) // SCRIMBLE 2026-12-25: as InDesign's Window menu, plus Shift+Tab for fingers
+	{
+		scrMenuMgr->addMenuItemString("windowsScrimbleHidePanelsKeepTools", "Windows");
+		scrMenuMgr->addMenuItemString("windowsScrimbleControl", "Windows");
+		scrMenuMgr->addMenuItemString("windowsScrimbleTools", "Windows");
+	}
 	scrMenuMgr->addMenuItemString("SEPARATOR", "Windows");
 	scrMenuMgr->addMenuItemString("toolsProperties", "Windows");
 	scrMenuMgr->addMenuItemString("toolsContent", "Windows");
@@ -6120,6 +6140,13 @@ void ScribusMainWindow::ToggleStickyTools()
 
 void ScribusMainWindow::ToggleAllPalettes()
 {
+	// SCRIMBLE 2026-12-25: in the Scrimble workspace, Show/Hide All Panels does what Tab does in InDesign: every
+	// panel, the Tools panel and the Control panel too. Scribus's own layout keeps the code below.
+	if (scrimblePanelVisibility)
+	{
+		scrimblePanelVisibility->toggleAllPanels();
+		return;
+	}
 	dockManager->toggleDocksVisibility();
 
 	if (m_palettesStatus[PAL_ALL])

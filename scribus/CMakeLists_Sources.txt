@@ -607,6 +607,7 @@ set(SCRIBUS_SOURCES
 	ui/scrimblecrashlog.cpp # SCRIMBLE 2026-12-25: crash report on phones, shown at the next start
 	ui/scrimblewindows.cpp # SCRIMBLE 2026-12-24: sizing handles and two-finger move, as in Krimble
 	ui/scrimblepanelstrip.cpp # ANDROID PORT 2026-12-21: InDesign-style panel strip
+	ui/scrimblecollapse.cpp # SCRIMBLE 2026-12-25: collapse and hide panels as in InDesign (Tab, Shift+Tab, Window > Tools, Control)
 	ui/scrimblestatus.cpp # ANDROID PORT 2026-12-21: live preflight dot, parent page in the status bar
 	ui/scrimbletouch.cpp # ANDROID PORT 2026-12-21: touch gestures on the page (phones)
 	ui/widgets/color_button.cpp

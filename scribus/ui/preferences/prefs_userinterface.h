@@ -17,6 +17,7 @@ for which a new license (GPL+exception) is in place.
 #include "scribusapi.h"
 
 class ScribusDoc;
+class QCheckBox; // SCRIMBLE 2026-12-25
 
 class SCRIBUS_API Prefs_UserInterface : public Prefs_Pane, Ui::Prefs_UserInterface
 {
@@ -42,6 +43,9 @@ class SCRIBUS_API Prefs_UserInterface : public Prefs_Pane, Ui::Prefs_UserInterfa
 
 	private:
 		void addLanguages();
+		// SCRIMBLE 2026-12-25: InDesign's Interface preferences > Panels (Scrimble workspace only).
+		QCheckBox* m_autoCollapseIconPanels {nullptr};
+		QCheckBox* m_autoShowHiddenPanels {nullptr};
 };
 
 #endif // PREFS_USERINTERFACE_H

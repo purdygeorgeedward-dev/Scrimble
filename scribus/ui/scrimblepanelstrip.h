@@ -75,6 +75,18 @@ private:
 	void showPanel(const QString& objectName);
 	/// SCRIMBLE 2026-12-24 (list item 57): the name of the strip's panel that is open, or nothing.
 	QString openPanelName() const;
+	/// SCRIMBLE 2026-12-25 (owner: "It needs collapsible UI elements."), as InDesign's panel dock:
+	/// the double arrow on top of the strip, "Expand Panels" (every panel of the strip open as tabs of one
+	/// panel group) and "Collapse to Icons" (every panel closed, back to its icon).
+	void expandPanels();
+	void collapseToIcons();
+	bool isExpanded() const { return m_expanded; }
+	/// A panel is open from its icon, the strip not expanded (Auto-Collapse Icon Panels closes it).
+	bool hasPanelOpenFromIcon() const;
+	/// Tab / Shift+Tab (ScrimblePanelVisibility): close every open panel, the strip's and Scribus's, and remember
+	/// which; showAfterTab() opens those again.
+	void hideForTab();
+	void showAfterTab();
 	private:
 	void addPanel(ads::CDockWidget* dock, const QIcon& icon, const char* tip, bool named = false); // named: 2026-12-24
 	void addCommand(QAction* action, const QIcon& icon, const char* tip);
@@ -82,6 +94,15 @@ private:
 	void closePanels(ads::CDockWidget* except = nullptr);
 	void placePanel(ads::CDockWidget* dock);
 	bool wantBottomSheet() const;
+	// SCRIMBLE 2026-12-25
+	void updateExpandButton();
+	void addCollapseButtonToArea();
+	void watchTab(ads::CDockWidget* dock);
+	/// Double tap on a panel tab or the panel group's title bar: InDesign minimizes the panel group to its tabs.
+	/// The sheet along the bottom shrinks to its tab row (again: back to its size); beside the page the panel
+	/// goes back to its icon.
+	void toggleMinimized();
+	void setMinimized(bool minimized);
 
 	ScribusMainWindow* m_ScMW {nullptr};
 	DockManager* m_dockManager {nullptr};
@@ -90,6 +111,15 @@ private:
 	QPointer<ads::CDockWidget> m_extraDock; ///< SCRIMBLE 2026-12-24: shown by showPanel()
 	bool m_panelAreaAtBottom {false};
 	bool m_switching {false};
+	// SCRIMBLE 2026-12-25
+	QToolButton* m_expandButton {nullptr};
+	bool m_expanded {false};
+	bool m_minimized {false};
+	QList<QPointer<ads::CDockWidget>> m_hiddenByTab;
+	bool m_expandedBeforeTab {false};
+	QPointer<QObject> m_lastTapTarget;
+	qint64 m_lastTapTime {0};
+	qint64 m_lastMinimizeTime {0};
 };
 
 #endif

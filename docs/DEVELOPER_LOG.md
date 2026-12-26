@@ -583,3 +583,99 @@ George requested builds of AEPro, ITM and Krimble, followed by Scrimble. Those t
 ### December 25, 2026, 5:22 PM MST: alpha.5 build passed
 
 CI run [51867798660](https://github.com/purdygeorgeedward-dev/Scrimble/actions/runs/51867798660) (#12), source `1b57171e8795b5ac0bc2a67a3a6deeaa7e304734`, completed successfully at 5:22 PM MST December 25. The pipeline restored `scrimble-debug-keystore-v1`; Gradle processed the debug manifest, validated debug signing, and packaged `scrimble-0.1.0-alpha.5-arm64-debug.apk` (138,400,065 bytes). [APK ZIP](https://github.com/purdygeorgeedward-dev/Scrimble/actions/runs/51867798660/artifacts/17880794691) (65,512,266 bytes; artifact ZIP SHA-256 `88ceac5d6b78c0eef8957489cbe56c9e46ee43be011f3aec0054ace7879a256b`). The final APK's manifest and certificate have not been independently extracted; device testing on the Galaxy A26 is still needed to reproduce the reported touch crash and obtain the new diagnostic report. No production release published.
+
+### December 25, 2026, 7:58 PM - 8:30 PM MST: collapsible panels and tool bars, as in InDesign (pushed, not built)
+
+Asked (owner, 7:58 PM, in the main chat): "Scrimble has a very crowded interface." / "It needs collapsible UI elements."
+Before that: "Can the various toolbars in the app be collapsed?" The main chat had checked 9ee153c: toolbox, Control
+panel and panel strip are setMovable(false) and have no collapse control; only workspaces, Window > Toggle Palettes and
+the Contextual Task Bar switch hide anything.
+
+Found in the code first (9ee153c):
+- ScrimbleToolbox (left), ScrimbleControlPanel (top, under the application bar) and ScrimblePanelStrip (right) are
+  QToolBars made in ScribusMainWindow::initToolBars() in the Scrimble workspace; none can be moved.
+- The strip is already InDesign's "collapsed to icons" state: an icon opens one panel (side in landscape, sheet along
+  the bottom in portrait). No way to have several panels open together, nothing to hide the strip.
+- Window > Show/Hide All Panels was Scribus's ToggleAllPalettes (docking library perspective, panels only; F12).
+- Tab is used by Scribus only in text editing, table editing and placing several pictures (canvasmode_*.cpp).
+- The docking library floats a panel off on a double click on its tab (DoubleClickUndocksWidget is on).
+
+InDesign's behaviour (fresh research, Dec 25):
+- Tab hides or shows all panels, the Tools panel and the Control panel too, when the cursor is not in a text frame;
+  Shift+Tab hides or shows all panels except the Tools panel and the Control panel (CreativePro "Peek-a-Boo Panels",
+  https://creativepro.com/tip-week-peek-a-boo-panels ; Adobe community experts,
+  https://community.adobe.com/t5/indesign-discussions/possible-to-hide-or-resize-the-indesign-control-panel/m-p/9402154 ).
+  Hidden panels slide back while the pointer is at the side of the screen (same CreativePro tip).
+- Interface preferences: "Auto-Collapse Icon Panels: Automatically closes open panels when you click the document
+  window"; "Auto-Show Hidden Panels: Temporarily reveals hidden panels (hidden with Tab) when you hold the pointer over
+  the side of the document window. When deselected, you must press Tab again to display panels."
+  (Adobe, https://helpx.adobe.com/in/indesign/using/workspace-basics.html ).
+- Panel dock: "To collapse or expand all panel icons in a column, click the double arrow at the top of the dock."
+  "To expand a single panel icon, click it." "To collapse an expanded panel back to its icon, click its tab, its icon,
+  or the double arrow in the panel's title bar." "To minimize or maximize a panel, panel group, or stack of panels,
+  double-click a tab." (Adobe InDesign CS5 manual pages 27-28, https://www.manualsdir.com/manuals/753853/adobe-indesign-cs5.html?page=28 ;
+  the current Adobe "Customize panels" page, updated Jun 2, 2026, could not be read: its text loads by script and the
+  site refused this session.) AGI Training: the double arrow at the top of collapsed docked panels expands them all,
+  again returns them (https://agitraining.com/adobe/indesign/tutorials/working-with-indesign-panels ).
+- Tools panel: double arrow in its upper-left corner switches single column / double column (and single row when it
+  floats) (AGI Training; Adobe "Explore InDesign basics", https://www.adobe.com/learn/indesign/web/indesign-working-with-tools ).
+- Window > Control shows or hides the Control panel, Ctrl+Alt+6 (Win) / Cmd+Opt+6 (Mac) (Adobe community experts,
+  link above; IU training, https://ittrainingcontent.iu.edu/training/indba/files/pc/introducing-indesign.html ).
+  Window > Tools brings the Tools panel back (accepted answer, https://community.adobe.com/questions-671/indesign-tool-bar-missing-832289 ).
+- InDesign's own tooltips on the double arrows were not found in a source; "Expand Panels" and "Collapse to Icons"
+  are the names Adobe's manual uses for the two states.
+
+What changed (Scrimble workspace only; Scribus's own layout untouched):
+1. New ui/scrimblecollapse.h/.cpp:
+   - ScrimbleCollapse::doubleArrowIcon() (two chevrons, our drawing), and the two preferences, saved in prefs context
+     "scrimble": autoCollapseIconPanels (default off), autoShowHiddenPanels (default on, as Adobe's text implies).
+   - ScrimblePanelVisibility (made in initToolBars after the strip, member scrimblePanelVisibility):
+     Tab = hide or show all panels, the Tools panel and the Control panel too; Shift+Tab = the same except the Tools
+     panel and the Control panel. Tab is left alone when the focus is in a field, list, editable drop-down or another
+     window, and in text editing, table editing and multi-picture placing (Scribus uses Tab there).
+     The second Tab brings back exactly what the first hid (toolbox, Control panel, strip and every open panel,
+     Scribus's own panels too, and the expanded state).
+     Auto-Show Hidden Panels on a phone: a finger cannot hover, so while panels are hidden a thin grey strip (12 px on
+     phones, 8 px desktop, with a short grip line) sits at the left edge (Tools panel), right edge (panels) and top
+     (Control panel). A tap shows that side for a moment; a tap on the page puts it away again. Strips hide while a
+     side is out.
+     Auto-Collapse Icon Panels: a tap on the page closes a panel opened from its icon (not an expanded group).
+2. Panel strip (ui/scrimblepanelstrip.*):
+   - Double arrow at the top: "Expand Panels" opens every panel of the strip as tabs of one panel group (beside the
+     page in landscape, the sheet along the bottom in portrait), first tab Properties; "Collapse to Icons" closes them
+     all. While expanded an icon brings its panel to the front instead of closing the others. Closing the last tab by
+     hand counts as collapsed. A window turn moves the expanded group whole.
+   - "Collapse to Icons" double arrow added to the panel group's title bar (before the tab list button).
+   - Double tap on a panel tab or the group's title bar: InDesign's minimize. Along the bottom the sheet shrinks to its
+     tab row (maximum height = title bar height), double tap again for 40% of the height. Beside the page (nothing to
+     shrink to) the panel goes back to its icon, as tapping its tab does in InDesign. The docking library's own double
+     click (float the panel off) is kept from it. Two finger taps within the double-click time on the same tab count
+     too, and both forms of one double tap act once.
+   - hideForTab()/showAfterTab()/hasPanelOpenFromIcon() for item 1.
+3. Toolbox (ui/scrimbletoolbox.*): InDesign's double arrow on a thin row at the top, above Krimble's handle: one column
+   <-> two columns (from 3 or 4 columns it goes to one). Saved with the other toolbox settings. The tools start on
+   row 2 now (rows were 1-based under the handle).
+4. Control panel (ui/scrimblecontrolpanel.*): a double arrow at its left end folds it to a thin bar with only the
+   arrow, and back; saved (controlPanelCollapsed). InDesign has no such button (it only shows or hides the Control
+   panel); added for fingers, since the Control panel is two rows high on a phone.
+5. Window menu (Scrimble workspace): "Show/Hide Panels except Tools and Control" (Shift+Tab, for fingers; not an
+   InDesign menu item), "Control" (checkable, Ctrl+Alt+6 as InDesign's), "Tools" (checkable). Window > Show/Hide All
+   Panels now does what Tab does (ScribusMainWindow::ToggleAllPalettes; Scribus's code kept below for its own layout).
+   Essentials > Reset Essentials also brings back what Tab hid.
+6. Edit > Preferences > User Interface: new "Panels" tab (Scrimble workspace) with Auto-Collapse Icon Panels and
+   Auto-Show Hidden Panels, and a line on Tab / Shift+Tab (ui/preferences/prefs_userinterface.*).
+7. New Ctrl+Alt+6 key added to ActionManager::scrimbleKeys(); it reaches existing installs through defKeys (no saved
+   key for the new action), not through applyInDesignKeys' rounds.
+
+Checked: read through the changes against the docking library's headers (CDockAreaTitleBar::insertWidget/indexOf/
+button, CDockWidget::tabWidget, CDockManager::dockWidgetsMap/centralWidget/splitterSizes). NOT compiled: this session
+has no Qt; I asked the owner at 8:00 PM whether to install Qt and Scribus's build libraries for a desktop copy (no
+answer before the push). Not built for Android, not tried on a desktop copy or a phone.
+
+Not tried / open:
+- Whether a finger's double tap on a panel tab reaches the strip's filter as a double click on Android.
+- How 17 panels open together look in the portrait sheet (tab row scrolls; the tab list button lists them).
+- Minimized sheet: the docking library's splitter may keep a minimum height from the panel's contents; the maximum
+  height limit is meant to win.
+- InDesign's floating Tools panel's third layout (single row) is not done: Scrimble's toolbox cannot float.
+- Contextual Task Bar is not hidden by Tab (not known whether InDesign hides it).

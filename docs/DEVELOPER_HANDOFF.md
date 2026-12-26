@@ -1,6 +1,6 @@
 # Developer handoff: Scribus Android port (branch android-port)
 
-Last updated: 2026-12-25, 11:05 AM MST (crash on every touch: not found; crash report on phones added, not built). Previous: 2026-12-25, 6:50 AM MST (InDesign menu and tool names, not built). Previous: 2026-12-25, 6:30 AM MST (build 11, version 0.1.0-alpha.4, passed; release branch release-0.1.0-alpha.4 pushed; release is the owner's to post; see docs/releases/v0.1.0-alpha.4.md). Previous: 2026-12-24, 10:40 PM MST (version 0.1.0-alpha.4, build asked for). Previous: 2026-12-24, 10:12 PM MST (InDesign list items 51-60, not built). Previous: 2026-12-24, 7:38 PM MST (InDesign list items 41-50, not built). Previous: 2026-12-24, 5:16 PM MST (InDesign list items 31-40, not built). Previous: 2026-12-24, 4:42 PM MST (sizing handles, two-finger move, interface scale at start-up, crash fix, not built). Previous: 2026-12-24, 3:40 PM MST (text importer load failures fixed, not built). Previous: 2026-12-24, 3:03 PM MST (InDesign interface list, items 21-30, and Krimble icon sizing, not built). Previous: 2026-12-24, 2:38 PM MST (items 11-20 and Adobe theme). Previous: 2026-12-24, 2:02 PM MST (items 1-10). Previous: 2026-12-24, 12:50 PM MST (Krimble icons, not built). Previous: 2026-12-24, 6:45 AM MST (banner splash, version 0.1.0-alpha.3, build asked for). Previous: 2026-12-23, 11:05 AM MST. Previous update: 2026-12-21, 3:54 PM MST.
+Last updated: 2026-12-25, 8:30 PM MST (collapsible panels and tool bars as in InDesign, not compiled, not built). Previous: 2026-12-25, 11:05 AM MST (crash on every touch: not found; crash report on phones added, not built). Previous: 2026-12-25, 6:50 AM MST (InDesign menu and tool names, not built). Previous: 2026-12-25, 6:30 AM MST (build 11, version 0.1.0-alpha.4, passed; release branch release-0.1.0-alpha.4 pushed; release is the owner's to post; see docs/releases/v0.1.0-alpha.4.md). Previous: 2026-12-24, 10:40 PM MST (version 0.1.0-alpha.4, build asked for). Previous: 2026-12-24, 10:12 PM MST (InDesign list items 51-60, not built). Previous: 2026-12-24, 7:38 PM MST (InDesign list items 41-50, not built). Previous: 2026-12-24, 5:16 PM MST (InDesign list items 31-40, not built). Previous: 2026-12-24, 4:42 PM MST (sizing handles, two-finger move, interface scale at start-up, crash fix, not built). Previous: 2026-12-24, 3:40 PM MST (text importer load failures fixed, not built). Previous: 2026-12-24, 3:03 PM MST (InDesign interface list, items 21-30, and Krimble icon sizing, not built). Previous: 2026-12-24, 2:38 PM MST (items 11-20 and Adobe theme). Previous: 2026-12-24, 2:02 PM MST (items 1-10). Previous: 2026-12-24, 12:50 PM MST (Krimble icons, not built). Previous: 2026-12-24, 6:45 AM MST (banner splash, version 0.1.0-alpha.3, build asked for). Previous: 2026-12-23, 11:05 AM MST. Previous update: 2026-12-21, 3:54 PM MST.
 
 ## Dev log
 docs/DEVELOPER_LOG.md, started 2026-12-24. Owner: "Keep detailed thorough notes in the dev log." Add a dated entry there
@@ -22,6 +22,19 @@ unlike InDesign in DEVELOPER_LOG.md, "6:30 AM - 6:50 AM" entry). New names go in
   becomes scrimble_crash.txt.previous. ScrimbleCrashLog::note() adds a line; every finger press is noted by
   ScrimbleWindowKeeper.
 - Next: owner's report after the next build, then the real fix.
+
+## Dec 25: collapsible panels and tool bars (pushed, not compiled, not built)
+- Owner: "Scrimble has a very crowded interface." / "It needs collapsible UI elements." Detail, sources and what was
+  not tried: DEVELOPER_LOG.md, "7:58 PM - 8:30 PM" entry.
+- ui/scrimblecollapse.*: Tab / Shift+Tab (ScrimblePanelVisibility, member scrimblePanelVisibility), thin side strips
+  that bring hidden panels back for a moment (Auto-Show Hidden Panels), Auto-Collapse Icon Panels, double-arrow icon.
+- Panel strip: top double arrow Expand Panels / Collapse to Icons; same arrow in the panel group's title bar; double tap
+  on a tab or title bar minimizes the bottom sheet (beside the page: back to icons). Toolbox: top double arrow, one
+  column <-> two. Control panel: left double arrow folds it to a thin bar (not in InDesign, for fingers).
+- Window menu: Tools, Control (Ctrl+Alt+6), Show/Hide Panels except Tools and Control; Show/Hide All Panels = Tab.
+  Preferences > User Interface > Panels tab. Prefs context "scrimble": autoCollapseIconPanels, autoShowHiddenPanels,
+  controlPanelCollapsed.
+- Not compiled (no Qt in that session). The next build is the first compile: check these files first if it fails.
 
 ## Goal
 Real Scribus running on Android phones, then an InDesign-style layout: menu bar, toolbox, docked/floating panels,

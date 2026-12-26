@@ -52,6 +52,12 @@ public:
 	void setDoc(ScribusDoc* doc);
 	void unsetDoc();
 
+	/// SCRIMBLE 2026-12-25 (owner: "It needs collapsible UI elements."): folds the Control panel to a thin bar with
+	/// only its double arrow, and back. Saved for the next start. (InDesign itself only shows or hides it, with
+	/// Window > Control; that is here too.)
+	void setCollapsed(bool collapsed);
+	bool isCollapsed() const { return m_collapsed; }
+
 public slots:
 	/// Re-reads the selection a moment later, after the Properties panel has read it.
 	void scheduleUpdate();
@@ -79,6 +85,8 @@ private:
 
 	ScribusMainWindow* m_ScMW {nullptr};
 	QPointer<ScribusDoc> m_doc;
+	QToolButton* m_collapseButton {nullptr}; // SCRIMBLE 2026-12-25
+	bool m_collapsed {false};                // SCRIMBLE 2026-12-25
 	bool m_updating {false};
 	bool m_pending {false};
 

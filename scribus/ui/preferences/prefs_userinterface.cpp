@@ -19,6 +19,13 @@ for which a new license (GPL+exception) is in place.
 #include "scribusdoc.h"
 #include "util.h"
 #include "util_text.h"
+#include <QCheckBox> // SCRIMBLE 2026-12-25
+#include <QLabel> // SCRIMBLE 2026-12-25
+#include <QVBoxLayout> // SCRIMBLE 2026-12-25
+#include "scribus.h" // SCRIMBLE 2026-12-25
+#include "scribuscore.h" // SCRIMBLE 2026-12-25
+#include "ui/scrimblecollapse.h" // SCRIMBLE 2026-12-25
+#include "ui/scrimbleworkspace.h" // SCRIMBLE 2026-12-25
 
 Prefs_UserInterface::Prefs_UserInterface(QWidget* parent, ScribusDoc* /*doc*/)
 	: Prefs_Pane(parent)
@@ -45,6 +52,25 @@ Prefs_UserInterface::Prefs_UserInterface(QWidget* parent, ScribusDoc* /*doc*/)
 	themePaletteComboBox->setVisible(false);
 	themePaletteLabel->setVisible(false);
 #endif
+
+	// SCRIMBLE 2026-12-25 (owner: "It needs collapsible UI elements."): InDesign's two Panels settings, on a tab of
+	// their own. Saved in prefs context "scrimble", not in Scribus's ApplicationPrefs.
+	if (ScrimbleWorkspace::isEnabled())
+	{
+		auto* panelsTab = new QWidget(tabWidget);
+		auto* panelsLayout = new QVBoxLayout(panelsTab);
+		m_autoCollapseIconPanels = new QCheckBox(tr("Auto-Collapse Icon Panels"), panelsTab);
+		m_autoCollapseIconPanels->setToolTip("<qt>" + tr("A panel opened from its icon closes again when you tap the page.") + "</qt>");
+		m_autoShowHiddenPanels = new QCheckBox(tr("Auto-Show Hidden Panels"), panelsTab);
+		m_autoShowHiddenPanels->setToolTip("<qt>" + tr("While Tab or Show/Hide All Panels has hidden the panels, a thin strip at the side of the window brings them back for a moment when you tap it. Off: only Tab or the Window menu brings them back.") + "</qt>");
+		auto* panelsNote = new QLabel(tr("Tab hides or shows all panels. Shift+Tab hides or shows all panels except the Tools panel and the Control panel. Both are in the Window menu too."), panelsTab);
+		panelsNote->setWordWrap(true);
+		panelsLayout->addWidget(m_autoCollapseIconPanels);
+		panelsLayout->addWidget(m_autoShowHiddenPanels);
+		panelsLayout->addWidget(panelsNote);
+		panelsLayout->addStretch(1);
+		tabWidget->addTab(panelsTab, tr("Panels"));
+	}
 
 	connect(languageComboBox, SIGNAL(currentTextChanged(QString)), this, SLOT(setSelectedGUILang(QString)));
 	connect(storyEditorFontPushButton, SIGNAL(clicked()), this, SLOT(changeStoryEditorFont()));
@@ -114,6 +140,10 @@ void Prefs_UserInterface::restoreDefaults(struct ApplicationPrefs *prefsData)
 	forceFloatingContainerTitleBarCheckBox->setChecked(prefsData->uiPrefs.forceFloatingContainerTitleBar);
 
 	storyEditorUseSmartSelectionCheckBox->setChecked(prefsData->storyEditorPrefs.smartTextSelection);
+	if (m_autoCollapseIconPanels) // SCRIMBLE 2026-12-25
+		m_autoCollapseIconPanels->setChecked(ScrimbleCollapse::autoCollapseIconPanels());
+	if (m_autoShowHiddenPanels) // SCRIMBLE 2026-12-25
+		m_autoShowHiddenPanels->setChecked(ScrimbleCollapse::autoShowHiddenPanels());
 	seFont.fromString(prefsData->storyEditorPrefs.guiFont);
 	storyEditorFontPushButton->setText(seFont.family());
 }
@@ -137,6 +167,14 @@ void Prefs_UserInterface::saveGuiToPrefs(struct ApplicationPrefs *prefsData) con
 	prefsData->uiPrefs.showLabels = showLabels->isChecked();
 	prefsData->uiPrefs.showLabelsOfInactiveTabs = showLabelsOfInactiveTabs->isChecked();
 	prefsData->uiPrefs.forceFloatingContainerTitleBar = forceFloatingContainerTitleBarCheckBox->isChecked();
+	// SCRIMBLE 2026-12-25: InDesign's Panels settings
+	if (m_autoCollapseIconPanels && m_autoShowHiddenPanels)
+	{
+		ScrimbleCollapse::setAutoCollapseIconPanels(m_autoCollapseIconPanels->isChecked());
+		ScrimbleCollapse::setAutoShowHiddenPanels(m_autoShowHiddenPanels->isChecked());
+		if (ScCore && ScCore->primaryMainWindow() && ScCore->primaryMainWindow()->scrimblePanelVisibility)
+			ScCore->primaryMainWindow()->scrimblePanelVisibility->preferencesChanged();
+	}
 
 	prefsData->storyEditorPrefs.guiFont = seFont.toString();
 	prefsData->storyEditorPrefs.smartTextSelection = storyEditorUseSmartSelectionCheckBox->isChecked();

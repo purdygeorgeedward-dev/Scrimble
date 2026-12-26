@@ -152,6 +152,9 @@ private:
 	QList<QToolButton*> m_buttons;   // tools and undo, in order
 	QToolButton* m_optionsButton {nullptr};
 	QToolButton* m_gripButton {nullptr}; // SCRIMBLE 2026-12-24: Krimble's three-line handle
+	/// SCRIMBLE 2026-12-25: InDesign's double arrow on top of the Tools panel: single column / double column.
+	QToolButton* m_columnsButton {nullptr};
+	void updateColumnsButton();
 	int m_columns {1}; // SCRIMBLE 2026-12-24: one column, as InDesign's toolbox is by default (was 2)
 	int m_iconSize {22};
 	QToolButton* m_undoButton {nullptr};

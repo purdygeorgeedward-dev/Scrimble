@@ -93,6 +93,7 @@ class ScrimbleControlPanel; // SCRIMBLE 2026-12-24
 class ScrimbleTaskBar; // SCRIMBLE 2026-12-24
 class ScrimbleToolbox; // ANDROID PORT 2026-12-21
 class ScrimblePanelStrip; // ANDROID PORT 2026-12-21
+class ScrimblePanelVisibility; // SCRIMBLE 2026-12-25
 class ScrimbleStatusItems; // ANDROID PORT 2026-12-21
 class NodePalette;
 class NotesStylesEditor;
@@ -262,6 +263,7 @@ public:
 	ScrimbleTaskBar* taskBar {nullptr}; // SCRIMBLE 2026-12-24: Scrimble workspace only
 	ScrimbleToolbox* scrimbleToolbox {nullptr}; // ANDROID PORT 2026-12-21: Scrimble workspace only, else nullptr
 	ScrimblePanelStrip* scrimblePanelStrip {nullptr}; // ANDROID PORT 2026-12-21: Scrimble workspace only, else nullptr
+	ScrimblePanelVisibility* scrimblePanelVisibility {nullptr}; // SCRIMBLE 2026-12-25: Tab / Shift+Tab, Scrimble workspace only
 	ScrimbleStatusItems* scrimbleStatus {nullptr}; // ANDROID PORT 2026-12-21: Scrimble workspace only, else nullptr
 	PDFToolBar* pdfToolBar {nullptr};
 	ViewToolBar* viewToolBar {nullptr};

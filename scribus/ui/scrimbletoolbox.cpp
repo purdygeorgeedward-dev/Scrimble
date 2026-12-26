@@ -42,6 +42,7 @@ for which a new license (GPL+exception) is in place.
 #include "ui/scrimbletoolicons.h"
 #include "ui/scrimbleuiscale.h"
 #include "ui/scrimbleworkspace.h"
+#include "ui/scrimblecollapse.h" // SCRIMBLE 2026-12-25
 
 namespace
 {
@@ -554,9 +555,20 @@ ScrimbleToolbox::ScrimbleToolbox(ScribusMainWindow* mw)
 		showOptions(m_gripButton->mapToGlobal(QPoint(m_gripButton->width(), 0)));
 	});
 
+	// SCRIMBLE 2026-12-25 (owner: "It needs collapsible UI elements."): InDesign's double arrow at the top of the
+	// Tools panel switches between one column and two (a docked Tools panel has those two layouts).
+	m_columnsButton = new QToolButton(m_box);
+	m_columnsButton->setAutoRaise(true);
+	connect(m_columnsButton, &QToolButton::clicked, this, [this]() {
+		m_columns = (m_columns == 1) ? 2 : 1;
+		saveSettings();
+		applyLayout();
+	});
+
 	m_touch = new ScrimbleToolboxTouch(this, m_scroll);
 	m_box->installEventFilter(m_touch);
 	m_gripButton->installEventFilter(m_touch);
+	m_columnsButton->installEventFilter(m_touch); // SCRIMBLE 2026-12-25
 	// SCRIMBLE 2026-12-24
 	for (QToolButton* button : { m_defaultButton, m_swapButton, m_colorButton, m_noneButton, static_cast<QToolButton*>(m_screenButton) })
 	{
@@ -604,19 +616,28 @@ void ScrimbleToolbox::applyLayout()
 	for (int row = 0; row < m_grid->rowCount(); ++row)
 		m_grid->setRowStretch(row, 0);
 
+	// SCRIMBLE 2026-12-25: InDesign's double arrow first, on its own thin row (single / double column).
+	const int topRows = 2; // the double arrow and Krimble's handle (until 2026-12-25 only the handle: 1)
+	m_columnsButton->setIconSize(QSize(14, 14));
+	m_columnsButton->setFixedSize(columns * cell + (columns - 1) * m_grid->horizontalSpacing(), 16);
+	m_grid->addWidget(m_columnsButton, 0, 0, 1, columns, Qt::AlignHCenter);
+	updateColumnsButton();
 	// SCRIMBLE 2026-12-24: Krimble's handle on top; the tools start under it (until now they started at row 0).
 	m_gripButton->setIconSize(QSize(qMin(m_iconSize, 22), qMin(m_iconSize, 22)));
 	m_gripButton->setFixedSize(columns * cell + (columns - 1) * m_grid->horizontalSpacing(), 18);
-	m_grid->addWidget(m_gripButton, 0, 0, 1, columns, Qt::AlignHCenter);
+	// m_grid->addWidget(m_gripButton, 0, 0, 1, columns, Qt::AlignHCenter);   (until 2026-12-25)
+	m_grid->addWidget(m_gripButton, 1, 0, 1, columns, Qt::AlignHCenter);
 	int index = 0;
 	for (QToolButton* button : std::as_const(m_buttons))
 	{
 		button->setIconSize(QSize(m_iconSize, m_iconSize));
 		button->setFixedSize(cell, cell);
-		m_grid->addWidget(button, 1 + index / columns, index % columns);
+		// m_grid->addWidget(button, 1 + index / columns, index % columns);   (until 2026-12-25)
+		m_grid->addWidget(button, topRows + index / columns, index % columns);
 		++index;
 	}
-	int row = 1 + (index + columns - 1) / columns;
+	// int row = 1 + (index + columns - 1) / columns;   (until 2026-12-25)
+	int row = topRows + (index + columns - 1) / columns;
 
 	const int width = columns * cell + (columns - 1) * m_grid->horizontalSpacing();
 	// SCRIMBLE 2026-12-24: a pair of small buttons above and below the squares (default and swap, colour and none):
@@ -662,6 +683,17 @@ void ScrimbleToolbox::applyLayout()
 	m_scroll->setFixedWidth(width + margins.left() + margins.right());
 	m_box->updateGeometry();
 	m_scroll->updateGeometry();
+}
+
+void ScrimbleToolbox::updateColumnsButton()
+{
+	// SCRIMBLE 2026-12-25: points to the layout a tap gives.
+	if (m_columnsButton == nullptr)
+		return;
+	const bool single = (m_columns == 1);
+	const bool onLeft = true; // the toolbox is made on the left edge and cannot be moved (setMovable(false))
+	m_columnsButton->setIcon(ScrimbleCollapse::doubleArrowIcon(single == onLeft ? Qt::RightArrow : Qt::LeftArrow));
+	m_columnsButton->setToolTip(single ? tr("Double Column") : tr("Single Column"));
 }
 
 void ScrimbleToolbox::loadSettings()
@@ -951,6 +983,7 @@ void ScrimbleToolbox::changeEvent(QEvent* e)
 void ScrimbleToolbox::languageChange()
 {
 	setWindowTitle(tr("Toolbox"));
+	updateColumnsButton(); // SCRIMBLE 2026-12-25
 	if (m_undoButton)
 		m_undoButton->setToolTip(tr("Undo"));
 	if (m_optionsButton)

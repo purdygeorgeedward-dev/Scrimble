@@ -33,6 +33,13 @@ for which a new license (GPL+exception) is in place.
 #include "ui/pagepalette.h"
 #include "ui/propertiespalette.h"
 #include "ui/scrimbleworkspace.h"
+#include "ui/scrimblecollapse.h" // SCRIMBLE 2026-12-25
+#include "third_party/Qt-Advanced-Docking-System/src/DockAreaTitleBar.h" // SCRIMBLE 2026-12-25
+#include "third_party/Qt-Advanced-Docking-System/src/DockWidgetTab.h" // SCRIMBLE 2026-12-25
+#include <QDateTime> // SCRIMBLE 2026-12-25
+#include <QGuiApplication> // SCRIMBLE 2026-12-25
+#include <QMouseEvent> // SCRIMBLE 2026-12-25
+#include <QStyleHints> // SCRIMBLE 2026-12-25
 
 namespace
 {
@@ -202,6 +209,215 @@ ScrimblePanelStrip::ScrimblePanelStrip(ScribusMainWindow* mw)
 	const int iconSize = style()->pixelMetric(QStyle::PM_ToolBarIconSize, nullptr, this);
 	setIconSize(QSize(iconSize, iconSize));
 	mw->installEventFilter(this);
+
+	// SCRIMBLE 2026-12-25: InDesign's double arrow on top of the panel dock: Expand Panels / Collapse to Icons.
+	m_expandButton = new QToolButton(this);
+	m_expandButton->setAutoRaise(true);
+	m_expandButton->setIconSize(QSize(qMax(12, iconSize * 2 / 3), qMax(12, iconSize * 2 / 3)));
+	m_expandButton->setStyleSheet("QToolButton { min-width: 0px; min-height: 0px; padding: 1px; }");
+	connect(m_expandButton, &QToolButton::clicked, this, [this]() {
+		if (m_expanded)
+			collapseToIcons();
+		else
+			expandPanels();
+	});
+	addWidget(m_expandButton);
+	addSeparator();
+	updateExpandButton();
+}
+
+// SCRIMBLE 2026-12-25 -------------------------------------------------------
+
+void ScrimblePanelStrip::updateExpandButton()
+{
+	if (m_expandButton == nullptr)
+		return;
+	// As in InDesign: pointing out from the edge while collapsed, back towards it while expanded.
+	const bool onRight = true; // the strip is made on the right edge and cannot be moved (setMovable(false))
+	if (m_expanded)
+	{
+		m_expandButton->setIcon(ScrimbleCollapse::doubleArrowIcon(onRight ? Qt::RightArrow : Qt::LeftArrow));
+		m_expandButton->setToolTip(tr("Collapse to Icons"));
+	}
+	else
+	{
+		m_expandButton->setIcon(ScrimbleCollapse::doubleArrowIcon(onRight ? Qt::LeftArrow : Qt::RightArrow));
+		m_expandButton->setToolTip(tr("Expand Panels"));
+	}
+}
+
+void ScrimblePanelStrip::expandPanels()
+{
+	if (m_dockManager == nullptr)
+		return;
+	setMinimized(false);
+	m_switching = true;
+	m_expanded = true;
+	ads::CDockWidget* first = nullptr;
+	for (const PanelEntry& entry : std::as_const(m_entries))
+	{
+		if (entry.dock == nullptr)
+			continue;
+		placePanel(entry.dock);
+		entry.dock->toggleView(true);
+		if (first == nullptr)
+			first = entry.dock;
+	}
+	m_switching = false;
+	if (m_panelArea && first)
+		m_panelArea->setCurrentDockWidget(first);
+	addCollapseButtonToArea();
+	for (const PanelEntry& entry : std::as_const(m_entries))
+	{
+		if (entry.dock && entry.button)
+			entry.button->setChecked(!entry.dock->isClosed());
+	}
+	updateExpandButton();
+}
+
+void ScrimblePanelStrip::collapseToIcons()
+{
+	setMinimized(false);
+	m_expanded = false;
+	closePanels(nullptr);
+	for (const PanelEntry& entry : std::as_const(m_entries))
+	{
+		if (entry.dock && entry.button)
+			entry.button->setChecked(!entry.dock->isClosed());
+	}
+	updateExpandButton();
+}
+
+bool ScrimblePanelStrip::hasPanelOpenFromIcon() const
+{
+	if (m_expanded)
+		return false;
+	if (m_extraDock && !m_extraDock->isClosed())
+		return true;
+	return !openPanelName().isEmpty();
+}
+
+void ScrimblePanelStrip::hideForTab()
+{
+	m_hiddenByTab.clear();
+	m_expandedBeforeTab = m_expanded;
+	if (m_dockManager == nullptr)
+		return;
+	ads::CDockWidget* centre = m_dockManager->centralWidget(); // the pages: never hidden
+	const auto docks = m_dockManager->dockWidgetsMap();
+	for (ads::CDockWidget* dock : docks)
+	{
+		if (dock && dock != centre && !dock->isClosed())
+			m_hiddenByTab << QPointer<ads::CDockWidget>(dock);
+	}
+	m_switching = true;
+	for (const QPointer<ads::CDockWidget>& dock : std::as_const(m_hiddenByTab))
+	{
+		if (dock)
+			dock->toggleView(false);
+	}
+	m_switching = false;
+	m_expanded = false;
+	for (const PanelEntry& entry : std::as_const(m_entries))
+	{
+		if (entry.dock && entry.button)
+			entry.button->setChecked(false);
+	}
+	updateExpandButton();
+}
+
+void ScrimblePanelStrip::showAfterTab()
+{
+	m_switching = true;
+	m_expanded = m_expandedBeforeTab;
+	for (const QPointer<ads::CDockWidget>& dock : std::as_const(m_hiddenByTab))
+	{
+		if (dock)
+			dock->toggleView(true);
+	}
+	m_switching = false;
+	m_hiddenByTab.clear();
+	for (const PanelEntry& entry : std::as_const(m_entries))
+	{
+		if (entry.dock && entry.button)
+			entry.button->setChecked(!entry.dock->isClosed());
+	}
+	updateExpandButton();
+}
+
+void ScrimblePanelStrip::addCollapseButtonToArea()
+{
+	// InDesign: "the double arrow in the panel's title bar" collapses an expanded panel back to its icon.
+	if (!m_panelArea)
+		return;
+	ads::CDockAreaTitleBar* titleBar = m_panelArea->titleBar();
+	if (titleBar == nullptr)
+		return;
+	if (titleBar->findChild<QToolButton*>(QStringLiteral("ScrimbleCollapseToIcons")) == nullptr)
+	{
+		auto* button = new QToolButton(titleBar);
+		button->setObjectName(QStringLiteral("ScrimbleCollapseToIcons"));
+		button->setAutoRaise(true);
+		button->setIcon(ScrimbleCollapse::doubleArrowIcon(m_panelAreaAtBottom ? Qt::DownArrow : Qt::RightArrow));
+		button->setToolTip(tr("Collapse to Icons"));
+		connect(button, &QToolButton::clicked, this, [this]() { collapseToIcons(); });
+		// Just before the title bar's own buttons (tab list, undock, close), after the tabs.
+		int index = titleBar->indexOf(titleBar->button(ads::TitleBarButtonTabsMenu));
+		titleBar->insertWidget(index < 0 ? 1 : index, button);
+	}
+	titleBar->installEventFilter(this); // double tap: minimize the panel group
+}
+
+void ScrimblePanelStrip::watchTab(ads::CDockWidget* dock)
+{
+	if (dock && dock->tabWidget())
+		dock->tabWidget()->installEventFilter(this);
+}
+
+void ScrimblePanelStrip::toggleMinimized()
+{
+	if (!m_panelArea)
+		return;
+	if (!m_panelAreaAtBottom)
+	{
+		// Beside the page there is nothing to shrink to: the panel goes back to its icon, as tapping its tab does
+		// in InDesign.
+		collapseToIcons();
+		return;
+	}
+	setMinimized(!m_minimized);
+}
+
+void ScrimblePanelStrip::setMinimized(bool minimized)
+{
+	if (!m_panelArea || m_dockManager == nullptr)
+	{
+		m_minimized = false;
+		return;
+	}
+	if (minimized == m_minimized)
+		return;
+	m_minimized = minimized;
+	QList<int> sizes = m_dockManager->splitterSizes(m_panelArea);
+	int total = 0;
+	for (int size : std::as_const(sizes))
+		total += size;
+	if (minimized)
+	{
+		const int titleHeight = m_panelArea->titleBar() ? m_panelArea->titleBar()->sizeHint().height() : 30;
+		m_panelArea->setMaximumHeight(titleHeight + 2);
+		if (sizes.size() == 2 && total > 0)
+			m_dockManager->setSplitterSizes(m_panelArea, QList<int>{ total - titleHeight - 2, titleHeight + 2 });
+	}
+	else
+	{
+		m_panelArea->setMaximumHeight(QWIDGETSIZE_MAX);
+		if (m_panelAreaAtBottom && sizes.size() == 2 && total > 0)
+		{
+			const int panel = total * 2 / 5;
+			m_dockManager->setSplitterSizes(m_panelArea, QList<int>{ total - panel, panel });
+		}
+	}
 }
 
 QToolButton* ScrimblePanelStrip::addButton(const QIcon& icon)
@@ -237,6 +453,22 @@ void ScrimblePanelStrip::addPanel(ads::CDockWidget* dock, const QIcon& icon, con
 
 	QToolButton* button = entry.button;
 	connect(button, &QToolButton::clicked, this, [this, dock, button](bool checked) {
+		// SCRIMBLE 2026-12-25: with the panels expanded, an icon brings its panel to the front of the group.
+		if (m_expanded)
+		{
+			setMinimized(false);
+			if (dock->isClosed())
+			{
+				m_switching = true;
+				placePanel(dock);
+				dock->toggleView(true);
+				m_switching = false;
+			}
+			if (dock->dockAreaWidget())
+				dock->dockAreaWidget()->setCurrentDockWidget(dock);
+			button->setChecked(true);
+			return;
+		}
 		if (checked)
 			openPanel(dock);
 		else
@@ -252,9 +484,17 @@ void ScrimblePanelStrip::addPanel(ads::CDockWidget* dock, const QIcon& icon, con
 	// Opened or closed some other way (Window menu, the panel's own close button): follow it.
 	connect(dock, &ads::CDockWidget::viewToggled, this, [this, dock, button](bool open) {
 		button->setChecked(open);
-		if (open && !m_switching)
+		// if (open && !m_switching)   (until 2026-12-25)
+		if (open && !m_switching && !m_expanded) // SCRIMBLE 2026-12-25: expanded, they are open together
 			closePanels(dock); // one panel at a time
+		// SCRIMBLE 2026-12-25: the last panel of the expanded group closed by hand: the strip is collapsed again.
+		if (!open && !m_switching && m_expanded && openPanelName().isEmpty())
+		{
+			m_expanded = false;
+			updateExpandButton();
+		}
 	});
+	watchTab(dock); // SCRIMBLE 2026-12-25: double tap on the tab minimizes the panel group
 }
 
 void ScrimblePanelStrip::addCommand(QAction* action, const QIcon& icon, const char* tip)
@@ -413,6 +653,9 @@ void ScrimblePanelStrip::placePanel(ads::CDockWidget* dock)
 		return;
 	}
 	// First panel, or the window turned: make the panel area on the right side or along the bottom.
+	if (m_panelArea) // SCRIMBLE 2026-12-25: a minimized area keeps no size limit when it is left behind
+		m_panelArea->setMaximumHeight(QWIDGETSIZE_MAX);
+	m_minimized = false;
 	m_panelArea = m_dockManager->addDockWidget(bottom ? ads::BottomDockWidgetArea : ads::RightDockWidgetArea, dock);
 	m_panelAreaAtBottom = bottom;
 	if (m_panelArea)
@@ -429,12 +672,14 @@ void ScrimblePanelStrip::openPanel(ads::CDockWidget* dock)
 {
 	if (dock == nullptr)
 		return;
+	setMinimized(false); // SCRIMBLE 2026-12-25
 	m_switching = true;
 	closePanels(dock);
 	placePanel(dock);
 	dock->toggleView(true);
 	dock->raise();
 	m_switching = false;
+	addCollapseButtonToArea(); // SCRIMBLE 2026-12-25
 	for (const PanelEntry& entry : std::as_const(m_entries))
 	{
 		if (entry.dock && entry.button)
@@ -444,6 +689,43 @@ void ScrimblePanelStrip::openPanel(ads::CDockWidget* dock)
 
 bool ScrimblePanelStrip::eventFilter(QObject* watched, QEvent* event)
 {
+	// SCRIMBLE 2026-12-25: a double tap on a panel tab or on the panel group's title bar minimizes the group, as
+	// a double click does in InDesign. The docking library would float the panel off instead (not wanted on a
+	// phone), so its double click is kept from it. A finger's two taps are counted here too, in case the second
+	// one does not arrive as a double click.
+	if (watched != m_ScMW && (event->type() == QEvent::MouseButtonDblClick || event->type() == QEvent::MouseButtonPress))
+	{
+		const bool isTab = qobject_cast<ads::CDockWidgetTab*>(watched) != nullptr;
+		const bool isTitle = qobject_cast<ads::CDockAreaTitleBar*>(watched) != nullptr;
+		if (isTab || isTitle)
+		{
+			auto* mouse = static_cast<QMouseEvent*>(event);
+			if (mouse->button() == Qt::LeftButton)
+			{
+				const qint64 now = QDateTime::currentMSecsSinceEpoch();
+				const int interval = QGuiApplication::styleHints()->mouseDoubleClickInterval();
+				bool isDouble = event->type() == QEvent::MouseButtonDblClick;
+				if (!isDouble)
+				{
+					isDouble = (m_lastTapTarget == watched) && (now - m_lastTapTime <= interval);
+					m_lastTapTarget = watched;
+					m_lastTapTime = now;
+				}
+				if (isDouble)
+				{
+					m_lastTapTarget = nullptr;
+					if (now - m_lastMinimizeTime > interval) // one action for the two forms of the same double tap
+					{
+						m_lastMinimizeTime = now;
+						QTimer::singleShot(0, this, [this]() { toggleMinimized(); });
+					}
+					if (event->type() == QEvent::MouseButtonDblClick)
+						return true;
+				}
+			}
+		}
+	}
+
 	// The window turned: move the open panel between the side and the bottom.
 	if (watched == m_ScMW && event->type() == QEvent::Resize && m_panelArea && m_panelAreaAtBottom != wantBottomSheet())
 	{
@@ -451,8 +733,15 @@ bool ScrimblePanelStrip::eventFilter(QObject* watched, QEvent* event)
 		{
 			if (entry.dock && !entry.dock->isClosed())
 			{
+				m_panelArea->setMaximumHeight(QWIDGETSIZE_MAX); // SCRIMBLE 2026-12-25: no minimized limit left behind
+				m_minimized = false;
 				m_panelArea = nullptr;
-				openPanel(entry.dock);
+				// openPanel(entry.dock);   (until 2026-12-25)
+				// SCRIMBLE 2026-12-25: an expanded group moves whole.
+				if (m_expanded)
+					expandPanels();
+				else
+					openPanel(entry.dock);
 				break;
 			}
 		}
@@ -470,6 +759,7 @@ void ScrimblePanelStrip::changeEvent(QEvent* e)
 void ScrimblePanelStrip::languageChange()
 {
 	setWindowTitle(tr("Panels"));
+	updateExpandButton(); // SCRIMBLE 2026-12-25
 	for (const PanelEntry& entry : std::as_const(m_entries))
 	{
 		if (entry.button)
