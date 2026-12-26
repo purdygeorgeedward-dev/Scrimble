@@ -65,7 +65,7 @@ Asked (owner, 7:59 AM MST, main chat): "Clearing the data never did anything. Go
   the old Scrimble first.
 - Next: owner's phone result. Then add changes back from f79378e in original order, small batches, a build each.
 
-### 10:22 AM - 10:45 AM: build 13 shows a blank white screen; scaling prompt added (batch 1)
+### 10:22 AM - 10:27 AM: build 13 shows a blank white screen; scaling prompt added (batch 1)
 
 Asked (owner, main chat): 10:22 AM MST "This version just loads a blank white screen." 10:23 AM MST "Try adding the scaling prompt."
 
