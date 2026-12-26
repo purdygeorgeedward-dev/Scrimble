@@ -25,13 +25,13 @@ struct ApplicationPrefs;
 // Batch 3 has three parts; each can be turned off on its own so a test build has only some of them.
 // 1 = on (normal), 0 = off. Test branches restart-test-* change these lines only.
 #ifndef SCRIMBLE_SKIP_SETUP_SCREENS
-#define SCRIMBLE_SKIP_SETUP_SCREENS 1   // no first start wizard, no New Document dialog, page made at start, phone defaults
+#define SCRIMBLE_SKIP_SETUP_SCREENS 0   // no first start wizard, no New Document dialog, page made at start, phone defaults
 #endif
 #ifndef SCRIMBLE_NAME_TRANSLATOR
 #define SCRIMBLE_NAME_TRANSLATOR 1      // Scribus -> Scrimble in the interface's text
 #endif
 #ifndef SCRIMBLE_PHONE_SPLASH
-#define SCRIMBLE_PHONE_SPLASH 1         // the close-up banner splash, full screen
+#define SCRIMBLE_PHONE_SPLASH 0         // the close-up banner splash, full screen
 #endif
 
 namespace ScrimblePhone
