@@ -422,7 +422,7 @@ if(ANDROID)
 	# SCRIMBLE 2026-12-23: the version Android shows. The code must go up with every released build.
 	# set_property(TARGET ${EXE_NAME}_app PROPERTY QT_ANDROID_VERSION_NAME "0.1.0-alpha.2")
 	# set_property(TARGET ${EXE_NAME}_app PROPERTY QT_ANDROID_VERSION_NAME "0.1.0-alpha.3") # 2026-12-24
-	set_property(TARGET ${EXE_NAME}_app PROPERTY QT_ANDROID_VERSION_NAME "0.1.0-alpha.4") # 2026-12-24
+	set_property(TARGET ${EXE_NAME}_app PROPERTY QT_ANDROID_VERSION_NAME "0.1.0-alpha.5") # 2026-12-25
 	if (NOT SCRIMBLE_VERSION_CODE)
 		set(SCRIMBLE_VERSION_CODE 1) # the workflow passes its run number
 	endif()
