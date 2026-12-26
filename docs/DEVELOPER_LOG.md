@@ -352,3 +352,16 @@ the items we removed was responsible?" (The scale box thread is writing the full
 - Pushed: android-restart 016ee71 (switches, all on); restart-test-none e40b301, restart-test-setup c1c805c,
   restart-test-name 45e796d, restart-test-splash c95b642. GitHub keeps build caches per branch, so a first build on a test
   branch rebuilds the libraries (about 35 minutes) and makes its own signing key (uninstall between test builds).
+
+### 12:14 PM - 12:15 PM: start-up screens restored on android-restart (not built)
+
+- Owner, 12:14 PM MST: "Restore the startup screen."
+- scribus/ui/scrimblephone.h: SCRIMBLE_SKIP_SETUP_SCREENS set to 0 on android-restart (the line with 1 kept as a comment).
+  So on the phone: Scribus's first start wizard on a fresh install and the New Document dialog at start are back, and
+  ScrimblePhone's phone defaults (US English, light theme, inches, US Letter) are no longer applied (they belong to the
+  same switch). newDocFromDefaults() stays in the code, unused.
+- Kept on: name translator, close-up splash, scale box (metal), red S icon, plugin fix, one signing key, version and
+  download names, launcher label.
+- android-restart is now the same as restart-test-name plus the splash (setup off, name on, splash on).
+- Note: the New Document dialog may be bigger than the screen, as on Dec 21 (no dialog fitter on this branch); at 75 % it
+  may fit. Not built.

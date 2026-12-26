@@ -47,3 +47,4 @@ Dated record of every push for the Scribus Android port. Times are Mountain Time
 - 12:11 PM MST, android-restart (docs only, [skip ci], starts no build): owner: "We had no scaling at all when it started crashing." Scale lead dropped; dev log updated.
 - 12:11 PM MST, android-restart (docs only, [skip ci], starts no build): owner: "I already tried 100%" / "And other sizes. Rule out those." Recorded.
 - 12:13 PM MST, android-restart ([skip ci], starts no build): batch 3 split into three switches in scribus/ui/scrimblephone.h (all on here, no change in behaviour); test branches restart-test-none/-setup/-name/-splash each change only the switches. Not built.
+- 12:15 PM MST, android-restart ([skip ci], starts no build): owner: "Restore the startup screen." SCRIMBLE_SKIP_SETUP_SCREENS 0 (first start wizard and New Document dialog back; phone defaults off). Name, splash, scale box, icon, plugin fix kept. Not built.
