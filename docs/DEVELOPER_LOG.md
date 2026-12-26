@@ -575,3 +575,7 @@ Not confirmed yet which build is on the phone.
 Debuggerd stacks from the emulator show only the translator (x86_64 frames), so a crash there would not be readable;
 the crash report in 3c0378a runs inside the app and would be. Next, on the owner's word: build with 3c0378a, then the
 phone's report (and the emulator can run that build too).
+
+### December 25, 2026, 5:00 PM MST: alpha.5 build
+
+George requested builds of AEPro, ITM and Krimble, followed by Scrimble. Those three builds completed. Scrimble alpha.5 is now building from `1b57171e8795b5ac0bc2a67a3a6deeaa7e304734`, CI run 12 ([51867798660](https://github.com/purdygeorgeedward-dev/Scrimble/actions/runs/51867798660)). This includes Claude's on-device crash log and the current cumulative Android port. Version name and output filename incremented; the existing cached debug key and all app artwork retained. No public release yet.
