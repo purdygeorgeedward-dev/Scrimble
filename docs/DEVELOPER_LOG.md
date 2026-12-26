@@ -52,3 +52,15 @@ Not done: no build started on this branch. Waiting for the owner.
 Asked (owner, 7:59 AM MST, main chat): "Clearing the data never did anything. Go back to the first revision and build it again."
 - So the old build 8 APK test was skipped.
 - 8:00 AM MST: build 13 started by hand (workflow_dispatch on android-restart, Actions run 51964905199, at 9a0d91e = 3810095 code plus docs).
+
+### 8:33 AM - 8:40 AM: build 13 passed
+
+- Actions run 51964905199 (build 13) SUCCESS at 8:33 AM MST from 9a0d91e (3810095 code). All steps passed.
+- APK: scrimble-arm64-debug-run13.apk, artifact scribus-android-apk (id 17919169077, 113,662,683 bytes zipped), expires
+  2027-01-09. Logs artifact 17919463040, apk.log artifact 17920086198.
+- Release target branch release-restart.1 pushed at 9a0d91e. Release details: docs/releases/restart.1.md. Creating the release
+  is the owner's (session gets 403); tag v0.0.1-restart.1.
+- Not checked: the APK was not opened (artifact downloads are blocked from the session); not run on a phone.
+- Launcher name and package are still Scribus's at this commit (scribus_app, org.qtproject.example.scribus_app). Uninstall
+  the old Scrimble first.
+- Next: owner's phone result. Then add changes back from f79378e in original order, small batches, a build each.
