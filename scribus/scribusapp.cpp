@@ -145,7 +145,10 @@ ScribusQApp::ScribusQApp( int & argc, char ** argv ) : QApplication(argc, argv)
 	// RESTART 2026-12-26 (from android-port e1aeb7c): the app's name in Qt's own dialogs; Scribus -> Scrimble in every
 	// translated string. (applicationName is left alone: it names the settings and data folders.)
 	setApplicationDisplayName(QStringLiteral("Scrimble"));
+	// installTranslator(new ScrimbleNameTranslator(this));   (switchable since 2026-12-26)
+#if SCRIMBLE_NAME_TRANSLATOR
 	installTranslator(new ScrimbleNameTranslator(this));
+#endif
 	initDLMgr();
 }
 
@@ -175,7 +178,8 @@ void ScribusQApp::parseCommandLine()
 	m_showSplash = !neverSplashExists();
 	// RESTART 2026-12-26 (from android-port ef028ab): phones always show the owner's banner, fitted to the screen
 	// (ScribusCore::initPhoneSplash). A .neversplash file left behind is ignored there.
-	if (ScrimblePhone::isPhone())
+	// if (ScrimblePhone::isPhone())   (switchable since 2026-12-26)
+	if (ScrimblePhone::phoneSplash())
 		m_showSplash = true;
 	QString arg;
 	bool usage = false;

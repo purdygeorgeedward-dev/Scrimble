@@ -46,3 +46,4 @@ Dated record of every push for the Scribus Android port. Times are Mountain Time
 - 12:10 PM MST, android-restart (docs only, [skip ci], starts no build): owner: "It has nothing to do with File. It's just a crash as soon as it's touched." Dev log: leads and research. No code changed.
 - 12:11 PM MST, android-restart (docs only, [skip ci], starts no build): owner: "We had no scaling at all when it started crashing." Scale lead dropped; dev log updated.
 - 12:11 PM MST, android-restart (docs only, [skip ci], starts no build): owner: "I already tried 100%" / "And other sizes. Rule out those." Recorded.
+- 12:13 PM MST, android-restart ([skip ci], starts no build): batch 3 split into three switches in scribus/ui/scrimblephone.h (all on here, no change in behaviour); test branches restart-test-none/-setup/-name/-splash each change only the switches. Not built.

@@ -21,8 +21,25 @@ for which a new license (GPL+exception) is in place.
 
 struct ApplicationPrefs;
 
+// RESTART 2026-12-26: switches for finding the touch crash (owner: "It's just a crash as soon as it's touched.").
+// Batch 3 has three parts; each can be turned off on its own so a test build has only some of them.
+// 1 = on (normal), 0 = off. Test branches restart-test-* change these lines only.
+#ifndef SCRIMBLE_SKIP_SETUP_SCREENS
+#define SCRIMBLE_SKIP_SETUP_SCREENS 1   // no first start wizard, no New Document dialog, page made at start, phone defaults
+#endif
+#ifndef SCRIMBLE_NAME_TRANSLATOR
+#define SCRIMBLE_NAME_TRANSLATOR 1      // Scribus -> Scrimble in the interface's text
+#endif
+#ifndef SCRIMBLE_PHONE_SPLASH
+#define SCRIMBLE_PHONE_SPLASH 1         // the close-up banner splash, full screen
+#endif
+
 namespace ScrimblePhone
 {
+	/// Phones with SCRIMBLE_SKIP_SETUP_SCREENS on: skip the set-up screens and make a page at start.
+	inline bool skipSetupScreens();
+	/// Phones with SCRIMBLE_PHONE_SPLASH on: the close-up banner splash.
+	inline bool phoneSplash();
 	/// True on Android. On a desktop, SCRIMBLE_PHONE=1 makes it true for checking.
 	SCRIBUS_API bool isPhone();
 	/// Phones: US English, light theme, inches, US Letter, no first start wizard and no start-up dialog.
@@ -31,6 +48,9 @@ namespace ScrimblePhone
 	/// Phones: called right after the saved preferences are read. The set-up screens stay off on every start;
 	/// the rest of the phone defaults are put over values an older build saved, once per install.
 	SCRIBUS_API void applyPhoneStartupPrefs(ApplicationPrefs& prefs);
+
+	inline bool skipSetupScreens() { return SCRIMBLE_SKIP_SETUP_SCREENS && isPhone(); }
+	inline bool phoneSplash() { return SCRIMBLE_PHONE_SPLASH && isPhone(); }
 }
 
 #endif

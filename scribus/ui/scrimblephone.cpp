@@ -77,7 +77,8 @@ bool isPhone()
 
 void applyPhoneDefaults(ApplicationPrefs& prefs)
 {
-	if (!isPhone())
+	// if (!isPhone())   (switchable since 2026-12-26)
+	if (!skipSetupScreens())
 		return;
 	setPhoneDocumentDefaults(prefs);
 	setNoSetupScreens(prefs);
@@ -85,7 +86,8 @@ void applyPhoneDefaults(ApplicationPrefs& prefs)
 
 void applyPhoneStartupPrefs(ApplicationPrefs& prefs)
 {
-	if (!isPhone())
+	// if (!isPhone())   (switchable since 2026-12-26)
+	if (!skipSetupScreens())
 		return;
 	setNoSetupScreens(prefs);
 	PrefsFile* prefsFile = PrefsManager::instance().prefsFile;

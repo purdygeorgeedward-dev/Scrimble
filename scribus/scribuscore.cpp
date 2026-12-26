@@ -135,7 +135,8 @@ int ScribusCore::startGUI(bool showSplash, bool showFontInfo, bool showProfileIn
 	// RESTART 2026-12-26 (from android-port e01c3ba): no first start wizard on phones; Scrimble's phone defaults are used instead
 	// (ScrimblePhone::applyPhoneDefaults, US English, light theme, inches, US Letter).
 	// if (usingGUI() && m_Files.isEmpty() && FirstStartWizard::isFirstRun(m_prefsManager.appPrefs))
-	if (usingGUI() && m_Files.isEmpty() && !ScrimblePhone::isPhone() && FirstStartWizard::isFirstRun(m_prefsManager.appPrefs))
+	// (switchable since 2026-12-26: was !ScrimblePhone::isPhone())
+	if (usingGUI() && m_Files.isEmpty() && !ScrimblePhone::skipSetupScreens() && FirstStartWizard::isFirstRun(m_prefsManager.appPrefs))
 	{
 		const bool splashWasVisible = splashShowing();
 		if (splashWasVisible)
@@ -194,14 +195,16 @@ int ScribusCore::startGUI(bool showSplash, bool showFontInfo, bool showProfileIn
 			{
 				// RESTART 2026-12-26 (from android-port e01c3ba): phones skip the start-up dialog and open a new page.
 				// if (PrefsManager::instance().appPrefs.uiPrefs.showStartupDialog)
-				if (ScrimblePhone::isPhone())
+				// if (ScrimblePhone::isPhone())   (switchable since 2026-12-26)
+				if (ScrimblePhone::skipSetupScreens())
 					scribus->newDocFromDefaults();
 				else if (PrefsManager::instance().appPrefs.uiPrefs.showStartupDialog)
 					scribus->startUpDialog();
 			}
 		}
 		// RESTART 2026-12-26 (from android-port e01c3ba): phones skip the start-up dialog and open straight to a new page.
-		else if (ScrimblePhone::isPhone() && usingGUI())
+		// else if (ScrimblePhone::isPhone() && usingGUI())   (switchable since 2026-12-26)
+		else if (ScrimblePhone::skipSetupScreens() && usingGUI())
 		{
 			scribus->newDocFromDefaults();
 		}
@@ -316,7 +319,8 @@ int ScribusCore::initCoreServices(bool showSplash, bool showProfileInfo)
 
 	// if (m_SplashScreen && (stylePalette == "dark" || stylePalette == "light"))
 	// RESTART 2026-12-26 (from android-port ef028ab): not on phones, where the splash is the owner's banner on black in either theme.
-	if (m_SplashScreen && !ScrimblePhone::isPhone() && (stylePalette == "dark" || stylePalette == "light"))
+	// (switchable since 2026-12-26: was !ScrimblePhone::isPhone())
+	if (m_SplashScreen && !ScrimblePhone::phoneSplash() && (stylePalette == "dark" || stylePalette == "light"))
 		m_SplashScreen->setPixmap(scaledSplashPixmap());
 #endif
 
@@ -372,7 +376,8 @@ void ScribusCore::initSplash(bool showSplash)
 		return;
 
 	// RESTART 2026-12-26 (from android-port ef028ab): owner, Dec 26: "make sure the splash is the Scrimble splash".
-	if (ScrimblePhone::isPhone())
+	// if (ScrimblePhone::isPhone())   (switchable since 2026-12-26)
+	if (ScrimblePhone::phoneSplash())
 	{
 		initPhoneSplash();
 		return;

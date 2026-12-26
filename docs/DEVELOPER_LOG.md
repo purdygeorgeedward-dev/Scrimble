@@ -329,3 +329,23 @@ the items we removed was responsible?" (The scale box thread is writing the full
   next step; asked him whether to add it and build.
 - Owner, 12:11 PM MST: "I already tried 100%" / "And other sizes. Rule out those." Scale fully ruled out (100 % and other
   sizes crash on touch too).
+
+### 12:12 PM - 12:13 PM: batch 3 split into three switches and four test branches (not built)
+
+- The scale box thread's finding (from android-port's notes): no crash was reported for build 8; the first crash reports
+  came after builds 9-10, which brought the Dec 22 work. Its three pieces are batch 3 here: set-up screens removed with a
+  page made at start, the Scribus -> Scrimble name translator, the full-screen phone splash. It asked the owner to test
+  build 14 (scale box, no batch 3).
+- To add batch 3 back one part at a time without rewriting code, scribus/ui/scrimblephone.h has three switches
+  (1 = on, the normal value on android-restart, so android-restart behaves as before):
+  SCRIMBLE_SKIP_SETUP_SCREENS (wizard, New Document dialog, page at start, phone defaults: ScrimblePhone::skipSetupScreens()),
+  SCRIMBLE_NAME_TRANSLATOR (scribusapp.cpp installs the translator only when on),
+  SCRIMBLE_PHONE_SPLASH (ScrimblePhone::phoneSplash(): banner splash, forced splash, pixmap swap skip).
+  The old isPhone() lines are kept as comments. Header checked with g++ (desktop); the rest not compiled here.
+- Test branches, each one commit on top of android-restart that changes only those three lines:
+  restart-test-none (all off), restart-test-setup (only set-up removal), restart-test-name (only the name translator),
+  restart-test-splash (only the splash). Each also has today's other pushes (plugin fix, one signing key, version and
+  download names, launcher label, metal scale box).
+- Note: with the set-up removal off, Scribus's New Document dialog opens at start, as in build 7 (too big, no Back cancel:
+  the dialog fitter f79378e is not on this branch). At 75 % it may fit; not known.
+- Not built. Which branch to build waits for the owner's build 14 result.
