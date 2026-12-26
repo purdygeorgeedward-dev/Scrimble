@@ -1,0 +1,48 @@
+# Scrimble developer log (android-restart branch)
+
+Detailed, dated notes for every step on the restart branch. Times are Mountain Time (El Paso, MST).
+The full history before the restart is on branch android-port (docs/DEVELOPER_LOG.md, docs/PUSH_LOG.md, docs/DEVELOPER_HANDOFF.md).
+
+## 2026-12-26
+
+### 4:58 AM - 5:05 AM: restart from the plain Android port
+
+Asked (owner, 4:54-4:57 AM MST, main chat):
+"I should not have let you build so much at once. Now tracing the cause if the crash is impossible. We should scrap it and start overn"
+"Yes. Somewhere along the way the crashes began. We can't find it now."
+"I don't know. Probably pretty far back"
+"Retrace your steps."
+
+Plan: a new branch from the plain Scribus Android port; android-port kept untouched as the record; the later changes added
+back in small batches in their original order, a build and a phone test after each, so the batch that brings the crashes
+back is found.
+
+Done:
+- Branch android-restart made at 3810095 ("Android port: make the APK after the data files are in place; debug-sign it").
+- Read fresh from the repo (git log of android-port, its docs/PUSH_LOG.md and docs/DEVELOPER_LOG.md, GitHub Actions runs).
+
+Why 3810095:
+- Builds 1-6 (Dec 11-12) failed. Build 7 (Actions run 50889704822, 3810095, Dec 21 1:42 PM MST) was the first APK.
+- 3810095 is plain Scribus for Android: the Dec 11 InDesign-style layout was switched off and commented out at 1c5c65b.
+- The next code commit, f79378e (AndroidDialogFitter, Dec 21 2:50 PM MST), is the first Scrimble change.
+- Phone test of build 7 (Dec 21, 2:50 PM MST): started; New Document dialog bigger than the screen and modal, OK/Cancel off
+  screen, nothing else responded. No crash reported. So build 7 can show whether the app starts, but little else.
+
+What is known about where the crashes began (from android-port's notes):
+- Build 8 (run 50913047145, f1a5b52, Dec 21): owner, Dec 22: "The test APK is still unusable." No crash named.
+- Build 9 (run 51401771481, aafc50b, Dec 23) and build 10 (run 51596334772, ef028ab, Dec 24): never confirmed on a phone by
+  build number. Dec 24, 2:55 PM MST: "It's still very crashy." with screenshots from build 10 or earlier (build not confirmed).
+- Build 11 (run 51733575976, 8472e25, 0.1.0-alpha.4): "It crashes every time I touch it." / "If I touch File it crashes."
+- Build 12 (run 51867798660, 1b57171, 0.1.0-alpha.5): "Crash on boot", after the main window shows.
+- So the crashes are in build 10 or earlier, possibly build 9 or 8.
+
+APKs still on GitHub (Actions artifacts, need a GitHub login to download):
+- Build 7: artifact 17476579335 (scribus-android-apk), expires 2027-01-04.
+- Build 8: artifact 17488838225 (scribus-android-apk), expires 2027-01-04.
+- Build 9: artifact 17692937698 (scrimble-android-apk), expires 2027-01-06.
+- Build 10: artifact 17772708599 (scrimble-android-apk), expires 2027-01-07.
+- Build 11: artifact 17851440780, expires 2027-01-08. Build 12: artifact 17880794691, expires 2027-01-09.
+- Signing: build 7 used a different debug key from builds 8 onward (8c3bdc3), and Android refuses older versions over
+  newer ones, so the installed Scrimble has to be uninstalled before each older APK.
+
+Not done: no build started on this branch. Waiting for the owner.
