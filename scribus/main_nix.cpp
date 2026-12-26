@@ -41,6 +41,7 @@ for which a new license (GPL+exception) is in place.
 #include "scconfig.h"
 #include "scpaths.h"  // ANDROID PORT 2026-12-11
 #include "ui/scrimbleuiscale.h" // RESTART 2026-12-26
+#include "ui/scrimblecrashlog.h" // RESTART 2026-12-26
 
 int mainApp(int argc, char **argv);
 void initCrashHandler();
@@ -94,15 +95,25 @@ int mainApp(int argc, char **argv)
 	ScrimbleUiScale::apply();
 	ScribusQApp app(argc, argv);
 	initCrashHandler();
+	// RESTART 2026-12-26 (owner: "Yes" to a start-up log and crash report): on phones every start-up step, message and touch
+	// goes to a log file at once, a crash adds where it crashed, and the next start shows the last run's log.
+	ScrimbleCrashLog::install();
 	app.parseCommandLine();
 
 #ifdef Q_OS_ANDROID
 	// ANDROID PORT 2026-12-11: unpack Scribus's data files and point fontconfig at Android's fonts before FcInit().
+	ScrimbleCrashLog::note(QStringLiteral("data files: copy from the APK starts (first start after an install)"));
 	ScPaths::instance();
+	ScrimbleCrashLog::note(QStringLiteral("data files: ready"));
 #endif
 	FcInit();
+	ScrimbleCrashLog::note(QStringLiteral("fontconfig: FcInit done"));
+	// RESTART 2026-12-26: the last run's log, once fonts are set up and before anything else is shown.
+	ScrimbleCrashLog::showLastRun();
 
+	ScrimbleCrashLog::note(QStringLiteral("app.init starts"));
 	int appRetVal = app.init();
+	ScrimbleCrashLog::note(QStringLiteral("app.init done, event loop starts"));
 	if (appRetVal == EXIT_FAILURE)
 		return(EXIT_FAILURE);
 	if (app.useGUI)

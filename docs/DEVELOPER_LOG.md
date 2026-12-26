@@ -390,3 +390,27 @@ the items we removed was responsible?" (The scale box thread is writing the full
   written straight to a file in the app's own folder (as android-port 814ff2a made possible), plus the crash report
   (android-port 3c0378a); at the next start the log of the last run is shown with Copy. That covers both the white screen
   (shows the last step reached) and the touch crash (shows where it crashed).
+
+### 3:08 PM - 3:11 PM: start-up log and crash report (batch 5), build 17
+
+Asked (owner, 3:08 PM MST, main chat): "Yes" to "Should it add the log and crash report, then build?"
+- New scribus/ui/scrimblecrashlog.h/.cpp, based on android-port's (3c0378a, 814ff2a), phones only:
+  - install() (main_nix.cpp, right after Scribus's crash handler): keeps the last run's scrimble_log.txt (renamed
+    scrimble_log.previous.txt) and starts a new one in the app's own files folder (ScrimbleUiScale::writableFolder()).
+    Every line is written at once with write(), no buffer, so the file shows how far a run got even if it hangs (white
+    screen) or is killed. Up to 4000 lines.
+  - What goes in: start-up steps (STEP lines: data copy, FcInit, app.init, scale box, first start wizard, core services,
+    every splash status message Scribus sets, main window built/shown/set up, New Document dialog, start-up finished),
+    every Qt/Scribus message (qDebug/qWarning..., minus "OpenType support missing"), and every touch/press/release with
+    position and the window class that got it (application event filter, window objects only).
+  - Crash: SIGSEGV/SIGBUS/SIGFPE/SIGILL/SIGABRT write "=== CRASH ..." with the failing address, the program counter and
+    caller (arm64 registers) and an unwound call list (library + offset + function where known), then Scribus's own crash
+    handler runs as before.
+  - showLastRun() (main_nix.cpp, after FcInit, before anything else is shown): if a last-run log exists, a full-screen box
+    with the log, Copy and Close, large high-contrast text. It shows at every start while this diagnostic build is in use.
+- scribus/CMakeLists_Sources.txt: the new file. scribus/CMakeLists.txt: version name 0.0.1-restart.5.
+- Compile check: scrimblecrashlog.cpp compiles with no errors or warnings against Ubuntu's Qt 6.4.2 headers (desktop,
+  syntax only; qt6-base-dev installed in this session for the check). main_nix.cpp and scribuscore.cpp not compiled here.
+- Start-up screens stay on (as in build 16), name translator, splash, scale box, icon, plugin fix kept.
+- How to use: install build 17 over build 16, open it until it stops (white screen or crash), close it, open it again:
+  the box shows the last run's log; Copy, paste it into the chat.

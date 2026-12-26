@@ -425,7 +425,7 @@ if(ANDROID)
 	set_property(TARGET ${EXE_NAME}_app PROPERTY QT_ANDROID_APP_NAME "Scrimble")
 	# RESTART 2026-12-26: the version Android shows in Settings > Apps > Scrimble, so each phone test names its build.
 	# The version code is the workflow's build number and goes up with every build.
-	set_property(TARGET ${EXE_NAME}_app PROPERTY QT_ANDROID_VERSION_NAME "0.0.1-restart.4")
+	set_property(TARGET ${EXE_NAME}_app PROPERTY QT_ANDROID_VERSION_NAME "0.0.1-restart.5")
 	if (NOT SCRIMBLE_VERSION_CODE)
 		set(SCRIMBLE_VERSION_CODE 1) # the workflow passes its run number
 	endif()

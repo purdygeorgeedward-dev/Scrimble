@@ -58,6 +58,7 @@ for which a new license (GPL+exception) is in place.
 #include "ui/splash.h"
 #include "ui/factories/scribusproxystyle.h"
 #include "ui/scrimblephone.h" // RESTART 2026-12-26
+#include "ui/scrimblecrashlog.h" // RESTART 2026-12-26
 #include "ui/scrimbleuiscale.h" // RESTART 2026-12-26
 #include "undomanager.h"
 #include "util_debug.h"
@@ -147,9 +148,11 @@ int ScribusCore::startGUI(bool showSplash, bool showFontInfo, bool showProfileIn
 		// The wizard edits a working copy, so Skip needs no special handling: only a
 		// Finish commits. Recording that setup ran happens either way.
 		ApplicationPrefs prefsData(m_prefsManager.appPrefs);
+		ScrimbleCrashLog::note(QStringLiteral("first start wizard: about to show")); // RESTART 2026-12-26 start-up log
 		FirstStartWizard fsw(&prefsData, nullptr);
 		if (fsw.exec() == QDialog::Accepted)
 			m_prefsManager.setNewPrefs(prefsData);
+		ScrimbleCrashLog::note(QStringLiteral("first start wizard: closed")); // RESTART 2026-12-26 start-up log
 
 		m_prefsManager.appPrefs.uiPrefs.showFirstStartWizard = false;
 		m_prefsManager.savePrefs();
@@ -165,20 +168,25 @@ int ScribusCore::startGUI(bool showSplash, bool showFontInfo, bool showProfileIn
 			this->showSplash(true);
 	}
 
+	ScrimbleCrashLog::note(QStringLiteral("core services start")); // RESTART 2026-12-26 start-up log
 	retVal = initCoreServices(showSplash, showProfileInfo);
 	if (retVal == EXIT_FAILURE)
 		return EXIT_FAILURE;
 
+	ScrimbleCrashLog::note(QStringLiteral("main window: building")); // RESTART 2026-12-26 start-up log
 	retVal = scribus->initScMW(true);
 	if (retVal == EXIT_FAILURE)
 		return EXIT_FAILURE;
 
+	ScrimbleCrashLog::note(QStringLiteral("main window: built, closing splash")); // RESTART 2026-12-26 start-up log
 	closeSplash();
 	m_scribusInitialized = true;
 	connect(ScQApp, SIGNAL(lastWindowClosed()), ScQApp, SLOT(quit()));
 
 	scribus->show();
+	ScrimbleCrashLog::note(QStringLiteral("main window: shown")); // RESTART 2026-12-26 start-up log
 	scribus->setupMainWindow();
+	ScrimbleCrashLog::note(QStringLiteral("main window: set up")); // RESTART 2026-12-26 start-up log
 
 	QStringList recoverFiles = scribus->findRecoverableFile();
 	int subsRet = scribus->ShowSubs();
@@ -211,7 +219,11 @@ int ScribusCore::startGUI(bool showSplash, bool showFontInfo, bool showProfileIn
 		else
 		{
 			if (PrefsManager::instance().appPrefs.uiPrefs.showStartupDialog && usingGUI())
+			{
+				ScrimbleCrashLog::note(QStringLiteral("New Document dialog at start: about to show")); // RESTART 2026-12-26 start-up log
 				scribus->startUpDialog();
+				ScrimbleCrashLog::note(QStringLiteral("New Document dialog at start: closed")); // RESTART 2026-12-26 start-up log
+			}
 			else
 				scribus->setFocus();
 		}
@@ -221,6 +233,7 @@ int ScribusCore::startGUI(bool showSplash, bool showFontInfo, bool showProfileIn
 		scribus->slotRaiseOnlineHelp();
 	}
 
+	ScrimbleCrashLog::note(QStringLiteral("start-up finished")); // RESTART 2026-12-26 start-up log
 	return EXIT_SUCCESS;
 }
 
@@ -370,8 +383,10 @@ void ScribusCore::initSplash(bool showSplash)
 	m_SplashScreen = nullptr;
 	// RESTART 2026-12-26 (owner: "Try adding the scaling prompt."; from android-port 9632f24): phones first ask for the
 	// interface scale (until told not to), before any window is shown.
+	ScrimbleCrashLog::note(QStringLiteral("scale box: about to show")); // RESTART 2026-12-26 start-up log
 	if (usingGUI())
 		ScrimbleUiScale::askAtStart();
+	ScrimbleCrashLog::note(QStringLiteral("scale box: closed")); // RESTART 2026-12-26 start-up log
 	if (!showSplash)
 		return;
 
@@ -420,6 +435,7 @@ void ScribusCore::initPhoneSplash()
 
 void ScribusCore::setSplashStatus(const QString& newText)
 {
+	ScrimbleCrashLog::note(QStringLiteral("status: ") + newText); // RESTART 2026-12-26 start-up log
 	if (m_SplashScreen != nullptr)
 		m_SplashScreen->setStatus( newText );
 }
