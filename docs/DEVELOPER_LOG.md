@@ -579,3 +579,7 @@ phone's report (and the emulator can run that build too).
 ### December 25, 2026, 5:00 PM MST: alpha.5 build
 
 George requested builds of AEPro, ITM and Krimble, followed by Scrimble. Those three builds completed. Scrimble alpha.5 is now building from `1b57171e8795b5ac0bc2a67a3a6deeaa7e304734`, CI run 12 ([51867798660](https://github.com/purdygeorgeedward-dev/Scrimble/actions/runs/51867798660)). This includes Claude's on-device crash log and the current cumulative Android port. Version name and output filename incremented; the existing cached debug key and all app artwork retained. No public release yet.
+
+### December 25, 2026, 5:22 PM MST: alpha.5 build passed
+
+CI run [51867798660](https://github.com/purdygeorgeedward-dev/Scrimble/actions/runs/51867798660) (#12), source `1b57171e8795b5ac0bc2a67a3a6deeaa7e304734`, completed successfully at 5:22 PM MST December 25. The pipeline restored `scrimble-debug-keystore-v1`; Gradle processed the debug manifest, validated debug signing, and packaged `scrimble-0.1.0-alpha.5-arm64-debug.apk` (138,400,065 bytes). [APK ZIP](https://github.com/purdygeorgeedward-dev/Scrimble/actions/runs/51867798660/artifacts/17880794691) (65,512,266 bytes; artifact ZIP SHA-256 `88ceac5d6b78c0eef8957489cbe56c9e46ee43be011f3aec0054ace7879a256b`). The final APK's manifest and certificate have not been independently extracted; device testing on the Galaxy A26 is still needed to reproduce the reported touch crash and obtain the new diagnostic report. No production release published.
