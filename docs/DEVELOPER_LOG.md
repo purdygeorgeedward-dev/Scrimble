@@ -365,3 +365,6 @@ the items we removed was responsible?" (The scale box thread is writing the full
 - android-restart is now the same as restart-test-name plus the splash (setup off, name on, splash on).
 - Note: the New Document dialog may be bigger than the screen, as on Dec 21 (no dialog fitter on this branch); at 75 % it
   may fit. Not built.
+- Owner, 12:15 PM MST: "Build it." Build 16 started by hand at 12:15 PM MST (workflow_dispatch on android-restart, Actions
+  run 51995569931, at 66283fc). First build with one kept signing key (it makes the key; uninstall once more), version
+  0.0.1-restart.4 (code 16), download scrimble-restart-build16-apk.
