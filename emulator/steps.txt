@@ -1,14 +1,18 @@
-# Run 4, Dec 25: Android 16 (API 36, as on the phone), build 11 fresh.
-wait 150
-shot start
+# Run 5, Dec 25: build 12 (0.1.0-alpha.5, run 51867798660), owner: "Crash on boot". Android 16.
+wait 60
+shot start-60s
+wait 60
+shot start-120s
 tap 520 1350 scalebox-ok
 wait 30
-shot main
-tap 540 1500 page
-wait 6
-tap 40 150 file
-wait 8
-tap 300 400 menu-item-area
-wait 8
+shot after-30s
+files first-start
+# A second start, as the owner did: the crash report would show here.
+stop
+start
+wait 90
+shot second-start
+tap 520 1350 second-scalebox-ok
+wait 30
+shot second-after
 stacks end
-shot end
