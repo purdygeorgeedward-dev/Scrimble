@@ -227,3 +227,14 @@ Pushed (not built):
 - .github/workflows/android-port.yml: download named scrimble-restart-build<N>-apk and the APK inside
   scrimble-restart-build<N>-arm64-debug.apk (old names commented). -DSCRIMBLE_VERSION_CODE=<build number>.
 - Asked the owner which file he installed and what he saw in order.
+
+### 11:54 AM - 11:55 PM: the phone was running build 13; one signing key from the next build on
+
+- Owner, 11:54 AM MST: "It says debug run 13." So the three reports above (Scribus_app, Scribus setup, white screen) were
+  about build 13, not build 15. Build 15 is not tested yet. No code changed for those reports; the manifest label, version
+  and download names pushed just before stay (they make each phone test name its build).
+- Cause of the mix-up: every restart build had its own debug signing key, so a new build could not install over the old
+  one, and every download had the same name.
+- .github/workflows/android-port.yml (from android-port 8c3bdc3): the debug key is made with keytool when the cache has none
+  and Gradle uses it through ANDROID_USER_HOME; the existing save step keeps it. The next build makes the key once (one more
+  uninstall needed); builds after it install over each other. Not built; asked the owner before building.
