@@ -46,3 +46,9 @@ APKs still on GitHub (Actions artifacts, need a GitHub login to download):
   newer ones, so the installed Scrimble has to be uninstalled before each older APK.
 
 Not done: no build started on this branch. Waiting for the owner.
+
+### 7:59 AM - 8:01 AM: build of the restart branch started
+
+Asked (owner, 7:59 AM MST, main chat): "Clearing the data never did anything. Go back to the first revision and build it again."
+- So the old build 8 APK test was skipped.
+- 8:00 AM MST: build 13 started by hand (workflow_dispatch on android-restart, Actions run 51964905199, at 9a0d91e = 3810095 code plus docs).
