@@ -3,6 +3,9 @@
 # square, android/icon/scrimble-icon-512.png). Owner, Dec 26: "Yes" to putting it in as the app icon on android-restart.
 # Based on android-port's android/icon/make_icons.py (Dec 22). Run from the repo root: python3 android/icon/make_icons.py
 # (needs Pillow). Writes android/package-source/res/mipmap-*/.
+# 2026-12-26: owner sent the glossy, shaded red S ("The s is the new icon.", "Push all of it and build it"). It is now
+# scrimble-icon-512.png; the earlier flat S is kept as scrimble-icon-512-flat.png. The S layer now keeps the icon's own
+# shading instead of one flat red.
 import math
 import os
 from PIL import Image, ImageDraw
@@ -29,9 +32,11 @@ for y in range(H):
         if redness > 40:
             mp[x, y] = min(255, int(redness * 255 / 180))
             max_dist = max(max_dist, math.hypot(x - W / 2 + 0.5, y - H / 2 + 0.5))
-red = (249, 2, 1, 255)
+# red = (249, 2, 1, 255)
+# s_layer = Image.new("RGBA", src.size, (0, 0, 0, 0))
+# s_layer.paste(Image.new("RGBA", src.size, red), (0, 0), s_mask)
 s_layer = Image.new("RGBA", src.size, (0, 0, 0, 0))
-s_layer.paste(Image.new("RGBA", src.size, red), (0, 0), s_mask)
+s_layer.paste(src, (0, 0), s_mask)
 
 # Background layer: black left, white right, split where the icon splits it (full bleed, 108 dp).
 split = W // 2

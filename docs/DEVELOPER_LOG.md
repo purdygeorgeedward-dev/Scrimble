@@ -156,3 +156,28 @@ Batch 3, taken from android-port where the work exists (code copied, Scrimble-wo
   keys: scrimble-debug-keystore-v1" in both logs). At 3810095 the workflow's save step does not find Gradle's key; android-port
   fixed that later in 8c3bdc3 (workflow only: makes the key with keytool when the cache has none, sets ANDROID_USER_HOME).
   So each restart build so far needs the old one uninstalled. 8c3bdc3 is a candidate for the next batch.
+
+### 11:05 AM: metal Interface scale box and glossy S (branch restart-metal-scale)
+
+- Owner, Dec 26, 10:35-10:59 AM MST: "The scale prompt is the only thing that will make this app functional." / "I'd rather
+  it had the little metal gadget from the other apps on the scaling and a nice metal UI." / "Aepro" / on the mockup: "No metal
+  things at the ends. Just triangles." / "The s is the new icon." / "Ok" / "Push all of it and build it".
+- Where the metal control comes from: Audio Everything Pro, branch dot/aepro-next-fixes (newest, Dec 26 01:18 MT). All its
+  metal controls share one steel disc art, res/drawable-nodpi/steel_disc.png, drawn by ProTheme.drawSteel: the big volume knob
+  (VolumeKnobView), compact dials (RotaryKnobView), the Balance slider thumb (BalanceSliderView) and the Volume Boost switch
+  (SteelSwitchView). The scale box is a slider, so it follows BalanceSliderView: dark slot, orange glow fill to the steel thumb,
+  ticks. Colours from ProTheme: accent #FF931F, text #EEE8E2, dim text #B9B0A8.
+- Mockups (okayed as v2): /mnt/project-files/scrimble/mockups/2026-12-26_scale_box_metal_mockup.png and _v2.png (project files).
+- Code, ui/scrimbleuiscale.cpp: new painted widgets in an unnamed namespace, no Q_OBJECT (no moc change): MetalDialog (brushed
+  metal panel, bevel, four screws), MetalTitle ("INTERFACE SCALE" with side lines), TriangleButton (orange triangles, hold to
+  repeat), SteelSlider (50-150 % in steps of 5, drag or tap anywhere on it), SteelSwitch ("Show this at start-up"), MetalButton
+  (OK). askAtStart() builds the box from these; the old grey box is kept under #if 0. Same behaviour as before: saved size,
+  75 % default, choice used at once, switch saves "show at start-up". Window flags unchanged (Qt's title strip may still show).
+- ui/scrimblesteeldisc.h: his steel disc from AE Pro cut to 192 x 192 PNG (46,362 bytes) as a byte array, loaded with
+  QImage::loadFromData, so no resource file or CMake change is needed. Qt has no blur, so glows are stacked soft strokes.
+- Icon: android/icon/scrimble-icon-512.png is now his glossy, shaded S (sent Dec 26 10:56 AM MST); the flat S is kept as
+  scrimble-icon-512-flat.png. make_icons.py keeps the icon's own shading in the adaptive foreground (old flat-red lines
+  commented out); all mipmaps remade. The S stays inside the 66 dp safe zone, as before.
+- Checked: scrimbleuiscale.cpp compiles with no warnings (g++ -Wall -Wextra, Qt 6.4.2 desktop headers, private headers
+  included) and the box was drawn off-screen with SCRIMBLE_PHONE=1; it matches the mockup. Not compiled with the Android
+  toolchain or Qt 6.10, not built, not run on a phone.
