@@ -54,7 +54,8 @@ public:
 
 	/// SCRIMBLE 2026-12-25 (owner: "It needs collapsible UI elements."): folds the Control panel to a thin bar with
 	/// only its double arrow, and back. Saved for the next start. (InDesign itself only shows or hides it, with
-	/// Window > Control; that is here too.)
+	/// Window > Control; that is here too.) 2026-12-26: not used any more; the button hides the Control panel and a
+	/// tab at the top of the window brings it back (owner: "This is supposed to be mobile.").
 	void setCollapsed(bool collapsed);
 	bool isCollapsed() const { return m_collapsed; }
 

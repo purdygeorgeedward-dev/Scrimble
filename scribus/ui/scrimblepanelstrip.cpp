@@ -211,10 +211,27 @@ ScrimblePanelStrip::ScrimblePanelStrip(ScribusMainWindow* mw)
 	mw->installEventFilter(this);
 
 	// SCRIMBLE 2026-12-25: InDesign's double arrow on top of the panel dock: Expand Panels / Collapse to Icons.
+	// SCRIMBLE 2026-12-26 (owner: "This is supposed to be mobile."): finger-sized, and a Hide button above it that puts
+	// the whole strip away (its open panels too); a tab at the right edge brings it back (ScrimblePanelVisibility).
+	const int touch = ScrimbleWorkspace::touchSize();
+	m_hideButton = new QToolButton(this);
+	m_hideButton->setAutoRaise(true);
+	m_hideButton->setIcon(ScrimbleCollapse::hideToEdgeIcon(Qt::RightArrow));
+	m_hideButton->setIconSize(QSize(touch * 3 / 5, touch * 3 / 5));
+	m_hideButton->setFixedSize(touch, touch);
+	m_hideButton->setStyleSheet("QToolButton { min-width: 0px; min-height: 0px; padding: 0px; }");
+	connect(m_hideButton, &QToolButton::clicked, this, [this]() {
+		if (m_ScMW->scrimblePanelVisibility)
+			m_ScMW->scrimblePanelVisibility->hideSide(ScrimblePanelVisibility::Side::Right);
+	});
+	addWidget(m_hideButton);
 	m_expandButton = new QToolButton(this);
 	m_expandButton->setAutoRaise(true);
-	m_expandButton->setIconSize(QSize(qMax(12, iconSize * 2 / 3), qMax(12, iconSize * 2 / 3)));
-	m_expandButton->setStyleSheet("QToolButton { min-width: 0px; min-height: 0px; padding: 1px; }");
+	// m_expandButton->setIconSize(QSize(qMax(12, iconSize * 2 / 3), qMax(12, iconSize * 2 / 3)));   (until 2026-12-26)
+	// m_expandButton->setStyleSheet("QToolButton { min-width: 0px; min-height: 0px; padding: 1px; }");
+	m_expandButton->setIconSize(QSize(touch * 3 / 5, touch * 3 / 5));
+	m_expandButton->setFixedSize(touch, touch);
+	m_expandButton->setStyleSheet("QToolButton { min-width: 0px; min-height: 0px; padding: 0px; }");
 	connect(m_expandButton, &QToolButton::clicked, this, [this]() {
 		if (m_expanded)
 			collapseToIcons();
@@ -353,6 +370,7 @@ void ScrimblePanelStrip::addCollapseButtonToArea()
 	ads::CDockAreaTitleBar* titleBar = m_panelArea->titleBar();
 	if (titleBar == nullptr)
 		return;
+	const int touch = ScrimbleWorkspace::touchSize(); // SCRIMBLE 2026-12-26: finger-sized ("This is supposed to be mobile.")
 	if (titleBar->findChild<QToolButton*>(QStringLiteral("ScrimbleCollapseToIcons")) == nullptr)
 	{
 		auto* button = new QToolButton(titleBar);
@@ -360,12 +378,44 @@ void ScrimblePanelStrip::addCollapseButtonToArea()
 		button->setAutoRaise(true);
 		button->setIcon(ScrimbleCollapse::doubleArrowIcon(m_panelAreaAtBottom ? Qt::DownArrow : Qt::RightArrow));
 		button->setToolTip(tr("Collapse to Icons"));
+		button->setIconSize(QSize(touch * 3 / 5, touch * 3 / 5)); // 2026-12-26
+		button->setFixedSize(touch, touch);                       // 2026-12-26
+		button->setStyleSheet("QToolButton { min-width: 0px; min-height: 0px; padding: 0px; }");
 		connect(button, &QToolButton::clicked, this, [this]() { collapseToIcons(); });
 		// Just before the title bar's own buttons (tab list, undock, close), after the tabs.
 		int index = titleBar->indexOf(titleBar->button(ads::TitleBarButtonTabsMenu));
 		titleBar->insertWidget(index < 0 ? 1 : index, button);
 	}
-	titleBar->installEventFilter(this); // double tap: minimize the panel group
+	// SCRIMBLE 2026-12-26: InDesign minimizes a panel group by a double click on its tab; on a phone that is a
+	// button too. Only the sheet along the bottom has a smaller size to go to (beside the page the panel group
+	// goes back to its icon with the button next to it), so this one shows only there.
+	if (titleBar->findChild<QToolButton*>(QStringLiteral("ScrimbleMinimizePanels")) == nullptr)
+	{
+		auto* button = new QToolButton(titleBar);
+		button->setObjectName(QStringLiteral("ScrimbleMinimizePanels"));
+		button->setAutoRaise(true);
+		button->setIconSize(QSize(touch * 3 / 5, touch * 3 / 5));
+		button->setFixedSize(touch, touch);
+		button->setStyleSheet("QToolButton { min-width: 0px; min-height: 0px; padding: 0px; }");
+		connect(button, &QToolButton::clicked, this, [this]() { setMinimized(!m_minimized); });
+		int index = titleBar->indexOf(titleBar->findChild<QToolButton*>(QStringLiteral("ScrimbleCollapseToIcons")));
+		titleBar->insertWidget(index < 0 ? 1 : index, button);
+	}
+	updateMinimizeButton();
+	titleBar->installEventFilter(this); // double tap: minimize the panel group (kept as an extra)
+}
+
+void ScrimblePanelStrip::updateMinimizeButton()
+{
+	// SCRIMBLE 2026-12-26
+	if (!m_panelArea || m_panelArea->titleBar() == nullptr)
+		return;
+	auto* button = m_panelArea->titleBar()->findChild<QToolButton*>(QStringLiteral("ScrimbleMinimizePanels"));
+	if (button == nullptr)
+		return;
+	button->setVisible(m_panelAreaAtBottom);
+	button->setIcon(ScrimbleCollapse::minimizeIcon(m_minimized));
+	button->setToolTip(m_minimized ? tr("Restore") : tr("Minimize"));
 }
 
 void ScrimblePanelStrip::watchTab(ads::CDockWidget* dock)
@@ -418,6 +468,7 @@ void ScrimblePanelStrip::setMinimized(bool minimized)
 			m_dockManager->setSplitterSizes(m_panelArea, QList<int>{ total - panel, panel });
 		}
 	}
+	updateMinimizeButton(); // SCRIMBLE 2026-12-26
 }
 
 QToolButton* ScrimblePanelStrip::addButton(const QIcon& icon)
@@ -760,6 +811,9 @@ void ScrimblePanelStrip::languageChange()
 {
 	setWindowTitle(tr("Panels"));
 	updateExpandButton(); // SCRIMBLE 2026-12-25
+	if (m_hideButton) // SCRIMBLE 2026-12-26
+		m_hideButton->setToolTip(tr("Hide Panels"));
+	updateMinimizeButton(); // SCRIMBLE 2026-12-26
 	for (const PanelEntry& entry : std::as_const(m_entries))
 	{
 		if (entry.button)

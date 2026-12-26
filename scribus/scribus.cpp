@@ -748,10 +748,29 @@ void ScribusMainWindow::initToolBars()
 		// SCRIMBLE 2026-12-25 (owner: "Scrimble has a very crowded interface." / "It needs collapsible UI elements."):
 		// Tab and Shift+Tab hide the panels as in InDesign; Window > Tools and Window > Control show or hide those two.
 		scrimblePanelVisibility = new ScrimblePanelVisibility(this);
-		connect(scrActions["windowsScrimbleTools"], &QAction::toggled, scrimbleToolbox, &QWidget::setVisible);
-		connect(scrimbleToolbox, &QToolBar::visibilityChanged, scrActions["windowsScrimbleTools"], &QAction::setChecked);
-		connect(scrActions["windowsScrimbleControl"], &QAction::toggled, controlPanel, &QWidget::setVisible);
-		connect(controlPanel, &QToolBar::visibilityChanged, scrActions["windowsScrimbleControl"], &QAction::setChecked);
+		// connect(scrActions["windowsScrimbleTools"], &QAction::toggled, scrimbleToolbox, &QWidget::setVisible);   (until 2026-12-26)
+		// connect(scrActions["windowsScrimbleControl"], &QAction::toggled, controlPanel, &QWidget::setVisible);
+		// SCRIMBLE 2026-12-26: through ScrimblePanelVisibility, which also puts up the tab that brings each one back
+		// (owner: "This is supposed to be mobile." / "Or a menu."). Window > Panels does the panel strip.
+		const std::initializer_list<std::pair<const char*, QToolBar*>> sides = {
+			{ "windowsScrimbleTools", scrimbleToolbox }, { "windowsScrimbleControl", controlPanel },
+			{ "windowsScrimblePanels", scrimblePanelStrip } };
+		for (const auto& side : sides)
+		{
+			const ScrimblePanelVisibility::Side where = (side.second == static_cast<QToolBar*>(scrimbleToolbox))
+				? ScrimblePanelVisibility::Side::Left
+				: (side.second == static_cast<QToolBar*>(controlPanel)) ? ScrimblePanelVisibility::Side::Top
+																		: ScrimblePanelVisibility::Side::Right;
+			connect(scrActions[side.first], &QAction::toggled, this, [this, where](bool on) {
+				if (!scrimblePanelVisibility || on != scrimblePanelVisibility->sideHidden(where))
+					return; // already as asked (the action follows the bar below)
+				if (on)
+					scrimblePanelVisibility->showSide(where);
+				else
+					scrimblePanelVisibility->hideSide(where);
+			});
+			connect(side.second, &QToolBar::visibilityChanged, scrActions[side.first], &QAction::setChecked);
+		}
 		connect(scrActions["windowsScrimbleHidePanelsKeepTools"], &QAction::triggered, this, [this]() {
 			if (scrimblePanelVisibility)
 				scrimblePanelVisibility->togglePanelsExceptToolsAndControl();
@@ -1782,6 +1801,7 @@ void ScribusMainWindow::addDefaultWindowMenuItems()
 	{
 		scrMenuMgr->addMenuItemString("windowsScrimbleHidePanelsKeepTools", "Windows");
 		scrMenuMgr->addMenuItemString("windowsScrimbleControl", "Windows");
+		scrMenuMgr->addMenuItemString("windowsScrimblePanels", "Windows"); // SCRIMBLE 2026-12-26
 		scrMenuMgr->addMenuItemString("windowsScrimbleTools", "Windows");
 	}
 	scrMenuMgr->addMenuItemString("SEPARATOR", "Windows");

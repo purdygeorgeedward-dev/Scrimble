@@ -84,20 +84,35 @@ ScrimbleControlPanel::ScrimbleControlPanel(ScribusMainWindow* mw)
 	m_scroll->viewport()->setAutoFillBackground(false);
 	m_content->setAutoFillBackground(false);
 	// SCRIMBLE 2026-12-25: a double arrow at the left end folds the panel away to a thin bar, and back.
+	// SCRIMBLE 2026-12-26 (owner: "This is supposed to be mobile."): the button is finger-sized and hides the Control
+	// panel (as Window > Control does in InDesign); a tab at the top of the window brings it back
+	// (ScrimblePanelVisibility). The thin folded bar of 2026-12-25 (setCollapsed) is no longer used. Until then:
+	// m_collapseButton->setIconSize(QSize(14, 14));
+	// m_collapseButton->setStyleSheet("QToolButton { min-width: 0px; min-height: 0px; padding: 1px; margin: 0px; }");
+	// connect(m_collapseButton, &QToolButton::clicked, this, [this]() { setCollapsed(!m_collapsed); });
 	m_collapseButton = new QToolButton(this);
 	m_collapseButton->setAutoRaise(true);
-	m_collapseButton->setIconSize(QSize(14, 14));
-	m_collapseButton->setStyleSheet("QToolButton { min-width: 0px; min-height: 0px; padding: 1px; margin: 0px; }");
-	connect(m_collapseButton, &QToolButton::clicked, this, [this]() { setCollapsed(!m_collapsed); });
+	const int touch = ScrimbleWorkspace::touchSize();
+	m_collapseButton->setIconSize(QSize(touch * 3 / 5, touch * 3 / 5));
+	m_collapseButton->setFixedSize(touch, touch);
+	m_collapseButton->setStyleSheet("QToolButton { min-width: 0px; min-height: 0px; padding: 0px; margin: 0px; }");
+	connect(m_collapseButton, &QToolButton::clicked, this, [this]() {
+		if (m_ScMW->scrimblePanelVisibility)
+			m_ScMW->scrimblePanelVisibility->hideSide(ScrimblePanelVisibility::Side::Top);
+		else
+			hide();
+	});
 	addWidget(m_collapseButton);
 	addWidget(m_scroll);
-	bool collapsed = false;
-	if (PrefsFile* prefsFile = PrefsManager::instance().prefsFile)
-		collapsed = prefsFile->getContext("scrimble")->getBool("controlPanelCollapsed", false);
-	m_collapseButton->setIcon(ScrimbleCollapse::doubleArrowIcon(Qt::UpArrow));
-	m_collapseButton->setToolTip(tr("Collapse Control Panel"));
-	if (collapsed)
-		setCollapsed(true);
+	// bool collapsed = false;
+	// if (PrefsFile* prefsFile = PrefsManager::instance().prefsFile)
+	// 	collapsed = prefsFile->getContext("scrimble")->getBool("controlPanelCollapsed", false);
+	// m_collapseButton->setIcon(ScrimbleCollapse::doubleArrowIcon(Qt::UpArrow));
+	// m_collapseButton->setToolTip(tr("Collapse Control Panel"));
+	// if (collapsed)
+	// 	setCollapsed(true);
+	m_collapseButton->setIcon(ScrimbleCollapse::hideToEdgeIcon(Qt::UpArrow));
+	m_collapseButton->setToolTip(tr("Hide Control Panel"));
 }
 
 void ScrimbleControlPanel::setCollapsed(bool collapsed)

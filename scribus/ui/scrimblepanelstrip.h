@@ -113,6 +113,8 @@ private:
 	bool m_switching {false};
 	// SCRIMBLE 2026-12-25
 	QToolButton* m_expandButton {nullptr};
+	QToolButton* m_hideButton {nullptr}; // SCRIMBLE 2026-12-26: hides the strip and its open panels (finger-sized)
+	void updateMinimizeButton();         // SCRIMBLE 2026-12-26
 	bool m_expanded {false};
 	bool m_minimized {false};
 	QList<QPointer<ads::CDockWidget>> m_hiddenByTab;

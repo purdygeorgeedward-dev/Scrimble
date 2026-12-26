@@ -46,6 +46,10 @@ namespace ScrimbleCollapse
 {
 	/// InDesign's double arrow (two chevrons) pointing left, right, up or down.
 	SCRIBUS_API QIcon doubleArrowIcon(Qt::ArrowType direction);
+	/// SCRIMBLE 2026-12-26: two chevrons against a bar (|<< ): "put this away to that edge" (Hide buttons).
+	SCRIBUS_API QIcon hideToEdgeIcon(Qt::ArrowType direction);
+	/// SCRIMBLE 2026-12-26: the panel group's Minimize / Restore button (a bar at the bottom, or a box).
+	SCRIBUS_API QIcon minimizeIcon(bool minimized);
 
 	/// Interface preferences > Panels. Saved in prefs context "scrimble".
 	SCRIBUS_API bool autoCollapseIconPanels();          ///< off unless set
@@ -54,9 +58,14 @@ namespace ScrimbleCollapse
 	SCRIBUS_API void setAutoShowHiddenPanels(bool on);
 }
 
-class ScrimbleEdgeStrip;
+// class ScrimbleEdgeStrip;   (2026-12-25 thin side strips; replaced 2026-12-26 by finger-sized restore tabs)
+class QToolButton;
 
 /// Tab / Shift+Tab hiding, the side strips that bring hidden panels back, and Auto-Collapse Icon Panels.
+/// SCRIMBLE 2026-12-26 (owner: "This is supposed to be mobile." / "Or a menu."): touch first. The Tools panel, the
+/// Control panel and the panel strip each have a finger-sized Hide button; while one is hidden, however it was
+/// hidden (its button, Tab, the Window menu), a finger-sized tab at that edge of the window brings it back.
+/// Window > Tools, Window > Control and Window > Panels do the same from the menu. Keys are extras.
 class SCRIBUS_API ScrimblePanelVisibility : public QObject
 {
 	Q_OBJECT
@@ -72,19 +81,29 @@ public:
 	/// Brings back what Tab or Shift+Tab hid (Essentials > Reset Essentials).
 	void showIfHidden() { if (m_hidden) showPanels(); }
 	/// Interface preferences changed: the side strips follow Auto-Show Hidden Panels.
-	void preferencesChanged() { updateStrips(); }
+	// void preferencesChanged() { updateStrips(); }   (until 2026-12-26)
+	void preferencesChanged() { updateTabs(); }
+
+	/// SCRIMBLE 2026-12-26: the three hide buttons and the Window menu.
+	enum class Side { Left, Right, Top };   ///< Tools panel, panel strip (with its open panels), Control panel
+	void hideSide(Side side);
+	void showSide(Side side);
+	bool sideHidden(Side side) const;
 
 protected:
 	bool eventFilter(QObject* watched, QEvent* event) override;
 
 private:
-	enum class Side { Left, Right, Top };
+	// enum class Side { Left, Right, Top };   (moved to public 2026-12-26)
 	void hidePanels(bool toolsAndControlToo);
 	void showPanels();
-	void showSideForAMoment(Side side);
-	void hideSidesShownForAMoment();
-	void placeStrips();
-	void updateStrips();
+	// 2026-12-25 thin side strips, shown for a moment (replaced 2026-12-26):
+	// void showSideForAMoment(Side side);
+	// void hideSidesShownForAMoment();
+	// void placeStrips();
+	// void updateStrips();
+	void placeTabs();   // SCRIMBLE 2026-12-26
+	void updateTabs();  // SCRIMBLE 2026-12-26
 	bool tabIsForText() const;
 	bool isOnThePage(QObject* watched) const;
 
@@ -95,12 +114,16 @@ private:
 	bool m_hadToolbox {false};
 	bool m_hadControl {false};
 	bool m_hadStrip {false};
-	// Shown for a moment from a side strip; hidden again by a tap on the page.
-	QList<QPointer<QWidget>> m_shownForAMoment;
-	bool m_panelsShownForAMoment {false};
-	ScrimbleEdgeStrip* m_left {nullptr};
-	ScrimbleEdgeStrip* m_right {nullptr};
-	ScrimbleEdgeStrip* m_top {nullptr};
+	// Shown for a moment from a side strip; hidden again by a tap on the page. (2026-12-25, replaced 2026-12-26)
+	// QList<QPointer<QWidget>> m_shownForAMoment;
+	// bool m_panelsShownForAMoment {false};
+	// ScrimbleEdgeStrip* m_left {nullptr};
+	// ScrimbleEdgeStrip* m_right {nullptr};
+	// ScrimbleEdgeStrip* m_top {nullptr};
+	// SCRIMBLE 2026-12-26: finger-sized restore tabs at the edges of the window.
+	QToolButton* m_leftTab {nullptr};
+	QToolButton* m_rightTab {nullptr};
+	QToolButton* m_topTab {nullptr};
 };
 
 #endif

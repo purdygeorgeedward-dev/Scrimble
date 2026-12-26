@@ -1045,7 +1045,9 @@ void ActionManager::initWindowsMenuActions()
 	(*scrActions)[name]->setToggleAction(true);
 	// SCRIMBLE 2026-12-25 (owner: "It needs collapsible UI elements."): InDesign's Window > Tools and Window > Control,
 	// and Shift+Tab's "all panels but the Tools panel and the Control panel" as a menu command for fingers.
-	for (const char* toggleName : { "windowsScrimbleTools", "windowsScrimbleControl" })
+	// for (const char* toggleName : { "windowsScrimbleTools", "windowsScrimbleControl" })   (until 2026-12-26)
+	// 2026-12-26 (owner: "Or a menu."): Window > Panels shows or hides the panel strip with its open panels.
+	for (const char* toggleName : { "windowsScrimbleTools", "windowsScrimbleControl", "windowsScrimblePanels" })
 	{
 		scrActions->insert(toggleName, new ScrAction("", defaultKey(toggleName), mainWindow));
 		(*scrActions)[toggleName]->setToggleAction(true);
@@ -1906,6 +1908,7 @@ void ActionManager::languageChange()
 	(*scrActions)["windowsScrimbleTaskBar"]->setTexts( tr("Contextual Task Bar")); // SCRIMBLE 2026-12-24
 	(*scrActions)["windowsScrimbleTools"]->setTexts( tr("Tools")); // SCRIMBLE 2026-12-25: InDesign's Window > Tools
 	(*scrActions)["windowsScrimbleControl"]->setTexts( tr("Control")); // SCRIMBLE 2026-12-25: InDesign's Window > Control
+	(*scrActions)["windowsScrimblePanels"]->setTexts( tr("Panels")); // SCRIMBLE 2026-12-26: the panel strip
 	(*scrActions)["windowsScrimbleHidePanelsKeepTools"]->setTexts( tr("Show/Hide Panels except Tools and Control")); // SCRIMBLE 2026-12-25
 	(*scrActions)["editScrimbleMarginsColumns"]->setTexts( tr("Margins and Columns...")); // SCRIMBLE 2026-12-24
 	(*scrActions)["itemScrimbleTextFrameOptions"]->setTexts( tr("Text Frame Options..."));
@@ -2755,6 +2758,7 @@ void ActionManager::createDefaultMenus()
 		<< "windowsScrimbleWorkspace" // ANDROID PORT 2026-12-21
 		<< "windowsScrimbleTaskBar" // SCRIMBLE 2026-12-24
 		<< "windowsScrimbleTools" << "windowsScrimbleControl" << "windowsScrimbleHidePanelsKeepTools" // SCRIMBLE 2026-12-25
+		<< "windowsScrimblePanels" // SCRIMBLE 2026-12-26
 		<< "editScrimbleMarginsColumns" << "itemScrimbleTextFrameOptions" // SCRIMBLE 2026-12-24
 		<< "viewScrimbleScreenNormal" << "viewScrimbleScreenPreview" << "viewScrimbleScreenBleed"
 		<< "editScrimbleFindChange" << "tableScrimbleFromText" // SCRIMBLE 2026-12-24: list items 47-50

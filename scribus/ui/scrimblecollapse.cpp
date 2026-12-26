@@ -26,6 +26,8 @@ for which a new license (GPL+exception) is in place.
 #include <QPlainTextEdit>
 #include <QTextEdit>
 #include <QTimer>
+#include <QToolBar> // SCRIMBLE 2026-12-26
+#include <QToolButton> // SCRIMBLE 2026-12-26
 
 #include "appmodes.h"
 #include "prefscontext.h"
@@ -89,6 +91,56 @@ QIcon ScrimbleCollapse::doubleArrowIcon(Qt::ArrowType direction)
 	return QIcon(pix);
 }
 
+QIcon ScrimbleCollapse::hideToEdgeIcon(Qt::ArrowType direction)
+{
+	// SCRIMBLE 2026-12-26: |<< (pointing at the edge the thing goes to).
+	const int size = 32;
+	QPixmap pix(size, size);
+	pix.fill(Qt::transparent);
+	QPainter p(&pix);
+	p.setRenderHint(QPainter::Antialiasing, true);
+	const QColor ink = ScrimbleWorkspace::isEnabled() ? ScrimbleWorkspace::textColor() : QColor(0x30, 0x30, 0x30);
+	p.setPen(QPen(ink, 3.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+	p.translate(size / 2.0, size / 2.0);
+	switch (direction) // drawn pointing left
+	{
+	case Qt::RightArrow: p.rotate(180); break;
+	case Qt::UpArrow: p.rotate(90); break;
+	case Qt::DownArrow: p.rotate(-90); break;
+	default: break;
+	}
+	p.drawLine(QPointF(-11, -9), QPointF(-11, 9));
+	for (double x : { -3.0, 6.0 })
+	{
+		QPainterPath chevron;
+		chevron.moveTo(x, -7);
+		chevron.lineTo(x - 6, 0);
+		chevron.lineTo(x, 7);
+		p.drawPath(chevron);
+	}
+	p.end();
+	return QIcon(pix);
+}
+
+QIcon ScrimbleCollapse::minimizeIcon(bool minimized)
+{
+	// SCRIMBLE 2026-12-26: a bar along the bottom (Minimize), or a box (Restore), as window buttons draw them.
+	const int size = 32;
+	QPixmap pix(size, size);
+	pix.fill(Qt::transparent);
+	QPainter p(&pix);
+	p.setRenderHint(QPainter::Antialiasing, true);
+	const QColor ink = ScrimbleWorkspace::isEnabled() ? ScrimbleWorkspace::textColor() : QColor(0x30, 0x30, 0x30);
+	p.setPen(QPen(ink, 3.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+	if (minimized)
+		p.drawRect(QRectF(8, 9, 16, 14));
+	else
+		p.drawLine(QPointF(8, 23), QPointF(24, 23));
+	p.end();
+	return QIcon(pix);
+}
+
+
 bool ScrimbleCollapse::autoCollapseIconPanels()
 {
 	PrefsContext* context = scrimbleContext();
@@ -119,6 +171,8 @@ void ScrimbleCollapse::setAutoShowHiddenPanels(bool on)
 	}
 }
 
+// SCRIMBLE 2026-12-26: replaced by the touch-first version below (owner: "This is supposed to be mobile.").
+#if 0
 // ---------------------------------------------------------------------------
 
 /// The thin grey strip at a side of the window while panels are hidden: a tap shows that side's panels for a moment.
@@ -167,7 +221,9 @@ private:
 	Qt::Orientation m_orientation;
 	std::function<void()> m_tapped;
 };
-
+#endif
+// SCRIMBLE 2026-12-26: replaced by the touch-first version below (owner: "This is supposed to be mobile.").
+#if 0
 // ---------------------------------------------------------------------------
 
 ScrimblePanelVisibility::ScrimblePanelVisibility(ScribusMainWindow* mw)
@@ -198,6 +254,147 @@ ScrimblePanelVisibility::ScrimblePanelVisibility(ScribusMainWindow* mw)
 	mw->installEventFilter(this);
 	qApp->installEventFilter(this);
 }
+#endif
+
+// SCRIMBLE 2026-12-26 -------------------------------------------------------
+// Touch first: a finger-sized tab at the edge of the window for each hidden side.
+
+namespace
+{
+	QToolButton* makeRestoreTab(QWidget* parent, Qt::ArrowType direction)
+	{
+		auto* tab = new QToolButton(parent);
+		tab->setObjectName(QStringLiteral("ScrimbleRestoreTab"));
+		tab->setIcon(ScrimbleCollapse::doubleArrowIcon(direction));
+		const int touch = ScrimbleWorkspace::touchSize();
+		tab->setIconSize(QSize(touch / 2, touch / 2));
+		const QColor back = ScrimbleWorkspace::isEnabled() ? ScrimbleWorkspace::chromeColor() : QColor(0xd6, 0xd6, 0xd6);
+		const QColor edge = ScrimbleWorkspace::isEnabled() ? ScrimbleWorkspace::textColor() : QColor(0x30, 0x30, 0x30);
+		tab->setStyleSheet(QString("QToolButton#ScrimbleRestoreTab { background: %1; border: 1px solid %2; border-radius: 6px;"
+								   " min-width: 0px; min-height: 0px; padding: 0px; }")
+						   .arg(back.name(), edge.name()));
+		tab->hide();
+		return tab;
+	}
+}
+
+ScrimblePanelVisibility::ScrimblePanelVisibility(ScribusMainWindow* mw)
+	: QObject(mw),
+	  m_ScMW(mw)
+{
+	m_leftTab = makeRestoreTab(mw, Qt::RightArrow);
+	m_rightTab = makeRestoreTab(mw, Qt::LeftArrow);
+	m_topTab = makeRestoreTab(mw, Qt::DownArrow);
+	connect(m_leftTab, &QToolButton::clicked, this, [this]() { showSide(Side::Left); });
+	connect(m_rightTab, &QToolButton::clicked, this, [this]() { showSide(Side::Right); });
+	connect(m_topTab, &QToolButton::clicked, this, [this]() { showSide(Side::Top); });
+	m_leftTab->setToolTip(tr("Show Tools Panel"));
+	m_rightTab->setToolTip(tr("Show Panels"));
+	m_topTab->setToolTip(tr("Show Control Panel"));
+	// However a side was hidden or shown (its button, Tab, the Window menu, a workspace), its tab follows.
+	for (QToolBar* bar : { static_cast<QToolBar*>(mw->scrimbleToolbox), static_cast<QToolBar*>(mw->controlPanel),
+						   static_cast<QToolBar*>(mw->scrimblePanelStrip) })
+	{
+		if (bar)
+			connect(bar, &QToolBar::visibilityChanged, this, [this]() { QTimer::singleShot(0, this, [this]() { updateTabs(); }); });
+	}
+	mw->installEventFilter(this);
+	qApp->installEventFilter(this);
+}
+
+bool ScrimblePanelVisibility::sideHidden(Side side) const
+{
+	QWidget* bar = nullptr;
+	switch (side)
+	{
+	case Side::Left: bar = m_ScMW->scrimbleToolbox; break;
+	case Side::Right: bar = m_ScMW->scrimblePanelStrip; break;
+	case Side::Top: bar = m_ScMW->controlPanel; break;
+	}
+	return bar != nullptr && bar->isHidden();
+}
+
+void ScrimblePanelVisibility::hideSide(Side side)
+{
+	switch (side)
+	{
+	case Side::Left:
+		if (m_ScMW->scrimbleToolbox)
+			m_ScMW->scrimbleToolbox->hide();
+		break;
+	case Side::Top:
+		if (m_ScMW->controlPanel)
+			m_ScMW->controlPanel->hide();
+		break;
+	case Side::Right:
+		if (m_ScMW->scrimblePanelStrip && !m_ScMW->scrimblePanelStrip->isHidden())
+		{
+			m_ScMW->scrimblePanelStrip->hideForTab(); // its open panels go too, and come back with it
+			m_ScMW->scrimblePanelStrip->hide();
+		}
+		break;
+	}
+	updateTabs();
+}
+
+void ScrimblePanelVisibility::showSide(Side side)
+{
+	switch (side)
+	{
+	case Side::Left:
+		if (m_ScMW->scrimbleToolbox)
+			m_ScMW->scrimbleToolbox->show();
+		break;
+	case Side::Top:
+		if (m_ScMW->controlPanel)
+			m_ScMW->controlPanel->show();
+		break;
+	case Side::Right:
+		if (m_ScMW->scrimblePanelStrip && m_ScMW->scrimblePanelStrip->isHidden())
+		{
+			m_ScMW->scrimblePanelStrip->show();
+			m_ScMW->scrimblePanelStrip->showAfterTab();
+		}
+		break;
+	}
+	updateTabs();
+}
+
+void ScrimblePanelVisibility::updateTabs()
+{
+	const bool left = sideHidden(Side::Left);
+	const bool right = sideHidden(Side::Right);
+	const bool top = sideHidden(Side::Top);
+	m_leftTab->setVisible(left);
+	m_rightTab->setVisible(right);
+	m_topTab->setVisible(top);
+	// Everything shown again one side at a time: the next Tab hides again.
+	if (!left && !right && !top)
+		m_hidden = false;
+	// The tool bars change size once the main window has laid them out again.
+	QTimer::singleShot(0, this, [this]() { placeTabs(); });
+}
+
+void ScrimblePanelVisibility::placeTabs()
+{
+	QWidget* central = m_ScMW->centralWidget();
+	if (central == nullptr)
+		return;
+	const QRect area = central->geometry(); // in the main window, between the tool bars
+	const int touch = ScrimbleWorkspace::touchSize();
+	const int longSide = touch * 2;
+	// Near the top of each side, where the hidden thing was; the top one sits left of centre, clear of the
+	// side tabs.
+	m_leftTab->setGeometry(area.left(), area.top() + touch / 2, touch, longSide);
+	m_rightTab->setGeometry(area.right() + 1 - touch, area.top() + touch / 2, touch, longSide);
+	m_topTab->setGeometry(area.left() + area.width() / 2 - longSide / 2, area.top(), longSide, touch);
+	for (QToolButton* tab : { m_leftTab, m_rightTab, m_topTab })
+	{
+		if (tab->isVisible())
+			tab->raise();
+	}
+}
+
 
 void ScrimblePanelVisibility::toggleAllPanels()
 {
@@ -215,6 +412,8 @@ void ScrimblePanelVisibility::togglePanelsExceptToolsAndControl()
 		hidePanels(false);
 }
 
+// SCRIMBLE 2026-12-26: replaced by the touch-first version below (owner: "This is supposed to be mobile.").
+#if 0
 void ScrimblePanelVisibility::hidePanels(bool toolsAndControlToo)
 {
 	ScrimblePanelStrip* strip = m_ScMW->scrimblePanelStrip;
@@ -345,6 +544,44 @@ void ScrimblePanelVisibility::placeStrips()
 			strip->raise();
 	}
 }
+#endif
+
+void ScrimblePanelVisibility::hidePanels(bool toolsAndControlToo)
+{
+	// SCRIMBLE 2026-12-26: as before, but the restore tabs replace the thin strips.
+	ScrimblePanelStrip* strip = m_ScMW->scrimblePanelStrip;
+	m_hadStrip = strip && !strip->isHidden();
+	if (m_hadStrip)
+		hideSide(Side::Right);
+	m_hadToolbox = false;
+	m_hadControl = false;
+	if (toolsAndControlToo)
+	{
+		m_hadToolbox = m_ScMW->scrimbleToolbox && !m_ScMW->scrimbleToolbox->isHidden();
+		m_hadControl = m_ScMW->controlPanel && !m_ScMW->controlPanel->isHidden();
+		if (m_hadToolbox)
+			hideSide(Side::Left);
+		if (m_hadControl)
+			hideSide(Side::Top);
+	}
+	m_toolsAndControlHidden = toolsAndControlToo;
+	m_hidden = m_hadStrip || m_hadToolbox || m_hadControl;
+	updateTabs();
+}
+
+void ScrimblePanelVisibility::showPanels()
+{
+	if (m_hadStrip)
+		showSide(Side::Right);
+	if (m_hadToolbox)
+		showSide(Side::Left);
+	if (m_hadControl)
+		showSide(Side::Top);
+	m_hidden = false;
+	m_toolsAndControlHidden = false;
+	updateTabs();
+}
+
 
 bool ScrimblePanelVisibility::tabIsForText() const
 {
@@ -380,6 +617,8 @@ bool ScrimblePanelVisibility::isOnThePage(QObject* watched) const
 	return widget == m_ScMW->view || m_ScMW->view->isAncestorOf(widget);
 }
 
+// SCRIMBLE 2026-12-26: replaced by the touch-first version below (owner: "This is supposed to be mobile.").
+#if 0
 bool ScrimblePanelVisibility::eventFilter(QObject* watched, QEvent* event)
 {
 	switch (event->type())
@@ -426,3 +665,48 @@ bool ScrimblePanelVisibility::eventFilter(QObject* watched, QEvent* event)
 	}
 	return QObject::eventFilter(watched, event);
 }
+#endif
+
+bool ScrimblePanelVisibility::eventFilter(QObject* watched, QEvent* event)
+{
+	// SCRIMBLE 2026-12-26: keys are extras; the restore tabs and hide buttons are the way in by touch.
+	switch (event->type())
+	{
+	case QEvent::KeyPress:
+	{
+		auto* key = static_cast<QKeyEvent*>(event);
+		if ((key->key() != Qt::Key_Tab && key->key() != Qt::Key_Backtab) || key->isAutoRepeat())
+			break;
+		auto* widget = qobject_cast<QWidget*>(watched);
+		if (widget == nullptr || widget->window() != m_ScMW || tabIsForText())
+			break;
+		const Qt::KeyboardModifiers mods = key->modifiers() & ~Qt::KeypadModifier;
+		if (key->key() == Qt::Key_Tab && mods == Qt::NoModifier)
+			toggleAllPanels();
+		else if (key->key() == Qt::Key_Backtab || (key->key() == Qt::Key_Tab && mods == Qt::ShiftModifier))
+			togglePanelsExceptToolsAndControl();
+		else
+			break;
+		return true;
+	}
+	case QEvent::MouseButtonPress:
+	case QEvent::TouchBegin:
+		// Auto-Collapse Icon Panels: a tap on the page closes a panel opened from its icon.
+		if (isOnThePage(watched) && ScrimbleCollapse::autoCollapseIconPanels() && m_ScMW->scrimblePanelStrip
+			&& m_ScMW->scrimblePanelStrip->hasPanelOpenFromIcon())
+			QTimer::singleShot(0, this, [this]() {
+				if (m_ScMW->scrimblePanelStrip)
+					m_ScMW->scrimblePanelStrip->collapseToIcons();
+			});
+		break;
+	case QEvent::Resize:
+	case QEvent::LayoutRequest:
+		if (watched == m_ScMW && (m_leftTab->isVisible() || m_rightTab->isVisible() || m_topTab->isVisible()))
+			QTimer::singleShot(0, this, [this]() { placeTabs(); });
+		break;
+	default:
+		break;
+	}
+	return QObject::eventFilter(watched, event);
+}
+

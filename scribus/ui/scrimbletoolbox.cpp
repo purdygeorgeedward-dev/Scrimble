@@ -565,10 +565,23 @@ ScrimbleToolbox::ScrimbleToolbox(ScribusMainWindow* mw)
 		applyLayout();
 	});
 
+	// SCRIMBLE 2026-12-26 (owner: "This is supposed to be mobile."): a finger-sized Hide button on top; a tab at the
+	// left edge of the window brings the Tools panel back (ScrimblePanelVisibility), as does Window > Tools.
+	m_hideButton = new QToolButton(m_box);
+	m_hideButton->setAutoRaise(true);
+	m_hideButton->setIcon(ScrimbleCollapse::hideToEdgeIcon(Qt::LeftArrow));
+	connect(m_hideButton, &QToolButton::clicked, this, [this]() {
+		if (m_ScMW->scrimblePanelVisibility)
+			m_ScMW->scrimblePanelVisibility->hideSide(ScrimblePanelVisibility::Side::Left);
+		else
+			hide();
+	});
+
 	m_touch = new ScrimbleToolboxTouch(this, m_scroll);
 	m_box->installEventFilter(m_touch);
 	m_gripButton->installEventFilter(m_touch);
 	m_columnsButton->installEventFilter(m_touch); // SCRIMBLE 2026-12-25
+	m_hideButton->installEventFilter(m_touch); // SCRIMBLE 2026-12-26
 	// SCRIMBLE 2026-12-24
 	for (QToolButton* button : { m_defaultButton, m_swapButton, m_colorButton, m_noneButton, static_cast<QToolButton*>(m_screenButton) })
 	{
@@ -617,16 +630,39 @@ void ScrimbleToolbox::applyLayout()
 		m_grid->setRowStretch(row, 0);
 
 	// SCRIMBLE 2026-12-25: InDesign's double arrow first, on its own thin row (single / double column).
-	const int topRows = 2; // the double arrow and Krimble's handle (until 2026-12-25 only the handle: 1)
-	m_columnsButton->setIconSize(QSize(14, 14));
-	m_columnsButton->setFixedSize(columns * cell + (columns - 1) * m_grid->horizontalSpacing(), 16);
-	m_grid->addWidget(m_columnsButton, 0, 0, 1, columns, Qt::AlignHCenter);
+	// const int topRows = 2; // the double arrow and Krimble's handle (until 2026-12-25 only the handle: 1)
+	// m_columnsButton->setIconSize(QSize(14, 14));
+	// m_columnsButton->setFixedSize(columns * cell + (columns - 1) * m_grid->horizontalSpacing(), 16);
+	// m_grid->addWidget(m_columnsButton, 0, 0, 1, columns, Qt::AlignHCenter);
+	// SCRIMBLE 2026-12-26 (owner: "This is supposed to be mobile."): Hide and the double arrow are finger-sized; side
+	// by side with two columns or more, one under the other in one column. Then Krimble's handle, then the tools.
+	const int touch = ScrimbleWorkspace::touchSize();
+	const int fullWidth = columns * cell + (columns - 1) * m_grid->horizontalSpacing();
+	int topRows = 0;
+	for (QToolButton* button : { m_hideButton, m_columnsButton })
+		button->setIconSize(QSize(touch * 3 / 5, touch * 3 / 5));
+	if (columns == 1)
+	{
+		m_hideButton->setFixedSize(fullWidth, touch);
+		m_columnsButton->setFixedSize(fullWidth, touch);
+		m_grid->addWidget(m_hideButton, topRows++, 0, Qt::AlignHCenter);
+		m_grid->addWidget(m_columnsButton, topRows++, 0, Qt::AlignHCenter);
+	}
+	else
+	{
+		m_hideButton->setFixedSize(cell, touch);
+		m_columnsButton->setFixedSize(cell, touch);
+		m_grid->addWidget(m_hideButton, topRows, 0, Qt::AlignHCenter);
+		m_grid->addWidget(m_columnsButton, topRows, columns - 1, Qt::AlignHCenter);
+		++topRows;
+	}
 	updateColumnsButton();
 	// SCRIMBLE 2026-12-24: Krimble's handle on top; the tools start under it (until now they started at row 0).
 	m_gripButton->setIconSize(QSize(qMin(m_iconSize, 22), qMin(m_iconSize, 22)));
 	m_gripButton->setFixedSize(columns * cell + (columns - 1) * m_grid->horizontalSpacing(), 18);
 	// m_grid->addWidget(m_gripButton, 0, 0, 1, columns, Qt::AlignHCenter);   (until 2026-12-25)
-	m_grid->addWidget(m_gripButton, 1, 0, 1, columns, Qt::AlignHCenter);
+	// m_grid->addWidget(m_gripButton, 1, 0, 1, columns, Qt::AlignHCenter);   (2026-12-25)
+	m_grid->addWidget(m_gripButton, topRows++, 0, 1, columns, Qt::AlignHCenter);
 	int index = 0;
 	for (QToolButton* button : std::as_const(m_buttons))
 	{
@@ -984,6 +1020,8 @@ void ScrimbleToolbox::languageChange()
 {
 	setWindowTitle(tr("Toolbox"));
 	updateColumnsButton(); // SCRIMBLE 2026-12-25
+	if (m_hideButton) // SCRIMBLE 2026-12-26
+		m_hideButton->setToolTip(tr("Hide Tools Panel"));
 	if (m_undoButton)
 		m_undoButton->setToolTip(tr("Undo"));
 	if (m_optionsButton)

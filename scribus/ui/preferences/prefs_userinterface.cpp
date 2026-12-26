@@ -61,12 +61,16 @@ Prefs_UserInterface::Prefs_UserInterface(QWidget* parent, ScribusDoc* /*doc*/)
 		auto* panelsLayout = new QVBoxLayout(panelsTab);
 		m_autoCollapseIconPanels = new QCheckBox(tr("Auto-Collapse Icon Panels"), panelsTab);
 		m_autoCollapseIconPanels->setToolTip("<qt>" + tr("A panel opened from its icon closes again when you tap the page.") + "</qt>");
-		m_autoShowHiddenPanels = new QCheckBox(tr("Auto-Show Hidden Panels"), panelsTab);
-		m_autoShowHiddenPanels->setToolTip("<qt>" + tr("While Tab or Show/Hide All Panels has hidden the panels, a thin strip at the side of the window brings them back for a moment when you tap it. Off: only Tab or the Window menu brings them back.") + "</qt>");
-		auto* panelsNote = new QLabel(tr("Tab hides or shows all panels. Shift+Tab hides or shows all panels except the Tools panel and the Control panel. Both are in the Window menu too."), panelsTab);
+		// SCRIMBLE 2026-12-26 (owner: "This is supposed to be mobile."): a hidden panel always leaves a finger-sized tab
+		// at its edge, so InDesign's Auto-Show Hidden Panels (show for a moment while the pointer is at the side) has no
+		// job here. Until then:
+		// m_autoShowHiddenPanels = new QCheckBox(tr("Auto-Show Hidden Panels"), panelsTab);
+		// m_autoShowHiddenPanels->setToolTip("<qt>" + tr("While Tab or Show/Hide All Panels has hidden the panels, a thin strip at the side of the window brings them back for a moment when you tap it. Off: only Tab or the Window menu brings them back.") + "</qt>");
+		// auto* panelsNote = new QLabel(tr("Tab hides or shows all panels. Shift+Tab hides or shows all panels except the Tools panel and the Control panel. Both are in the Window menu too."), panelsTab);
+		auto* panelsNote = new QLabel(tr("The Tools panel, the Control panel and the panels each have a Hide button. A hidden one leaves a tab at the edge of the window: tap it to show it again. Window > Tools, Control and Panels do the same. With a keyboard, Tab hides or shows all panels and Shift+Tab all but the Tools panel and the Control panel."), panelsTab);
 		panelsNote->setWordWrap(true);
 		panelsLayout->addWidget(m_autoCollapseIconPanels);
-		panelsLayout->addWidget(m_autoShowHiddenPanels);
+		// panelsLayout->addWidget(m_autoShowHiddenPanels);   (until 2026-12-26)
 		panelsLayout->addWidget(panelsNote);
 		panelsLayout->addStretch(1);
 		tabWidget->addTab(panelsTab, tr("Panels"));
@@ -168,10 +172,12 @@ void Prefs_UserInterface::saveGuiToPrefs(struct ApplicationPrefs *prefsData) con
 	prefsData->uiPrefs.showLabelsOfInactiveTabs = showLabelsOfInactiveTabs->isChecked();
 	prefsData->uiPrefs.forceFloatingContainerTitleBar = forceFloatingContainerTitleBarCheckBox->isChecked();
 	// SCRIMBLE 2026-12-25: InDesign's Panels settings
-	if (m_autoCollapseIconPanels && m_autoShowHiddenPanels)
+	// if (m_autoCollapseIconPanels && m_autoShowHiddenPanels)   (until 2026-12-26)
+	if (m_autoCollapseIconPanels)
 	{
 		ScrimbleCollapse::setAutoCollapseIconPanels(m_autoCollapseIconPanels->isChecked());
-		ScrimbleCollapse::setAutoShowHiddenPanels(m_autoShowHiddenPanels->isChecked());
+		if (m_autoShowHiddenPanels) // not made since 2026-12-26
+			ScrimbleCollapse::setAutoShowHiddenPanels(m_autoShowHiddenPanels->isChecked());
 		if (ScCore && ScCore->primaryMainWindow() && ScCore->primaryMainWindow()->scrimblePanelVisibility)
 			ScCore->primaryMainWindow()->scrimblePanelVisibility->preferencesChanged();
 	}

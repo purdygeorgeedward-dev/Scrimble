@@ -584,7 +584,7 @@ George requested builds of AEPro, ITM and Krimble, followed by Scrimble. Those t
 
 CI run [51867798660](https://github.com/purdygeorgeedward-dev/Scrimble/actions/runs/51867798660) (#12), source `1b57171e8795b5ac0bc2a67a3a6deeaa7e304734`, completed successfully at 5:22 PM MST December 25. The pipeline restored `scrimble-debug-keystore-v1`; Gradle processed the debug manifest, validated debug signing, and packaged `scrimble-0.1.0-alpha.5-arm64-debug.apk` (138,400,065 bytes). [APK ZIP](https://github.com/purdygeorgeedward-dev/Scrimble/actions/runs/51867798660/artifacts/17880794691) (65,512,266 bytes; artifact ZIP SHA-256 `88ceac5d6b78c0eef8957489cbe56c9e46ee43be011f3aec0054ace7879a256b`). The final APK's manifest and certificate have not been independently extracted; device testing on the Galaxy A26 is still needed to reproduce the reported touch crash and obtain the new diagnostic report. No production release published.
 
-### December 25, 2026, 7:58 PM - 8:30 PM MST: collapsible panels and tool bars, as in InDesign (pushed, not built)
+### December 25, 2026, 7:58 PM - 8:15 PM MST: collapsible panels and tool bars, as in InDesign (pushed, not built)
 
 Asked (owner, 7:58 PM, in the main chat): "Scrimble has a very crowded interface." / "It needs collapsible UI elements."
 Before that: "Can the various toolbars in the app be collapsed?" The main chat had checked 9ee153c: toolbox, Control
@@ -679,3 +679,60 @@ Not tried / open:
   height limit is meant to win.
 - InDesign's floating Tools panel's third layout (single row) is not done: Scrimble's toolbox cannot float.
 - Contextual Task Bar is not hidden by Tab (not known whether InDesign hides it).
+
+Correction (Dec 25, 8:25 PM): the entry above and its push log line first said 8:30 PM; the push (b324a16) was at
+about 8:15 PM MST.
+
+### December 25, 2026, 8:18 PM - 8:30 PM MST: collapse made touch first (pushed, not compiled, not built)
+
+Asked (owner, relayed from the main chat, replying to the b324a16 report): 8:18 PM "This is supposed to be mobile.",
+8:19 PM "Or a menu." The main chat's note with it: every panel, the Tools panel and the Control panel need a visible,
+finger-sized tap target to collapse and to restore; don't rely on double tap; keys only as extras; install nothing (the
+Qt question stays unanswered); push with [skip ci], no build.
+
+Why the first version fell short on a phone: Tab and Shift+Tab need a keyboard; the 2026-12-25 side strips were 12 px
+and only showed things "for a moment"; the toolbox double arrow and the Control panel fold were 14-16 px; panel groups
+could only be minimized by a double tap.
+
+What changed (Scrimble workspace only):
+1. ScrimblePanelVisibility (ui/scrimblecollapse.*): public hideSide()/showSide()/sideHidden() for the three sides
+   (Left = Tools panel, Top = Control panel, Right = panel strip with its open panels). While a side is hidden, however
+   it was hidden (its Hide button, Tab, Show/Hide All Panels, the Window menu), a finger-sized tab sits at that edge of
+   the window (touchSize() wide, twice that long, chrome colour with a border and a double arrow pointing inward; left
+   and right near the top, top tab in the middle). A tap brings that side back and it stays (no "for a moment").
+   The tabs follow each bar's visibilityChanged. When all three are shown again, the next Tab hides again.
+   The thin strips and the "for a moment" code of 2026-12-25 are under #if 0 (ScrimbleEdgeStrip, showSideForAMoment,
+   hideSidesShownForAMoment, updateStrips, placeStrips, old constructor, hidePanels, showPanels, eventFilter).
+   Auto-Collapse Icon Panels (tap on the page closes a panel opened from its icon) stays.
+2. Hide buttons, finger-sized (ScrimbleWorkspace::touchSize(), 34 px on phones), icon |<< pointing at the edge
+   (ScrimbleCollapse::hideToEdgeIcon):
+   - Tools panel: "Hide Tools Panel" on top; the single/double column double arrow under it (side by side with two
+     columns or more), both finger-sized now; then Krimble's handle and the tools.
+   - Control panel: the left button now hides it ("Hide Control Panel"); the 2026-12-25 thin fold (setCollapsed, prefs
+     key controlPanelCollapsed) is no longer used or read.
+   - Panel strip: "Hide Panels" above the Expand Panels / Collapse to Icons double arrow; both finger-sized. Hiding the
+     strip closes its open panels too and brings the same ones back with it.
+3. Each panel group (the docking area the strip's panels open in): its "Collapse to Icons" button is finger-sized, and
+   a finger-sized Minimize / Restore button sits beside it on the sheet along the bottom (portrait): Minimize shrinks
+   the sheet to its tab row, Restore gives it 40% of the height. Beside the page (landscape) only Collapse to Icons
+   shows, since there is no smaller size to go to. A panel collapsed to its icon is restored by tapping its icon, as
+   in InDesign. Double tap on a tab still minimizes, as an extra.
+4. Menu: Window > Panels (new, checkable) beside Window > Tools and Window > Control; all three go through
+   ScrimblePanelVisibility, so the restore tabs follow the menu too. Window > Show/Hide All Panels and
+   Show/Hide Panels except Tools and Control stay.
+5. Preferences > User Interface > Panels: Auto-Show Hidden Panels taken out (commented): a hidden panel always leaves
+   its tab, so InDesign's "show for a moment at the side" has no job. The note there now describes the buttons, tabs and
+   menu first, keys last.
+
+InDesign's terms used: Tools panel, Control panel, Window > Tools, Window > Control, Collapse to Icons, Expand Panels,
+Auto-Collapse Icon Panels. Not InDesign's (none exists for these): the Hide buttons, the restore tabs, Window > Panels,
+Minimize / Restore button on a panel group (InDesign does that by double click).
+
+Checked: read through against the docking library headers and the earlier code. NOT compiled (no Qt in this session;
+installing it was not allowed: the question to the owner is open), not built, not tried anywhere.
+
+Open:
+- Toolbox in one column is now 2 x 34 px taller at the top (Hide and double arrow) than before 2026-12-25.
+- Whether the app style sheet's touch sizes for QToolButton change the fixed sizes set here.
+- Restore tabs sit over the page's edge; they may cover a little of the pasteboard.
+- Hidden states are not saved for the next start.
