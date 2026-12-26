@@ -54,6 +54,7 @@ for which a new license (GPL+exception) is in place.
 #include "ui/fsw/firststartwizard.h"
 #include "ui/splash.h"
 #include "ui/factories/scribusproxystyle.h"
+#include "ui/scrimbleuiscale.h" // RESTART 2026-12-26
 #include "undomanager.h"
 #include "util_debug.h"
 #include "util_ghostscript.h"
@@ -342,6 +343,10 @@ const QString &ScribusCore::getGuiLanguage() const
 void ScribusCore::initSplash(bool showSplash)
 {
 	m_SplashScreen = nullptr;
+	// RESTART 2026-12-26 (owner: "Try adding the scaling prompt."; from android-port 9632f24): phones first ask for the
+	// interface scale (until told not to), before any window is shown.
+	if (usingGUI())
+		ScrimbleUiScale::askAtStart();
 	if (!showSplash)
 		return;
 

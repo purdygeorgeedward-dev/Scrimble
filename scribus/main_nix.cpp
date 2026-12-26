@@ -40,6 +40,7 @@ for which a new license (GPL+exception) is in place.
 
 #include "scconfig.h"
 #include "scpaths.h"  // ANDROID PORT 2026-12-11
+#include "ui/scrimbleuiscale.h" // RESTART 2026-12-26
 
 int mainApp(int argc, char **argv);
 void initCrashHandler();
@@ -88,6 +89,9 @@ int mainApp(int argc, char **argv)
 	// Android's native options menu.
 	QCoreApplication::setAttribute(Qt::AA_DontUseNativeMenuBar);
 #endif
+	// RESTART 2026-12-26 (owner: "Try adding the scaling prompt."; from android-port aafc50b): phones scale the whole
+	// interface (75 % unless another size is saved); Qt reads this as the application starts.
+	ScrimbleUiScale::apply();
 	ScribusQApp app(argc, argv);
 	initCrashHandler();
 	app.parseCommandLine();

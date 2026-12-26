@@ -64,3 +64,35 @@ Asked (owner, 7:59 AM MST, main chat): "Clearing the data never did anything. Go
 - Launcher name and package are still Scribus's at this commit (scribus_app, org.qtproject.example.scribus_app). Uninstall
   the old Scrimble first.
 - Next: owner's phone result. Then add changes back from f79378e in original order, small batches, a build each.
+
+### 10:22 AM - 10:45 AM: build 13 shows a blank white screen; scaling prompt added (batch 1)
+
+Asked (owner, main chat): 10:22 AM MST "This version just loads a blank white screen." 10:23 AM MST "Try adding the scaling prompt."
+
+Build 13 compared with build 7 (job logs of Actions runs 50889704822 and 51964905199):
+- Same code (3810095), same Qt (6.10.3 for Android), same NDK (27.2), same vcpkg commit (79db22a0), android-28.
+- APK artifacts differ by 122 bytes (113,662,805 vs 113,662,683 zipped). So build 13 is in effect build 7 rebuilt.
+- Differences: build 13 had no caches (GitHub caches are kept per branch; android-restart is new), so vcpkg libraries and
+  ccache were rebuilt from scratch with the same pinned versions, and the debug signing key is new (cache
+  scrimble-debug-keystore-v1 not found). The new key only matters for installing over older builds.
+- Nothing in the logs explains a white screen.
+
+Likely cause (from the code, not proven on the phone): at the first start after install, before any window is drawn,
+scpaths.cpp androidDataRoot() copies every Scribus data file from the APK into the app's storage on the main thread, then
+FcInit() and Scribus's font scan read all Android system fonts. Android shows Qt's empty white window until that ends.
+This happens on every fresh install and after each rebuild (the copy is stamped with the build time). On Dec 21 build 7
+showed the New Document dialog; how long the owner waited then is not recorded. Not checked: whether build 13 gets past it
+if left for some minutes, or on a second start.
+
+Batch 1 pushed (scaling prompt), from android-port, code unchanged except where noted:
+- scribus/ui/scrimbleuiscale.h/.cpp copied whole from android-port (aafc50b, 9632f24, 814ff2a): 75 % interface scale on
+  phones by default (QT_SCALE_FACTOR set before the application starts), "Interface scale" box at start-up (slider 50-150 %,
+  - and + buttons, "Show this at start-up", OK), choice used at once and saved in the app's own files folder (814ff2a fix).
+  addMenu() comes along but is not called (the toolbox that called it is not on this branch).
+- scribus/main_nix.cpp: ScrimbleUiScale::apply() before ScribusQApp is made.
+- scribus/scribuscore.cpp: ScrimbleUiScale::askAtStart() at the start of initSplash(), before any window.
+- scribus/CMakeLists.txt: Qt6::GuiPrivate (needed for the private scale call); CMakeLists_Sources.txt: the new file.
+- Not compiled here (no Qt in this session). The same file and the same two calls were compiled in builds 11 and 12; the
+  814ff2a part (writableFolder) never was.
+- Note: the box comes after the data copy and font scan above, so a first start still shows white until those finish.
+- Not built. Build waits for the owner.
