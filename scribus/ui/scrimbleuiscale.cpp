@@ -18,6 +18,7 @@ for which a new license (GPL+exception) is in place.
 #include <QDialog>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -27,6 +28,10 @@ for which a new license (GPL+exception) is in place.
 #include <QScreen>
 #include <QSlider>
 #include <QVBoxLayout>
+
+#if defined(Q_OS_ANDROID)
+#include <unistd.h>
+#endif
 
 // 2026-12-24: Qt reads QT_SCALE_FACTOR only as the application starts; a size chosen in the start-up box is put in
 // force with the private call below, which Qt allows while no window is shown.
@@ -39,7 +44,8 @@ namespace
 
 	QString settingPath()
 	{
-		return QDir::homePath() + QStringLiteral("/scrimble_ui_scale");
+		// return QDir::homePath() + QStringLiteral("/scrimble_ui_scale");   (until 2026-12-26: not writable on Android)
+		return ScrimbleUiScale::writableFolder() + QStringLiteral("scrimble_ui_scale");
 	}
 
 	bool onPhone()
@@ -54,6 +60,36 @@ namespace
 
 namespace ScrimbleUiScale
 {
+
+QString writableFolder()
+{
+#if defined(Q_OS_ANDROID)
+	// The package name is the process name; the app's files folder is /data/user/<user>/<package>/files.
+	static QString folder;
+	if (folder.isEmpty())
+	{
+		QString package;
+		QFile cmdline(QStringLiteral("/proc/self/cmdline"));
+		if (cmdline.open(QIODevice::ReadOnly))
+			package = QString::fromLocal8Bit(cmdline.readAll().split('\0').value(0)).section(QLatin1Char(':'), 0, 0).trimmed();
+		const int user = int(::getuid() / 100000);
+		if (!package.isEmpty())
+		{
+			const QString candidate = QStringLiteral("/data/user/%1/%2/files").arg(user).arg(package);
+			QDir().mkpath(candidate);
+			if (QFileInfo(candidate).isWritable())
+				folder = candidate + QLatin1Char('/');
+			else if (QFileInfo(QStringLiteral("/data/data/%1/files").arg(package)).isWritable())
+				folder = QStringLiteral("/data/data/%1/files/").arg(package);
+		}
+		if (folder.isEmpty())
+			folder = QDir::homePath() + QLatin1Char('/');
+	}
+	return folder;
+#else
+	return QDir::homePath() + QLatin1Char('/');
+#endif
+}
 
 int percent()
 {

@@ -18,6 +18,8 @@ for which a new license (GPL+exception) is in place.
 #ifndef SCRIMBLEUISCALE_H
 #define SCRIMBLEUISCALE_H
 
+#include <QString>
+
 #include "scribusapi.h"
 
 class QMenu;
@@ -37,6 +39,10 @@ namespace ScrimbleUiScale
 	/// Whether the box is shown at start-up (yes until unticked).
 	SCRIBUS_API bool asksAtStart();
 	SCRIBUS_API void setAsksAtStart(bool ask);
+	/// 2026-12-26: a folder Scrimble can write to, ending in "/". On Android this is the app's own files folder
+	/// (/data/user/<user>/<package>/files/): QDir::homePath() there is not writable, so nothing saved under it was
+	/// ever kept. Elsewhere the home folder. Safe to call before the application object exists.
+	SCRIBUS_API QString writableFolder();
 	/// Adds "Interface size" with its choices to a menu. parent is used for the "next start" message.
 	SCRIBUS_API void addMenu(QMenu* menu, QWidget* parent);
 }

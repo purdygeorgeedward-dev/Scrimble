@@ -13,6 +13,12 @@ what is already in the app as well as new work. Check names against Adobe's curr
 Dec 25: menus, commands, tool names and "parent page" wording were matched (not built; table, sources and what is still
 unlike InDesign in DEVELOPER_LOG.md, "6:30 AM - 6:50 AM" entry). New names go in actionmanager.cpp's Scrimble block.
 
+## Dec 26: build 12 crash on boot; crash report and scale setting now saved where Android allows (pushed, not built)
+- QDir::homePath() is not writable for an Android app: nothing saved there was kept (crash report, interface scale,
+  "Show this at start-up"). Use ScrimbleUiScale::writableFolder() (app's files folder on Android) for any Scrimble file.
+- Crash report now shown first at start-up (ScrimbleCrashLog::install, before the scale box). Boot crash cause not found;
+  not in the emulator. Detail: DEVELOPER_LOG.md, 2026-12-26 "8:48 PM" entry.
+
 ## Dec 25: crash on every touch (build 11), crash report (pushed, not built)
 - Owner: "It crashes every time I touch it." / "Not the scale box." Not reproduced on the desktop copy with real touch
   events (about 1,500), the Android-only code switched on, and window resizes. Detail: DEVELOPER_LOG.md, "9:50 AM" entry.

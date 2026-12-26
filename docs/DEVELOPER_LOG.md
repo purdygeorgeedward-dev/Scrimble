@@ -736,3 +736,42 @@ Open:
 - Whether the app style sheet's touch sizes for QToolButton change the fixed sizes set here.
 - Restore tabs sit over the page's edge; they may cover a little of the pasteboard.
 - Hidden states are not saved for the next start.
+
+## 2026-12-26 (Dec 25 evening, Mountain Time)
+
+### 8:48 PM - 9:10 PM: build 12 "Crash on boot"; why no crash report could appear; report fixed
+
+Reported (relayed from the main chat, Dec 25): on 0.1.0-alpha.5 (build 12, Actions run 51867798660) "Crash on boot";
+asked whether a crash report shows on a second start: "No."; the order: "Load, logo, UI, crash." (no touch needed).
+
+- Build 12 was made from 1b57171: it has the crash report (3c0378a) and the InDesign names (38653a4). It does not have
+  the collapsible panels (b324a16, 5eb2474), which came after it.
+- Emulator run 5 (Android 16, build 12 fresh): scale box, splash, main window; still running 30 s later; a second start
+  the same. No crash. Run 6: where the app can write.
+- Found: nothing Scrimble saves under QDir::homePath() is kept on Android. In run 6 the app's files folder
+  (/data/user/0/<package>/files) holds Scribus's own folders (settings, palettes, scrapbook, pagepresets: those use
+  QStandardPaths), but the app never wrote scrimble_ui_scale or scrimble_ui_scale_ask anywhere on the device (searched
+  all of /data and /). HOME is not set for an Android app, so QDir::homePath() is a folder it cannot write to. So:
+  - the crash report could never be written on a phone; that is why "No" report showed, whatever crashed;
+  - the interface scale chosen in the start-up box, and unticking "Show this at start-up", were never kept: the box
+    shows at every start and the scale is always 75 % at the next start.
+- Fixed: ScrimbleUiScale::writableFolder() (ui/scrimbleuiscale.*): on Android the app's own files folder, worked out
+  from the process name (the package) and the Android user (/data/user/<user>/<package>/files/, else
+  /data/data/<package>/files/), so it works before the application object exists (the scale is read before it).
+  Elsewhere the home folder, as before. The scale setting and the crash report both use it (old lines commented out).
+- Crash report shown at once at start-up (before the scale box and the main window), not after the main window: build
+  12 crashes right after its main window appears, so a report waiting for the main window would never be seen.
+- The message handler no longer stores a message written while it is storing one (no chance of it calling itself
+  without end).
+- Checked: desktop copy compiles and a waiting report shows full screen as the very first window; the Android branch
+  of writableFolder() compiled in a small test program. Not built for Android.
+
+Cause of the boot crash: not found. It does not happen in the emulator with a fresh install (Android 16 or 14), and
+the desktop copy with the same code does not crash. What the phone has that the emulator does not: the settings and
+files saved by builds 7 to 11 (including whatever Scribus's own crash handler saved during the build 11 crashes), a
+real arm64 processor, Samsung's system. A quick way to tell whether saved settings are the cause, without a build:
+clearing Scrimble's storage on the phone (Settings > Apps > Scrimble > Storage > Clear data; it removes Scrimble's
+saved settings and anything saved inside the app). Otherwise the next build's report will show where it crashes.
+
+Seen in the emulator's log, not fixed (harmless): at start Qt warns "QString::arg: 2 argument(s) missing" for the
+workspace style sheet (ScrimbleWorkspace::styleSheet()).

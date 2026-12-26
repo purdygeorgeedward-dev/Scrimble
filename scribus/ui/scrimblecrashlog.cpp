@@ -40,6 +40,7 @@ for which a new license (GPL+exception) is in place.
 #define SCRIMBLE_CRASHLOG_POSIX 1
 #endif
 
+#include "ui/scrimbleuiscale.h"
 #include "ui/scrimbleworkspace.h"
 
 namespace
@@ -70,6 +71,16 @@ namespace
 
 	void messageHandler(QtMsgType type, const QMessageLogContext& context, const QString& message)
 	{
+		// 2026-12-26: a message written while this one is being stored (on this thread) is only passed on, never
+		// stored, so that the handler can never call itself without end.
+		static thread_local bool busy = false;
+		if (busy)
+		{
+			if (g_previousMessageHandler)
+				g_previousMessageHandler(type, context, message);
+			return;
+		}
+		busy = true;
 		static const char* const kinds[] = { "debug", "warning", "critical", "fatal", "info" };
 		const char* kind = (type >= 0 && type <= 4) ? kinds[type] : "message";
 		// Font coverage notes come by the hundred at start-up and say nothing about a crash.
@@ -78,6 +89,7 @@ namespace
 			const QByteArray text = QString("%1: %2").arg(QLatin1String(kind), message.left(200)).toUtf8();
 			addLine(g_messages, text.constData());
 		}
+		busy = false;
 		if (g_previousMessageHandler)
 			g_previousMessageHandler(type, context, message);
 	}
@@ -238,7 +250,7 @@ namespace
 	{
 		if (g_previousReport.isEmpty())
 			return;
-		QDialog dialog(QApplication::activeWindow());
+		QDialog dialog(QApplication::activeWindow()); // none yet at start-up (2026-12-26)
 		dialog.setObjectName(QStringLiteral("ScrimbleCrashReport"));
 		dialog.setWindowTitle(QCoreApplication::translate("ScrimbleCrashLog", "Crash report"));
 		// Large and high in contrast, as the start-up scale box.
@@ -289,8 +301,10 @@ void install()
 {
 	if (!ScrimbleWorkspace::isPhone())
 		return;
-	const QString path = QDir::homePath() + QStringLiteral("/scrimble_crash.txt");
-	// The report the last run left: kept as the previous one, shown once the main window is up.
+	// const QString path = QDir::homePath() + QStringLiteral("/scrimble_crash.txt");   (until 2026-12-26: not writable
+	// on Android, so no report was ever kept)
+	const QString path = ScrimbleUiScale::writableFolder() + QStringLiteral("scrimble_crash.txt");
+	// The report the last run left: kept as the previous one, and shown at once (below).
 	QFile last(path);
 	if (last.exists() && last.open(QIODevice::ReadOnly))
 	{
@@ -306,26 +320,30 @@ void install()
 #ifdef SCRIMBLE_CRASHLOG_POSIX
 	installSignalHandlers();
 #endif
+	// 2026-12-26: shown at once, before the scale box and the main window. Build 12 crashed on every start just after
+	// its main window appeared, so a report waiting for the main window would never be seen. Until 2026-12-26:
+	// if (!g_previousReport.isEmpty())
+	// {
+	// 	// Once the main window is up and nothing else (the start-up scale box) is open.
+	// 	auto* wait = new QTimer(qApp);
+	// 	wait->setInterval(1000);
+	// 	QObject::connect(wait, &QTimer::timeout, qApp, [wait]() {
+	// 		if (QApplication::activeModalWidget() != nullptr || QApplication::activePopupWidget() != nullptr)
+	// 			return;
+	// 		bool mainWindowUp = false;
+	// 		const auto windows = QApplication::topLevelWidgets();
+	// 		for (const QWidget* w : windows)
+	// 			mainWindowUp = mainWindowUp || (w->isVisible() && w->inherits("ScribusMainWindow"));
+	// 		if (!mainWindowUp)
+	// 			return;
+	// 		wait->stop();
+	// 		wait->deleteLater();
+	// 		showPreviousReport();
+	// 	});
+	// 	wait->start();
+	// }
 	if (!g_previousReport.isEmpty())
-	{
-		// Once the main window is up and nothing else (the start-up scale box) is open.
-		auto* wait = new QTimer(qApp);
-		wait->setInterval(1000);
-		QObject::connect(wait, &QTimer::timeout, qApp, [wait]() {
-			if (QApplication::activeModalWidget() != nullptr || QApplication::activePopupWidget() != nullptr)
-				return;
-			bool mainWindowUp = false;
-			const auto windows = QApplication::topLevelWidgets();
-			for (const QWidget* w : windows)
-				mainWindowUp = mainWindowUp || (w->isVisible() && w->inherits("ScribusMainWindow"));
-			if (!mainWindowUp)
-				return;
-			wait->stop();
-			wait->deleteLater();
-			showPreviousReport();
-		});
-		wait->start();
-	}
+		showPreviousReport();
 }
 
 void note(const QString& line)

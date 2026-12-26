@@ -57,6 +57,9 @@ while read -r cmd a b c <&3; do
     stop) adb shell am force-stop "$PKG" < /dev/null; log "stopped Scrimble" ;;
     files) adb shell "ls -laR /data/data/$PKG/files | head -80" > "$OUT/files-$a.txt" 2>&1 < /dev/null; log "files list $a" ;;
     noinstall) ;;
+    env) p=$(alive); adb shell "cat /proc/$p/environ | tr '\\0' '\\n'" > "$OUT/env-$a.txt" 2>&1 < /dev/null
+         adb shell "find / -xdev -name 'scrimble_ui_scale*' 2>/dev/null; find /data -name 'scrimble*' 2>/dev/null" > "$OUT/find-$a.txt" 2>&1 < /dev/null
+         log "environment and scrimble files $a" ;;
   esac
 done 3< emulator/steps.txt
 
