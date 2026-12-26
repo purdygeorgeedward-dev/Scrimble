@@ -269,3 +269,20 @@ Asked the owner what he touched and whether he changed the size in the box.
   android-port's Dec 25 trace found the same. Opening it only makes a new pop-up window, which Qt sizes with its scale
   factor. That fits the lead above: a scale factor changed while the app runs (setGlobalFactor) could break the first new
   window made after the change. Still unproven; the 75 % test with build 15 tells.
+
+### 12:07 PM - 12:08 PM: scale box ruled out; the plugin warning fixed (batch 4)
+
+- Owner, 12:07 PM MST: "I tried both. Crash. It was crashing before we added the slider." So the File crash happens with the
+  box left at 75 % too, and the runtime scale change is not the cause. Lead dropped. The crash is most likely in the base
+  Scribus Android port itself (build 13 never got far enough on his phone to show it).
+- Owner, 12:08 PM MST: "Please fix the dependency error at the top." (the "problem loading 12 of 59 plugins" warning)
+- Batch 4, from android-port 24758b8 (Dec 24), code copied as is (comment tags renamed RESTART), docs not copied:
+  - scribus/CMakeLists.txt: the 12 text importers under plugins/gettext (they are not Scribus plugins: no <name>_getPlugin)
+    get their own build-time list SCRIBUS_ANDROID_GETTEXT_PLUGINS and are taken out of the plugin manager's list; they are
+    still packed in the APK's library folder.
+  - scribus/gtgettext.cpp: on Android the importers are loaded by name from that list and from the APK's library folder
+    (no gettext/ folder there); an empty or unknown importer choice no longer reads m_importers[-1].
+  - android-port checked this on a desktop copy that mimics the APK's single library folder; never built for Android
+    before (android-port builds 11 and 12 had it, but their crashes hid any result).
+- Not built. Next idea for the File crash, not started: a crash report on the phone (android-port 3c0378a + 814ff2a:
+  where it crashed, the last messages, shown at the next start) so the phone itself says where it breaks.
