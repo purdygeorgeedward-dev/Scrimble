@@ -142,3 +142,13 @@ Batch 3, taken from android-port where the work exists (code copied, Scrimble-wo
 - Not in this batch (still say Scribus): colour set names "Scribus Basic"/"Scribus Small" and PDF Creator/Producer metadata
   (android-port aafc50b also renamed those, with a migration of saved names); Android package name.
 - Not compiled here (no Qt in this session); not built. Build waits for the owner.
+
+### 10:55 AM - 10:56 AM: build 14 passed; release restart.2 prepared
+
+- Actions run 51982979602 (build 14) SUCCESS at 10:55 AM MST from f2506dc (batches 1 and 2). Caches from build 13 were used.
+- APK: scrimble-arm64-debug-run14.apk, artifact scribus-android-apk (id 17927131341, 113,838,368 bytes zipped), expires
+  2027-01-09. Logs artifact 17926523883, apk.log artifact 17926966487.
+- Release target branch release-restart.2 pushed at f2506dc. Release details: docs/releases/v0.0.1-restart.2.md.
+- docs/releases/restart.1.md renamed to v0.0.1-restart.1.md (files are named by tag from now on).
+- Batch 3 (1af0517) is not in build 14.
+- Not checked: the APK was not opened (artifact downloads are blocked from the session); not run on a phone.
