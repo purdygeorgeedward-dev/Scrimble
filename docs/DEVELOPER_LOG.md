@@ -286,3 +286,22 @@ Asked the owner what he touched and whether he changed the size in the box.
     before (android-port builds 11 and 12 had it, but their crashes hid any result).
 - Not built. Next idea for the File crash, not started: a crash report on the phone (android-port 3c0378a + 814ff2a:
   where it crashed, the last messages, shown at the next start) so the phone itself says where it breaks.
+
+### 12:09 PM - 12:10 PM: what every crashing build shares that builds 7 and 8 did not
+
+Owner, 12:08 PM MST: "Make a list for yourself of every change that occurred before the crash. Could it be that one of
+the items we removed was responsible?" (The scale box thread is writing the full list; this is my part of it.)
+- android-port order (code commits): build 7 3810095; then f79378e dialog fitter, slices 1-9 (Dec 21), 8c3bdc3 key -> build 8;
+  e01c3ba no set-up screens + phone defaults, e1aeb7c Scribus->Scrimble translator, 4233044 icon/manifest/adjustResize,
+  abf8c53 keyboard, f7b24a6 workspace only on phones, 160cf6e phone sizing filter, aafc50b 75 % scale (QT_SCALE_FACTOR)
+  and removals (splash off, manual, web links, update check, colour set names) -> build 9; ef028ab splash -> build 10;
+  "very crashy" first reported Dec 24 2:55 PM on build 10 or earlier; then 48964f5 icons, InDesign items 1-60, theme,
+  24758b8, 9632f24 slider -> build 11 (File crash).
+- Shared by android-port builds 9-11 and restart build 15, missing from builds 7 and 8:
+  1. QT_SCALE_FACTOR=0.75 set before the app starts (ScrimbleUiScale::apply, aafc50b). Present even when the box is left
+     at 75 %, so "I tried both" does not rule it out. Qt then draws every window, menus included, at a fractional scale.
+  2. No first start wizard and no New Document dialog at start; a document made by newDocFromDefaults (e01c3ba).
+  3. ScrimbleNameTranslator (e1aeb7c).
+  4. Phone defaults: Fusion style, light palette, en_US, inches, US Letter (e01c3ba).
+- Free test for 1 with build 15: pick 100 % in the box, close Scrimble fully, open it again (it starts at 100 %, no
+  fractional scale), press OK, tap File. Build 15 saves the size (814ff2a part is in it).
