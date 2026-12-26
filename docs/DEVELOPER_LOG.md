@@ -321,3 +321,9 @@ the items we removed was responsible?" (The scale box thread is writing the full
   fractional QT_SCALE_FACTOR. Not settled.
 - Lead 2: the document made at start without the New Document dialog (newDocFromDefaults), first touched as the first
   event on its view. Not checked on a phone.
+- Owner, 12:10 PM MST: "We had no scaling at all when it started crashing." So the 75 % scale lead is out too (on android-port
+  the scale came in build 9; he places the first crashes before it, so build 8 or earlier). Build 8 had no set-up removal
+  either (that came in build 9), so the set-up removal is not the first cause. What build 8 and build 15 share is the plain
+  Android port itself (docking without X11, start-up code, plugin loading). Looked at the docking changes for Android
+  (DockFocusController, DockManager): nothing found that would crash on a first touch. A crash report from the phone is the
+  next step; asked him whether to add it and build.
