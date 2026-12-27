@@ -58,3 +58,4 @@ Dated record of every push for the Scribus Android port. Times are Mountain Time
 - 3:41 PM MST, android-restart ([skip ci], starts no build): owner: "Remove startup screen again. No fix there." SCRIMBLE_SKIP_SETUP_SCREENS 1 again. Not built.
 
 - 2026-12-26 3:52 PM MST, android-restart: docs only, build 17 white screen after Force stop, where start-up can stop before the log box, offer of a plain Android log screen. Not built.
+- 2026-12-26 5:15 PM MST, android-restart (docs only, [skip ci], starts no build): crash investigation notes and two phone logs. No code changed.

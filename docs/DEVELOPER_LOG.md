@@ -473,3 +473,67 @@ Code check (main_nix.cpp, scrimblecrashlog.cpp). Before the last-run log box can
 The splash in build 17's first run means steps 1-3 finished at least once. The box also needs a log file from a previous fresh start (files/scrimble_log.txt in the app's private folder), and only a fresh process shows it.
 Weak point: everything that shows the log depends on Qt itself working. The log file is in the app's private folder, which the owner can't open on the phone.
 Offer (not done, waiting on the owner): a small plain Android screen, written in Java, that opens before Qt loads, shows the last log with Copy and Continue, then starts Qt. It doesn't depend on Qt, fonts or the data copy. Copying the log to the shared Download folder was considered; Android 11+ storage rules make direct writes there unreliable, so the Java screen is the better route.
+
+## 2026-12-26 4:14 PM - 5:15 PM MST: crash investigation (notes only, no code change, no build)
+
+Asked (owner, 4:14 PM MST): find the cause of the crashes. Model: Claude Sonnet.
+State at the end: no build has been usable on the owner's phone (his words: "Its a dead project", "None of them do").
+No fix. The findings below are leads, not proven causes.
+
+### Two separate failures
+1. Crash on tap after the main window shows (builds 11 and 15; build 11: tapping File).
+2. White screen / stuck splash at start (build 17, and possibly 13 and 16).
+
+### Lead for 1: Qt's Android deadlock protector (not proven)
+- Qt 6.10.3 (used by these builds), qandroidplatformopenglwindow.cpp, eglSurface(): a new window that needs its
+  surface calls qFatal if the protector is already held. The keyboard (QAndroidInputContext::runOnQtThread) and the
+  accessibility bridge (androidjniaccessibility.cpp) hold it while the Android thread waits on Qt.
+- Qt bugs QTBUG-140490 and QTBUG-144207 are listed as fixed in Qt 6.12.1, and the 6.12.1 eglSurface() has no such abort.
+  Scrimble has not been built with 6.12.1; it may need code changes.
+- The owner's phone has an accessibility service on (KillApps). The emulator runs did not show the crash.
+- Does not explain a crash from tapping the blank page.
+- Not tested: with KillApps off, build 17 never reached the main window, so no File tap was possible.
+
+### Finding for 2: build 17 stops at "Initializing Plugins"
+- Both logs below end at STEP status: Initializing Plugins, before the first "Plugin: loading" line.
+- Taps on the splash were still delivered afterwards, so the main thread was running an event loop.
+- Inference: ScSplashScreen::setStatus -> QSplashScreen::showMessage -> repaint() -> processEvents() does not return.
+  Build 15 has the same splash and got past this point, so this is not proven.
+- Same stop with the first start wizard (3:36 PM) and without it (4:40 PM, KillApps off).
+- 4:40 PM run also shows EGL warnings while the scale box was up (no EGLSurface, eglSwapBuffers failed 300d).
+- Proposed, not done: on phones stop the splash repainting for each status message and log each step around it.
+
+### Phone log, build 17 run started 3:36 PM (pasted by the owner; touch lines shortened)
+    15:36:11.598 Scrimble log, version 0.0.1-restart.5
+    15:36:15.822 STEP data files: copy from the APK starts (first start after an install)
+    15:36:15.822 STEP data files: ready
+    15:36:16.456 STEP fontconfig: FcInit done
+    15:36:16.473 STEP scale box: about to show
+    15:36:18.808 STEP scale box: closed
+    15:36:20.072 STEP status: Creating Font Cache
+    15:36:22.247 STEP status: Font System Initialized
+    15:36:22.391 STEP status: Reading Preferences
+    15:36:22.408 STEP first start wizard: about to show
+    15:36:34.469 STEP first start wizard: closed
+    15:36:35.572 STEP core services start
+    15:36:35.592 warning: QFont::setPointSize: Point size <= 0 (-1)
+    15:36:35.660 STEP status: Initializing Plugins
+    15:39:00     touch and release on ScSplashScreenClassWindow (last lines)
+
+### Phone log, build 17 run started 4:40 PM, KillApps off
+    16:40:27.414 Scrimble log, version 0.0.1-restart.5
+    16:40:27.442 STEP fontconfig: FcInit done
+    16:40:34.197 STEP last run's log closed
+    16:40:34.258 STEP scale box: about to show
+    16:40:36.317 warning: makeCurrent(): no EGLSurface, likely Surface destroyed by Android.
+    16:40:36.320 warning: QRhiGles2: Failed to make context current. Expect bad things to happen.
+    16:40:43.337 warning: QEGLPlatformContext: eglSwapBuffers failed: 300d
+    16:40:43.906 STEP scale box: closed
+    16:40:45.595 STEP status: Reading Preferences
+    16:40:45.684 STEP core services start
+    16:40:45.761 STEP status: Initializing Plugins
+    16:40:57     touch and release on ScSplashScreenClassWindow (last lines)
+
+### Older APKs the owner asked about (Actions artifacts)
+- Build 15 (Scribus's own layout): run 51986870583, artifact 17927664655, expires 2027-01-09.
+- Build 11 (InDesign-style): run 51733575976, artifact 17851440780, expires 2027-01-08. 4:47 PM: "Still doesnt work."
