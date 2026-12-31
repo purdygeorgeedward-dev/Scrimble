@@ -1,85 +1,94 @@
 #!/usr/bin/env python3
-# 2026-12-31: use the owner's approved complete red-S/paper artwork.
-# Keep the source PNG unchanged. Generate only Android-required sizes and masks.
+# RESTART 2026-12-26: makes the Android launcher icons from the owner's icon (red serif S on a half black, half white
+# square, android/icon/scrimble-icon-512.png). Owner, Dec 26: "Yes" to putting it in as the app icon on android-restart.
+# Based on android-port's android/icon/make_icons.py (Dec 22). Run from the repo root: python3 android/icon/make_icons.py
+# (needs Pillow). Writes android/package-source/res/mipmap-*/.
+# 2026-12-26: owner sent the glossy, shaded red S ("The s is the new icon.", "Push all of it and build it"). It is now
+# scrimble-icon-512.png; the earlier flat S is kept as scrimble-icon-512-flat.png. The S layer now keeps the icon's own
+# shading instead of one flat red.
 import math
-from pathlib import Path
+import os
 from PIL import Image, ImageDraw
 
-ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT / "icon" / "scrimble-icon-512.png"
-RES = ROOT / "package-source" / "res"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(ROOT, "icon", "scrimble-icon-512.png")
+RES = os.path.join(ROOT, "package-source", "res")
+
+# launcher icon sizes (48 dp) and adaptive layer sizes (108 dp) per density
 DENSITIES = {"mdpi": 1.0, "hdpi": 1.5, "xhdpi": 2.0, "xxhdpi": 3.0, "xxxhdpi": 4.0}
+
 src = Image.open(SRC).convert("RGBA")
 W, H = src.size
-assert (W, H) == (512, 512), "Approved launcher artwork must be 512x512"
-p = src.load()
+px = src.load()
 
-# Retain the source's paper texture, depth and original contact shadow together.
-# Scale the complete composite so the red letter fits Android's 66dp safe circle.
-# Padding is edge extension of the supplied artwork, not a redrawn background.
-sig = Image.new("L", src.size)
-mp = sig.load()
+# The S: the red pixels of the icon, as a soft mask, drawn in the icon's own red.
+s_mask = Image.new("L", src.size, 0)
+mp = s_mask.load()
 max_dist = 0.0
 for y in range(H):
     for x in range(W):
-        r, g, b, a = p[x, y]
+        r, g, b, a = px[x, y]
         redness = r - max(g, b)
-        if redness > 40 and a:
-            mp[x, y] = min(a, int(min(255, redness * 255 / 180)))
-            max_dist = max(max_dist, math.hypot(x - (W - 1)/2, y - (H - 1)/2))
-assert max_dist > 0
-safe_radius = (66.0 / 2) / 108.0 * W
-scale = min(1.0, (safe_radius - 2) / max_dist)
-side = int(W * scale)
-small = src.resize((side, side), Image.Resampling.LANCZOS)
-offset = (W - side) // 2
-sp = small.load()
-# Extend existing edge pixels through the adaptive icon bleed area.
-bg = Image.new("RGBA", src.size)
-bp = bg.load()
-for y in range(H):
-    for x in range(W):
-        bp[x,y] = sp[min(side-1,max(0,x-offset)),min(side-1,max(0,y-offset))]
-# Keep the full approved composite on a single layer; avoid extracting the
-# letter or losing its shadow. Adaptive foreground can be transparent.
-fg = Image.new("RGBA", src.size, (0,0,0,0))
-mono_mask = Image.new("L", src.size, 0)
-mono_mask.paste(sig.resize((side,side), Image.Resampling.LANCZOS),(offset,offset))
-mono = Image.new("RGBA", src.size, (255,255,255,0))
-mono.putalpha(mono_mask)
+        if redness > 40:
+            mp[x, y] = min(255, int(redness * 255 / 180))
+            max_dist = max(max_dist, math.hypot(x - W / 2 + 0.5, y - H / 2 + 0.5))
+# red = (249, 2, 1, 255)
+# s_layer = Image.new("RGBA", src.size, (0, 0, 0, 0))
+# s_layer.paste(Image.new("RGBA", src.size, red), (0, 0), s_mask)
+s_layer = Image.new("RGBA", src.size, (0, 0, 0, 0))
+s_layer.paste(src, (0, 0), s_mask)
 
-# Legacy square icons use the unmodified source composition. The legacy round
-# variant uses the same safe central 72dp view as adaptive launchers.
-crop_side = round(W*72/108)
-c = (W-crop_side)//2
-round_icon = bg.crop((c,c,c+crop_side,c+crop_side)).resize(src.size,Image.Resampling.LANCZOS)
-circle = Image.new("L",src.size,0)
-ImageDraw.Draw(circle).ellipse((0,0,W-1,H-1),fill=255)
-round_icon.putalpha(circle)
+# Background layer: black left, white right, split where the icon splits it (full bleed, 108 dp).
+split = W // 2
+for x in range(W):
+    if px[x, 5][0] > 128:
+        split = x
+        break
+bg = Image.new("RGBA", src.size, (255, 255, 255, 255))
+ImageDraw.Draw(bg).rectangle([0, 0, split - 1, H], fill=(0, 0, 0, 255))
+
+# Foreground layer: every pixel of the S kept inside Android's safe zone, the 66 dp circle in the middle of the
+# 108 dp layer, so no launcher mask (circle, squircle, teardrop) cuts it.
+safe_radius = (66.0 / 2) / 108.0 * W
+scale = min(1.0, safe_radius / max_dist)
+small = s_layer.resize((max(1, int(W * scale)), max(1, int(H * scale))), Image.LANCZOS)
+fg = Image.new("RGBA", src.size, (0, 0, 0, 0))
+fg.paste(small, ((W - small.width) // 2, (H - small.height) // 2), small)
+
+# Monochrome layer for themed icons (Android 13+): the S shape only.
+mono = Image.new("RGBA", src.size, (0, 0, 0, 0))
+mono.paste(Image.new("RGBA", src.size, (255, 255, 255, 255)), (0, 0), fg.split()[3])
 
 def save(img, folder, name, size):
-    d=RES/folder
-    d.mkdir(parents=True,exist_ok=True)
-    img.resize((size,size),Image.Resampling.LANCZOS).save(d/name,optimize=True)
+    d = os.path.join(RES, folder)
+    os.makedirs(d, exist_ok=True)
+    img.resize((size, size), Image.LANCZOS).save(os.path.join(d, name), optimize=True)
 
-for name,k in DENSITIES.items():
-    folder="mipmap-"+name
-    save(src,folder,"ic_launcher.png",int(48*k))
-    save(round_icon,folder,"ic_launcher_round.png",int(48*k))
-    save(bg,folder,"ic_launcher_background.png",int(108*k))
-    save(fg,folder,"ic_launcher_foreground.png",int(108*k))
-    save(mono,folder,"ic_launcher_monochrome.png",int(108*k))
+# Older launchers: the whole square as drawn, and a round version.
+circle = Image.new("L", src.size, 0)
+ImageDraw.Draw(circle).ellipse([0, 0, W - 1, H - 1], fill=255)
+round_icon = Image.new("RGBA", src.size, (0, 0, 0, 0))
+round_icon.paste(src, (0, 0), circle)
+
+for name, k in DENSITIES.items():
+    folder = "mipmap-" + name
+    save(src, folder, "ic_launcher.png", int(48 * k))
+    save(round_icon, folder, "ic_launcher_round.png", int(48 * k))
+    save(bg, folder, "ic_launcher_background.png", int(108 * k))
+    save(fg, folder, "ic_launcher_foreground.png", int(108 * k))
+    save(mono, folder, "ic_launcher_monochrome.png", int(108 * k))
 
 adaptive = """<?xml version="1.0" encoding="utf-8"?>
-<!-- 2026-12-31: complete approved paper artwork, with Android safe zone -->
+<!-- RESTART 2026-12-26: made by android/icon/make_icons.py -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@mipmap/ic_launcher_background" />
     <foreground android:drawable="@mipmap/ic_launcher_foreground" />
     <monochrome android:drawable="@mipmap/ic_launcher_monochrome" />
 </adaptive-icon>
 """
-d=RES/"mipmap-anydpi-v26"
-d.mkdir(parents=True,exist_ok=True)
-for name in ("ic_launcher.xml","ic_launcher_round.xml"):
-    (d/name).write_text(adaptive,encoding="utf-8")
-print("Approved composite scaled within Android safe circle:", round(scale,3))
+d = os.path.join(RES, "mipmap-anydpi-v26")
+os.makedirs(d, exist_ok=True)
+for n in ("ic_launcher.xml", "ic_launcher_round.xml"):
+    with open(os.path.join(d, n), "w") as f:
+        f.write(adaptive)
+print("split at x =", split, "of", W, "; S scaled to", round(scale, 3), "in the adaptive foreground")

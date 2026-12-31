@@ -59,9 +59,6 @@ class QMimeData;
 #include "scribusdoc.h"
 #include "selectionrubberband.h"
 #include "ui/clockwidget.h"
-#if defined(Q_OS_ANDROID)
-#include "ui/scrimblecanvastouch.h"
-#endif
 #include "undotransaction.h"
 
 class Canvas;
@@ -302,11 +299,6 @@ private:
 	bool linkAfterDraw { false };
 	bool ImageAfterDraw { false };
 	QStack<ViewState> m_viewStates;
-#if defined(Q_OS_ANDROID)
-	ScrimbleCanvasTouch m_canvasTouch;
-	QPointF m_touchScrollRemainder;
-	void canvasTouchEvent(QTouchEvent* event);
-#endif
 
 private slots:
 	void setZoom();

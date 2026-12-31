@@ -32,8 +32,6 @@ for which a new license (GPL+exception) is in place.
 #include <QPolygon>
 #include <QRect>
 
-#include "ui/factories/scrimblestudiopalettes.h"
-#include "prefsmanager.h"
 #include "canvasgesture_rulermove.h"
 #include "hruler.h"
 #include "scribus.h"
@@ -528,7 +526,7 @@ void Hruler::paintEvent(QPaintEvent *e)
 	setFont(ff);
 
 	const QPalette& palette = this->palette();
-	const QColor& backgroundColor = ScrimbleStudioPalette::rulerColor(PrefsManager::instance().appPrefs.uiPrefs.stylePalette, palette.color(QPalette::Base));
+	const QColor& backgroundColor = palette.color(QPalette::Base);
 
 	QPainter p;
 	p.begin(this);

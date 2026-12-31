@@ -999,9 +999,6 @@ void AppModeHelper::enableActionsForSelection(ScribusMainWindow* scmw, ScribusDo
 void AppModeHelper::setModeActionsPerMode(int newMode)
 {
 	//set the actions state based on incoming mode
-#if defined(Q_OS_ANDROID)
-	(*a_scrActions)["toolsPan"]->setChecked(newMode == modePanning);
-#endif
 	(*a_scrActions)["toolsSelect"]->setChecked(newMode == modeNormal);
 	(*a_scrActions)["toolsInsertTextFrame"]->setChecked(newMode == modeDrawText);
 	(*a_scrActions)["toolsInsertImageFrame"]->setChecked(newMode == modeDrawImage);
@@ -1126,9 +1123,6 @@ void AppModeHelper::setFrameEditMode(bool b)
 	}
 
 	(*a_scrActions)["insertFrame"]->setEnabled(b2);
-#if defined(Q_OS_ANDROID)
-	(*a_scrActions)["toolsPan"]->setEnabled(b2);
-#endif
 	(*a_scrActions)["toolsSelect"]->setEnabled(b2);
 	(*a_scrActions)["toolsRotate"]->setEnabled(b2);
 	(*a_scrActions)["toolsEditContents"]->setEnabled(b2);
@@ -1453,9 +1447,6 @@ void AppModeHelper::changeLayer(ScribusDoc *doc, bool clipScrapHaveData)
 	(*a_scrActions)["editSelectAllOnLayer"]->setEnabled(setter);
 	(*a_scrActions)["editDeselectAll"]->setEnabled(false);
 	(*a_scrActions)["insertFrame"]->setEnabled(setter);
-#if defined(Q_OS_ANDROID)
-	(*a_scrActions)["toolsPan"]->setEnabled(true);
-#endif
 	(*a_scrActions)["toolsSelect"]->setEnabled(setter);
 	(*a_scrActions)["toolsInsertTextFrame"]->setEnabled(setter);
 	(*a_scrActions)["toolsInsertImageFrame"]->setEnabled(setter);
@@ -1540,9 +1531,6 @@ void AppModeHelper::mainWindowHasNewDoc(const ScribusDoc *doc, bool clipScrapHav
 	(*a_scrActions)["viewShowRulers"]->setEnabled(true);
 
 	(*a_scrActions)["insertFrame"]->setEnabled(true);
-#if defined(Q_OS_ANDROID)
-	(*a_scrActions)["toolsPan"]->setEnabled(true);
-#endif
 
 	(*a_scrActions)["toolsSelect"]->setEnabled(true);
 	(*a_scrActions)["toolsZoom"]->setEnabled(true);
@@ -1778,9 +1766,6 @@ void AppModeHelper::mainWindowCloseLastDoc()
 	(*a_scrActions)["toolsPreflightVerifier"]->setEnabled(false);
 	(*a_scrActions)["toolsDocumentLog"]->setEnabled(false);
 	(*a_scrActions)["toolsRotate"]->setEnabled(false);
-#if defined(Q_OS_ANDROID)
-	(*a_scrActions)["toolsPan"]->setEnabled(false);
-#endif
 	(*a_scrActions)["toolsSelect"]->setEnabled(false);
 	(*a_scrActions)["toolsUnlinkTextFrame"]->setEnabled(false);
 	(*a_scrActions)["toolsUnlinkTextFrameAndCutText"]->setEnabled(false);
@@ -2009,9 +1994,6 @@ void AppModeHelper::setStartupActionsEnabled(bool enabled)
 	(*a_scrActions)["itemsUnWeld"]->setEnabled(false);
 	(*a_scrActions)["itemWeld"]->setEnabled(false);
 	(*a_scrActions)["itemEditWeld"]->setEnabled(false);
-#if defined(Q_OS_ANDROID)
-	(*a_scrActions)["toolsPan"]->setEnabled(false);
-#endif
 	(*a_scrActions)["toolsSelect"]->setEnabled(false);
 	(*a_scrActions)["toolsRotate"]->setEnabled(false);
 	(*a_scrActions)["toolsEditContents"]->setEnabled(false);

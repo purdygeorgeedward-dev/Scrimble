@@ -25,8 +25,6 @@ for which a new license (GPL+exception) is in place.
 
 class QAction;
 class QDoubleSpinBox;
-class QHBoxLayout;
-class QLabel;
 class QToolButton;
 class FontCombo;
 class ScribusDoc;
@@ -55,18 +53,16 @@ private slots:
 	void handleAlignment(int alignment);
 
 private:
-	QDoubleSpinBox* addMirror(QDoubleSpinBox* source, QLabel** labelWidget);
+	QDoubleSpinBox* addMirror(QDoubleSpinBox* source, QAction** labelAction);
 	void syncMirror(QDoubleSpinBox* mirror, QDoubleSpinBox* source);
 
 	ScribusMainWindow* m_ScMW {nullptr};
 	QPointer<ScribusDoc> m_doc;
 	bool m_updating {false};
 
-	QHBoxLayout* m_row {nullptr};
-	QLabel* m_emptyLabel {nullptr};
-	QList<QWidget*> m_frameWidgets;
-	QList<QWidget*> m_textWidgets;
-	QList<QLabel*> m_labels;
+	QList<QAction*> m_frameActions;
+	QList<QAction*> m_textActions;
+	QList<QAction*> m_labelActions;
 
 	QDoubleSpinBox* m_xSpin {nullptr};
 	QDoubleSpinBox* m_ySpin {nullptr};

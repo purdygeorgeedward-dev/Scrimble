@@ -100,7 +100,6 @@ static void androidSetupFontconfig(const QString& root)
 		QString xml = "<?xml version=\"1.0\"?>\n<!DOCTYPE fontconfig SYSTEM \"fonts.dtd\">\n<fontconfig>\n"
 					  "  <dir>/system/fonts</dir>\n"
 					  "  <dir>/product/fonts</dir>\n"
-					  "  <dir>" + (root + "fonts/").toHtmlEscaped() + "</dir>\n"
 					  "  <dir>" + userFonts.toHtmlEscaped() + "</dir>\n"
 					  "  <cachedir>" + cacheDir.toHtmlEscaped() + "</cachedir>\n"
 					  "</fontconfig>\n";

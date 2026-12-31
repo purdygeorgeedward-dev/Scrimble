@@ -21,8 +21,6 @@ for which a new license (GPL+exception) is in place.
  *                                                                         *
  ***************************************************************************/
 
-#include "ui/factories/scrimblestudiopalettes.h"
-#include "prefsmanager.h"
 #include "vruler.h"
 
 #include <QCursor>
@@ -110,7 +108,7 @@ void Vruler::paintEvent(QPaintEvent *e)
 	p.setBrush(textColor);
 	p.setPen(textColor);
 	p.setFont(font());
-	p.fillRect(rect(), ScrimbleStudioPalette::rulerColor(PrefsManager::instance().appPrefs.uiPrefs.stylePalette, palette.color(QPalette::Base)));
+	p.fillRect(rect(), palette.color(QPalette::Base));
 
 	double cc = height() / sc;
 	if (perPageMode())

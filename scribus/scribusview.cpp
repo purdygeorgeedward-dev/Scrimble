@@ -134,9 +134,6 @@ ScribusView::ScribusView(QWidget* win, ScribusMainWindow* mw, ScribusDoc *doc) :
 	setWidgetResizable(false);
 	m_canvasMode = CanvasMode::createForAppMode(this, m_doc->appMode);
 	setWidget(m_canvas);
-#if defined(Q_OS_ANDROID)
-	m_canvas->setAttribute(Qt::WA_AcceptTouchEvents, true);
-#endif
 	// already done by QScrollArea: widget()->installEventFilter(this)
 	installEventFilter(this); // FIXME:av
 	setFocusPolicy(Qt::ClickFocus);
@@ -478,9 +475,6 @@ void ScribusView::requestMode(int appMode)
 
 	if (m_doc->appMode != appMode)
 	{
-#if defined(Q_OS_ANDROID)
-		m_canvasTouch.invalidateTap();
-#endif
 		m_ScMW->appModeHelper->setApplicationMode(m_ScMW, m_doc, appMode);
 		CanvasMode* newCanvasMode = modeInstances.value(appMode);
 		if (!newCanvasMode)
@@ -3368,85 +3362,8 @@ double ScribusView::scale() const
 	return m_canvas->scale();
 }
 
-#if defined(Q_OS_ANDROID)
-void ScribusView::canvasTouchEvent(QTouchEvent* event)
-{
-	using Kind = ScrimbleCanvasTouch::Kind;
-	if (event->type() == QEvent::TouchBegin)
-		m_touchScrollRemainder = QPointF();
-	m_canvasTouch.handle(*event, m_doc->appMode == modePanning,
-		QApplication::startDragDistance(), QApplication::doubleClickInterval(),
-		[this, event](const ScrimbleCanvasTouch::Step& step) {
-			if (step.kind == Kind::FitPage)
-			{
-				const ScPage* page = m_doc->currentPage();
-				if (!page)
-					return;
-				const QRectF bounds = page->trimRect();
-				if (bounds.width() <= 0 || bounds.height() <= 0)
-					return;
-				const double fit = qMin(qMax(1, viewport()->width() - 16) / bounds.width(),
-					qMax(1, viewport()->height() - 16) / bounds.height());
-				const bool undoWasEnabled = UndoManager::undoEnabled();
-				zoom(bounds.center().x(), bounds.center().y(), fit, false);
-				if (!undoWasEnabled)
-					undoManager->setUndoEnabled(false);
-				return;
-			}
-			if (step.kind == Kind::Pinch || step.kind == Kind::Pan)
-			{
-				if (step.kind == Kind::Pinch && std::isfinite(step.ratio) && step.ratio > 0)
-				{
-					// Use the existing editor zoom path and respect document zoom limits.
-					const double minScale = m_doc->opToolPrefs().magMin * Prefs->displayPrefs.displayScale / 100.0;
-					const double maxScale = qMin(320.0, qMin(double(m_doc->opToolPrefs().magMax), double(Prefs->opToolPrefs.magMax)) / 100.0) * Prefs->displayPrefs.displayScale;
-					const double scale = qBound(qMin(minScale, maxScale), m_canvas->scale() * step.ratio, maxScale);
-					const FPoint anchor = m_canvas->globalToCanvas(step.from);
-					if (!qFuzzyCompare(scale, m_canvas->scale()))
-					{
-						const bool undoWasEnabled = UndoManager::undoEnabled();
-						zoom(anchor.x(), anchor.y(), scale, true);
-						if (!undoWasEnabled)
-							undoManager->setUndoEnabled(false);
-					}
-				}
-				// Moving the midpoint with the fingers pans at the same time.
-				const QPointF movement = step.from - step.to + m_touchScrollRemainder;
-				const QPoint pixels = movement.toPoint();
-				m_touchScrollRemainder = movement - QPointF(pixels);
-				if (!pixels.isNull())
-					scrollBy(pixels.x(), pixels.y());
-				return;
-			}
-			// For an explicitly selected editing tool, defer the single-finger
-			// mouse press until a tap or definite drag. A two-finger gesture
-			// never passes a press to the editing tool.
-			QEvent::Type type = QEvent::MouseMove;
-			if (step.kind == Kind::Press) type = QEvent::MouseButtonPress;
-			if (step.kind == Kind::Release) type = QEvent::MouseButtonRelease;
-			if (step.kind == Kind::DoubleClick) type = QEvent::MouseButtonDblClick;
-			const Qt::MouseButton button = type == QEvent::MouseMove ? Qt::NoButton : Qt::LeftButton;
-			const Qt::MouseButtons buttons = type == QEvent::MouseButtonRelease ? Qt::NoButton : Qt::LeftButton;
-			const QPointF local = m_canvas->mapFromGlobal(step.to);
-			QMouseEvent mouse(type, local, local, step.to, button, buttons,
-				event->modifiers(), Qt::MouseEventSynthesizedByApplication);
-			eventFilter(m_canvas, &mouse);
-		});
-	event->accept();
-}
-#endif
-
 bool ScribusView::eventFilter(QObject *obj, QEvent *event)
 {
-#if defined(Q_OS_ANDROID)
-	if (obj == widget() && (event->type() == QEvent::TouchBegin ||
-		event->type() == QEvent::TouchUpdate || event->type() == QEvent::TouchEnd ||
-		event->type() == QEvent::TouchCancel))
-	{
-		canvasTouchEvent(static_cast<QTouchEvent*>(event));
-		return true;
-	}
-#endif
 	//	if (obj == horizRuler || obj == vertRuler || obj == rulerMover)
 	//		return true; // FIXME:av
 

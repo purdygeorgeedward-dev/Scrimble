@@ -31,10 +31,6 @@ to the COPYING file provided with the program.
 
 #include "iconmanager.h"
 #include "prefsmanager.h"
-#if defined(Q_OS_ANDROID)
-#include "prefscontext.h"
-#include "prefsfile.h"
-#endif
 #include "scribusapp.h"
 #include "ui/aligndistribute.h"
 #include "ui/bookmarkpalette.h"
@@ -179,18 +175,6 @@ CDockAreaWidget *DockManager::addDockFromPlugin(CDockWidget *dock, bool closed)
 void DockManager::restoreWorkspaceFromPrefs()
 {
 	QByteArray ba = PrefsManager::instance().appPrefs.uiPrefs.adsDockState;
-#if defined(Q_OS_ANDROID)
-	// Migrate the old left/right desktop layout once; keep a copy in prefs
-	// and allow users to save their own new workspace on subsequent launches.
-	auto* prefsFile = PrefsManager::instance().prefsFile;
-	auto* context = prefsFile ? prefsFile->getContext("scrimble") : nullptr;
-	if (context && context->getInt("indesignDockVersion", 0) < 1)
-	{
-		context->set("preInDesignDockState", QString::fromLatin1(ba.toBase64()));
-		context->set("indesignDockVersion", 1);
-		return;
-	}
-#endif
 
 	if(ba.isEmpty())
 		return;
@@ -228,21 +212,14 @@ void DockManager::updateIcons(QList<CDockWidget *> dockWidgets)
 void DockManager::updateIcon(CDockWidget *dockWidget)
 {
 	IconManager &iconManager = IconManager::instance();
-	auto* area = dockWidget ? dockWidget->dockAreaWidget() : nullptr;
-	if (!area)
-		return;
-	// Some collapsed docks have no visible title-bar buttons.
-	const auto setIcon = [&iconManager, area](ads::TitleBarButton which, const QString& name, int size) {
-		if (auto* button = area->titleBarButton(which))
-			button->setIcon(iconManager.loadIcon(name, size));
-	};
-	setIcon(ads::TitleBarButtonClose, "close", 12);
-	setIcon(ads::TitleBarButtonUndock, "dock-float", 16);
-	setIcon(ads::TitleBarButtonTabsMenu, "menu-down", 16);
-	setIcon(ads::TitleBarButtonAutoHide, "dock-auto-hide", 16);
-	setIcon(ads::TitleBarButtonMinimize, "dock-minimize", 16);
 
-	for (auto tabCloseButton : area->findChildren<QAbstractButton*>("tabCloseButton"))
+	dockWidget->dockAreaWidget()->titleBarButton(ads::TitleBarButtonClose)->setIcon(iconManager.loadIcon("close", 12));
+	dockWidget->dockAreaWidget()->titleBarButton(ads::TitleBarButtonUndock)->setIcon(iconManager.loadIcon("dock-float", 16));
+	dockWidget->dockAreaWidget()->titleBarButton(ads::TitleBarButtonTabsMenu)->setIcon(iconManager.loadIcon("menu-down", 16));
+	dockWidget->dockAreaWidget()->titleBarButton(ads::TitleBarButtonAutoHide)->setIcon(iconManager.loadIcon("dock-auto-hide", 16));
+	dockWidget->dockAreaWidget()->titleBarButton(ads::TitleBarButtonMinimize)->setIcon(iconManager.loadIcon("dock-minimize", 16));
+
+	for (auto tabCloseButton : dockWidget->dockAreaWidget()->findChildren<QAbstractButton*>("tabCloseButton"))
 		tabCloseButton->setIcon(iconManager.loadIcon("close", 12));
 }
 
@@ -261,19 +238,6 @@ void DockManager::configureDock(CDockWidget *dock)
 
 void DockManager::createDefaultWorkspace()
 {
-#if defined(Q_OS_ANDROID)
-	// Pages/layers and properties/content in the reference's right-hand rail.
-	// All are real Scribus docks; ADS collapses newly added auto-hide panels.
-	QList<CDockWidget*> rightRail {
-		pagePalette, layerPalette, propertiesPalette, contentPalette,
-		alignDistributePalette, outlinePalette, bookPalette, scrapbookPalette,
-		symbolPalette, inlinePalette, undoPalette
-	};
-	for (CDockWidget* dock : rightRail)
-		addAutoHideDockWidget(SideBarRight, dock);
-	this->addPerspective("Default");
-	return;
-#endif
 // ANDROID PORT 2026-12-12: original Scribus default layout, back in use (InDesign-style layout put off by the owner).
 // #if 0 // ANDROID PORT 2026-12-11: original Scribus default layout, kept for reference. Replaced by the InDesign-style layout below.
 	/************************************************************

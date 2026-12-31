@@ -64,9 +64,6 @@ class SCRIBUS_API MenuManager : public QObject
 		bool empty();
 		bool menuExists(const QString &menuName);
 		void addMenuItemString(const QString& s, const QString &parent);
-		// Relocate registration before constructing QMenus; QAction identity is unchanged.
-		bool moveMenuItemString(const QString &entry, const QString &from, const QString &to, const QString &before = QString());
-		void tidyMenuSeparators();
 		void addMenuItemStringAfter(const QString &s, const QString &after, const QString &parent);
 		void addMenuItemStringsToMenu(const QString &menuName, QMenu *menuToAddTo, const QMap<QString, QPointer<ScrAction> > &menuActions);
 		void addMenuItemStringsToRememberedMenu(const QString &menuName, const QMap<QString, QPointer<ScrAction> > &menuActions);

@@ -1,5 +1,4 @@
 #include "scribusproxystyle.h"
-#include "scrimblestudiopalettes.h"
 
 #include <QAction>
 #include <QApplication>
@@ -57,28 +56,25 @@ QPalette createLightPalette()
 	return lightPalette;
 }
 
-QPalette createDarkPalette(const QString& key = QString())
+QPalette createDarkPalette()
 {
 	QPalette darkPalette;
-	const auto sampled = ScrimbleStudioPalette::spec(key);
-	const QColor chrome = sampled.chrome.isValid() ? sampled.chrome : QColor(53, 53, 53);
-	const QColor field = sampled.field.isValid() ? sampled.field : QColor(42, 42, 42);
-	darkPalette.setColor(QPalette::Window, chrome);
+	darkPalette.setColor(QPalette::Window, QColor(53, 53, 53));
 	darkPalette.setColor(QPalette::WindowText, Qt::white);
-	darkPalette.setColor(QPalette::Base, field);
-	darkPalette.setColor(QPalette::AlternateBase, chrome);
+	darkPalette.setColor(QPalette::Base, QColor(42, 42, 42));
+	darkPalette.setColor(QPalette::AlternateBase, QColor(53, 53, 53));
 	darkPalette.setColor(QPalette::ToolTipBase, Qt::white);
 	darkPalette.setColor(QPalette::ToolTipText, Qt::black);
 	darkPalette.setColor(QPalette::Text, Qt::white);
 	QColor placeholderTextColor = darkPalette.color(QPalette::Text);
 	placeholderTextColor.setAlpha(128);
 	darkPalette.setColor(QPalette::PlaceholderText, placeholderTextColor);
-	darkPalette.setColor(QPalette::Button, chrome);
+	darkPalette.setColor(QPalette::Button, QColor(53, 53, 53));
 	darkPalette.setColor(QPalette::ButtonText, Qt::white);
 	darkPalette.setColor(QPalette::BrightText, Qt::red);
 	darkPalette.setColor(QPalette::Link, QColor(42, 130, 218));
 	darkPalette.setColor(QPalette::Highlight, QColor(42, 130, 218));
-	darkPalette.setColor(QPalette::HighlightedText, sampled.chrome.isValid() ? Qt::white : Qt::black);
+	darkPalette.setColor(QPalette::HighlightedText, Qt::black);
 	darkPalette.setColor(QPalette::Shadow, Qt::black);
 
 	// Keep the palette's shading roles consistent with dark button surfaces.
@@ -294,15 +290,6 @@ void ScribusProxyStyle::setBaseStyleName(const QString &styleName)
 }
 
 
-ScribusProxyStyle::ApplicationTheme ScribusProxyStyle::themeFromPreference(const QString& key)
-{
-	if (key == "studio2020") return ApplicationTheme::Studio2020;
-	if (key == "studio2021") return ApplicationTheme::Studio2021;
-	if (key == "classicgray") return ApplicationTheme::ClassicGray;
-	if (key == "dark") return ApplicationTheme::Dark;
-	if (key == "light") return ApplicationTheme::Light;
-	return ApplicationTheme::System;
-}
 void ScribusProxyStyle::setApplicationTheme(ApplicationTheme theme)
 {
 #if (QT_VERSION >= QT_VERSION_CHECK(6, 8, 0))
@@ -315,10 +302,7 @@ void ScribusProxyStyle::setApplicationTheme(ApplicationTheme theme)
 	const QColor darkWindowColor = createDarkPalette().color(QPalette::Active, QPalette::Window);
 	// Scratch space historically stores the palette Window color itself. Accept
 	// palette-derived defaults saved under another theme, while preserving custom colors.
-	const bool useDefaultScratchColor = (displayPrefs.scratchColor == ScrimbleStudioPalette::spec("studio2020").pasteboard ||
-	                                     displayPrefs.scratchColor == ScrimbleStudioPalette::spec("studio2021").pasteboard ||
-	                                     displayPrefs.scratchColor == ScrimbleStudioPalette::spec("classicgray").pasteboard ||
-	                                     displayPrefs.scratchColor == windowColor ||
+	const bool useDefaultScratchColor = (displayPrefs.scratchColor == windowColor ||
 	                                     displayPrefs.scratchColor == baseWindowColor ||
 	                                     displayPrefs.scratchColor == lightWindowColor ||
 	                                     displayPrefs.scratchColor == darkWindowColor);
@@ -330,45 +314,28 @@ void ScribusProxyStyle::setApplicationTheme(ApplicationTheme theme)
 	case ApplicationTheme::System:
 	{
 		QApplication::styleHints()->unsetColorScheme();
-#if (defined Q_OS_LINUX || defined Q_OS_ANDROID)
+#if (defined Q_OS_LINUX)
 		qApp->setPalette(baseStyle()->standardPalette());
 #endif
 		break;
 	}
 	case ApplicationTheme::Light:
 		QApplication::styleHints()->setColorScheme(Qt::ColorScheme::Light);
-#if (defined Q_OS_LINUX || defined Q_OS_ANDROID)
+#if (defined Q_OS_LINUX)
 		qApp->setPalette(createLightPalette());
 #endif
 		break;
 
 	case ApplicationTheme::Dark:
 		QApplication::styleHints()->setColorScheme(Qt::ColorScheme::Dark);
-#if (defined Q_OS_LINUX || defined Q_OS_ANDROID)
+#if (defined Q_OS_LINUX)
 		qApp->setPalette(createDarkPalette());
 #endif
 		break;
-	case ApplicationTheme::Studio2020:
-	case ApplicationTheme::Studio2021:
-	case ApplicationTheme::ClassicGray:
-	{
-		const QString key = theme == ApplicationTheme::Studio2020 ? "studio2020" :
-			(theme == ApplicationTheme::Studio2021 ? "studio2021" : "classicgray");
-		QApplication::styleHints()->setColorScheme(Qt::ColorScheme::Dark);
-		qApp->setPalette(createDarkPalette(key));
-		break;
-	}
 	}
 
 	if (useDefaultScratchColor)
-	{
-		QString key;
-		if (theme == ApplicationTheme::Studio2020) key = "studio2020";
-		if (theme == ApplicationTheme::Studio2021) key = "studio2021";
-		if (theme == ApplicationTheme::ClassicGray) key = "classicgray";
-		const QColor pasteboard = ScrimbleStudioPalette::spec(key).pasteboard;
-		displayPrefs.scratchColor = pasteboard.isValid() ? pasteboard : QApplication::palette().color(QPalette::Active, QPalette::Window);
-	}
+		displayPrefs.scratchColor = QApplication::palette().color(QPalette::Active, QPalette::Window);
 
 	blockRefresh = false;
 #endif
