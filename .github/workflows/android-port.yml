@@ -9,7 +9,7 @@ name: Scribus Android port
 
 on:
   push:
-    branches: [android-port, dot/indesign-workspace]
+    branches: [android-port, android-restart, dot/indesign-workspace]
     paths-ignore:
       - 'docs/**'
   workflow_dispatch:
@@ -116,6 +116,16 @@ jobs:
         with:
           path: ~/.android/debug.keystore
           key: scrimble-debug-keystore-v1
+
+      # Keep the working build 18 upgrade identity. Fail early rather than silently generating a replacement.
+      - name: Require original signing identity
+        if: github.ref_name == 'android-restart'
+        run: |
+          set -euo pipefail
+          test -f "$HOME/.android/debug.keystore" || { echo "::error::Original signing key cache unavailable; no replacement will be generated."; exit 1; }
+          actual=$(keytool -exportcert -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey | sha256sum | cut -d' ' -f1)
+          test "$actual" = "1c634cc621a10cbcf563dce028d8d2bb9f3de1a75bba20cec3c623f5b9ab0162" || { echo "::error::Cached signing certificate does not match build 18."; exit 1; }
+          echo "Original signing certificate matched build 18."
 
       - name: Configure Scribus
         id: configure
@@ -235,6 +245,13 @@ jobs:
       - name: Verify bundled typography in final APK
         run: |
           python3 android/bundled-fonts/install.py --verify-apk out/scrimble-restart-build${{ github.run_number }}-arm64-debug.apk
+
+      - name: Verify upgrade-compatible APK certificate
+        if: github.ref_name == 'android-restart'
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "out/scrimble-restart-build${{ github.run_number }}-arm64-debug.apk" > "$RUNNER_TEMP/signature.log"
+          grep -F "Signer #1 certificate SHA-256 digest: 1c634cc621a10cbcf563dce028d8d2bb9f3de1a75bba20cec3c623f5b9ab0162" "$RUNNER_TEMP/signature.log"
 
       - name: Save the debug signing key
         if: always()
