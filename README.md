@@ -17,6 +17,11 @@ Complex text layout features available right now:
 - add ability to link selected text frames directly 
 - Loading and render long docs are faster. 
 
+## Scrimble development plans
+
+- [AI Automation API architecture](docs/AI_AUTOMATION_API_PLAN.md) — proposed native command interface, human-editor readiness gates, provider-neutral tools, security, PDF export and print roadmap.
+- [Draft command envelope](docs/automation/command-envelope.schema.json) and [illustrative examples](docs/automation/examples.json).
+
 ## Contributing
 For Bugs and patches: please send them to the [Scribus Bugtracker](http://bugs.scribus.net) to be evaluated. If you do send a PR here, someone will either ask you to do the same or submit the PR as a patch to the bugtracker for you.
 

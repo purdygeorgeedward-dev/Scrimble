@@ -1,0 +1,119 @@
+{
+  "status": "Illustrative future contract, not runnable service. Server-issued IDs are fictional. Commit request invokes local approval broker; no client's field constitutes approval.",
+  "examples": [
+    {
+      "purpose": "Read capabilities",
+      "request": {
+        "api_version": "0.1",
+        "request_id": "req-0000",
+        "operation": "capabilities.get",
+        "mode": "inspect",
+        "args": {}
+      },
+      "response": {
+        "api_version": "0.1",
+        "request_id": "req-0000",
+        "status": "ok",
+        "result": {
+          "capabilities": [
+            "frame.create_text",
+            "plan.commit"
+          ],
+          "contract": "0.1"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "purpose": "Preview editable text frame",
+      "request": {
+        "api_version": "0.1",
+        "request_id": "req-0001",
+        "document_id": "doc_7ea2",
+        "expected_revision": 12,
+        "operation": "frame.create_text",
+        "mode": "preview",
+        "args": {
+          "page_id": "page_b4cc",
+          "name": "Lead article",
+          "geometry_pt": {
+            "x": 36,
+            "y": 54,
+            "width": 240,
+            "height": 400,
+            "rotation_deg": 0
+          },
+          "layer_id": "layer_body",
+          "paragraph_style_id": "style_body"
+        }
+      },
+      "response": {
+        "api_version": "0.1",
+        "request_id": "req-0001",
+        "status": "approval_required",
+        "document_id": "doc_7ea2",
+        "revision": 12,
+        "result": {
+          "plan_id": "plan_k83",
+          "summary": "Create one editable text frame on page 1",
+          "provisional_id": "local:frame1"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "purpose": "After actual user approval, commit prepared plan",
+      "request": {
+        "api_version": "0.1",
+        "request_id": "req-0002",
+        "document_id": "doc_7ea2",
+        "expected_revision": 12,
+        "operation": "plan.commit",
+        "mode": "commit",
+        "args": {
+          "plan_id": "plan_k83"
+        }
+      },
+      "response": {
+        "api_version": "0.1",
+        "request_id": "req-0002",
+        "status": "ok",
+        "document_id": "doc_7ea2",
+        "revision": 13,
+        "result": {
+          "created": {
+            "local:frame1": "frame_ae40"
+          },
+          "undo_label": "AI: Create one editable text frame"
+        },
+        "warnings": []
+      }
+    },
+    {
+      "purpose": "Stale revision after a human edit must not modify document",
+      "request": {
+        "api_version": "0.1",
+        "request_id": "req-0003",
+        "document_id": "doc_7ea2",
+        "expected_revision": 12,
+        "operation": "plan.commit",
+        "mode": "commit",
+        "args": {
+          "plan_id": "plan_k83"
+        }
+      },
+      "response": {
+        "api_version": "0.1",
+        "request_id": "req-0003",
+        "status": "conflict",
+        "document_id": "doc_7ea2",
+        "revision": 13,
+        "error": {
+          "code": "STALE_REVISION",
+          "message": "Document changed; inspect current state and prepare a new plan."
+        },
+        "warnings": []
+      }
+    }
+  ]
+}
