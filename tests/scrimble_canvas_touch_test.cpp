@@ -39,6 +39,14 @@ int main(int argc, char** argv)
 	send(QEvent::TouchUpdate,true,{point(1,State::Updated,160,120)});
 	send(QEvent::TouchEnd,true,{point(1,State::Released,160,120)});
 	assert(steps.size()==3 && count(Kind::Press)==0 && count(Kind::Release)==0);
+	// Two quick Pan taps fit the page; taps and jitter do not scroll.
+	steps.clear();
+	send(QEvent::TouchBegin,true,{point(12,State::Pressed,100,100)});
+	send(QEvent::TouchUpdate,true,{point(12,State::Updated,102,100)});
+	send(QEvent::TouchEnd,true,{point(12,State::Released,102,100)});
+	send(QEvent::TouchBegin,true,{point(13,State::Pressed,100,100)});
+	send(QEvent::TouchEnd,true,{point(13,State::Released,100,100)});
+	assert(steps.size()==1 && steps[0].kind==Kind::FitPage);
 	// Pinch in Select/Draw does not deliver any editing input.
 	steps.clear();
 	send(QEvent::TouchBegin,false,{point(3,State::Pressed,100,100)});
@@ -71,5 +79,5 @@ int main(int argc, char** argv)
 	send(QEvent::TouchBegin,false,{point(10,State::Pressed,100,100),point(11,State::Pressed,200,100)});
 	send(QEvent::TouchCancel,false,{});
 	assert(steps.empty());
-	std::cout << "Canvas touch routing: pan, pinch in/out, moving center, pinch isolation, editing taps/drags, cancellation PASS\n";
+	std::cout << "Canvas touch routing: pan, pinch in/out, moving center, pinch isolation, Pan double-tap fit, editing taps/drags, cancellation PASS\n";
 }

@@ -3377,6 +3377,22 @@ void ScribusView::canvasTouchEvent(QTouchEvent* event)
 	m_canvasTouch.handle(*event, m_doc->appMode == modePanning,
 		QApplication::startDragDistance(), QApplication::doubleClickInterval(),
 		[this, event](const ScrimbleCanvasTouch::Step& step) {
+			if (step.kind == Kind::FitPage)
+			{
+				const ScPage* page = m_doc->currentPage();
+				if (!page)
+					return;
+				const QRectF bounds = page->trimRect();
+				if (bounds.width() <= 0 || bounds.height() <= 0)
+					return;
+				const double fit = qMin(qMax(1, viewport()->width() - 16) / bounds.width(),
+					qMax(1, viewport()->height() - 16) / bounds.height());
+				const bool undoWasEnabled = UndoManager::undoEnabled();
+				zoom(bounds.center().x(), bounds.center().y(), fit, false);
+				if (!undoWasEnabled)
+					undoManager->setUndoEnabled(false);
+				return;
+			}
 			if (step.kind == Kind::Pinch || step.kind == Kind::Pan)
 			{
 				if (step.kind == Kind::Pinch && std::isfinite(step.ratio) && step.ratio > 0)

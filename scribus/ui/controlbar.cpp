@@ -26,6 +26,7 @@ for which a new license (GPL+exception) is in place.
 #include "iconmanager.h"
 #include "pageitem.h"
 #include "scribus.h"
+#include "scraction.h"
 #include "scribusdoc.h"
 #include "selection.h"
 #include "styles/charstyle.h"
@@ -42,6 +43,16 @@ ControlBar::ControlBar(ScribusMainWindow* mw)
 	setMovable(false);
 	setAllowedAreas(Qt::TopToolBarArea | Qt::BottomToolBarArea);
 	setToolButtonStyle(Qt::ToolButtonIconOnly);
+#if defined(Q_OS_ANDROID)
+	// Keep the restore control visible even while the document panels are hidden.
+	auto* panels = new QToolButton(this);
+	panels->setDefaultAction(m_ScMW->scrActions["specialToggleAllPalettes"]);
+	panels->setToolButtonStyle(Qt::ToolButtonTextOnly);
+	panels->setText(tr("Panels"));
+	panels->setToolTip(tr("Hide or restore document panels"));
+	panels->setAccessibleName(tr("Hide or restore document panels"));
+	addWidget(panels);
+#endif
 	// On a narrow phone the context controls remain real widgets in a horizontal
 	// scroller, rather than inaccessible QWidgetActions in an overflow menu.
 	auto* scroll = new QScrollArea(this);

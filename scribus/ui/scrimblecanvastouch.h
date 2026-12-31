@@ -12,7 +12,7 @@
 class ScrimbleCanvasTouch
 {
 public:
-	enum class Kind { Press, Move, Release, DoubleClick, Pan, Pinch };
+	enum class Kind { Press, Move, Release, DoubleClick, Pan, Pinch, FitPage };
 	struct Step
 	{
 		Kind kind;
@@ -21,7 +21,7 @@ public:
 		double ratio {1.0};
 	};
 
-	void invalidateTap() { m_tap.invalidate(); }
+	void invalidateTap() { m_tap.invalidate(); m_panTap.invalidate(); }
 
 	template<typename Deliver>
 	void handle(const QTouchEvent& event, bool panTool, int slop, int doubleClickMs, Deliver deliver)
@@ -44,7 +44,7 @@ public:
 			if (m_owner == Owner::Editing)
 				emitStep(Kind::Release, m_last, m_last);
 			reset();
-			m_tap.invalidate();
+			invalidateTap();
 			return;
 		}
 		if (event.type() == QEvent::TouchBegin)
@@ -55,8 +55,9 @@ public:
 			m_first = active.first().id();
 			m_start = m_last = active.first().globalPosition();
 			m_owner = panTool ? Owner::Panning : Owner::Pending;
-			if (panTool)
-				m_tap.invalidate();
+			m_touchTime.start();
+			if (panTool) m_tap.invalidate();
+			else m_panTap.invalidate();
 		}
 		if (m_owner == Owner::Idle)
 			return;
@@ -67,7 +68,7 @@ public:
 			m_last = (active.at(0).globalPosition() + active.at(1).globalPosition()) / 2;
 			m_distance = QLineF(active.at(0).globalPosition(), active.at(1).globalPosition()).length();
 			m_owner = Owner::Pinching;
-			m_tap.invalidate();
+			invalidateTap();
 			return;
 		}
 		if (m_owner == Owner::Pinching)
@@ -95,11 +96,37 @@ public:
 			const bool released = !first || first->state() == QEventPoint::State::Released || event.type() == QEvent::TouchEnd;
 			if (m_owner == Owner::Panning)
 			{
-				if (position != m_last)
+				// Ignore tap-sized finger jitter, then pan continuously after slop.
+				if (!m_panMoved && (position - m_start).manhattanLength() >= slop)
+				{
+					m_panMoved = true;
+					m_panTap.invalidate();
+				}
+				if (m_panMoved && position != m_last)
+				{
 					emitStep(Kind::Pan, m_last, position);
-				m_last = position;
+					m_last = position;
+				}
 				if (released)
+				{
+					if (!m_panMoved && m_touchTime.elapsed() <= doubleClickMs)
+					{
+						if (m_panTap.isValid() && m_panTap.elapsed() <= doubleClickMs &&
+							(position - m_previousPanTap).manhattanLength() < slop)
+						{
+							emitStep(Kind::FitPage, position, position);
+							m_panTap.invalidate();
+						}
+						else
+						{
+							m_previousPanTap = position;
+							m_panTap.start();
+						}
+					}
+					else
+						m_panTap.invalidate();
 					m_owner = Owner::Blocked;
+				}
 			}
 			else if (m_owner == Owner::Pending)
 			{
@@ -145,13 +172,14 @@ public:
 
 private:
 	enum class Owner { Idle, Pending, Panning, Editing, Pinching, Blocked };
-	void reset() { m_owner = Owner::Idle; m_first = m_second = -1; m_distance = 0; }
+	void reset() { m_owner = Owner::Idle; m_first = m_second = -1; m_distance = 0; m_panMoved = false; }
 	Owner m_owner {Owner::Idle};
 	int m_first {-1};
 	int m_second {-1};
-	QPointF m_start, m_last, m_previousTap;
+	QPointF m_start, m_last, m_previousTap, m_previousPanTap;
 	double m_distance {0};
-	QElapsedTimer m_tap;
+	QElapsedTimer m_tap, m_panTap, m_touchTime;
+	bool m_panMoved {false};
 };
 
 #endif
