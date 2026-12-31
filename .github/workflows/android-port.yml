@@ -3,12 +3,13 @@
 # The C/C++ libraries Scribus needs (poppler, cairo, harfbuzz, ICU, lcms2, ...) are built with vcpkg
 # for the arm64-android triplet, pinned to one vcpkg commit, and cached between runs.
 # Runs on every push to the android-port branch (the owner allowed as many port builds as the port needs on this branch).
+# The candidate branch builds only when its commits omit [skip ci]; manual dispatch remains available where supported.
 # A commit message with [skip ci] does not start a run.
 name: Scribus Android port
 
 on:
   push:
-    branches: [android-port]
+    branches: [android-port, dot/indesign-workspace]
     paths-ignore:
       - 'docs/**'
   workflow_dispatch:
