@@ -572,3 +572,12 @@ George supplied and approved the new red S icon (512 × 512) and the abstract re
 
 SHA-256 icon: `319004729b5d5f82a8a796a128d9c908b76b879db73511723a26395682cfcf97`
 SHA-256 splash: `a84668b2e4f630f2d12050802e460701773d5034b7cfa225f10aac0bb1011aa7`
+
+
+## 2026-12-31 — remove portrait outer window margin
+
+George supplied landscape and portrait screenshots: landscape acceptable; portrait application begins about 10% in from each side. The actual editor width is about 845/1058 pixels (80%), matching `PrefsManager::initDefaults`'s centered four-fifths screen width. This is the editor window margin, not the red page boundary or magenta document margins.
+
+Android-only change in `ScribusMainWindow::setupMainWindow`: choose the current screen's available work area instead of the saved 80% desktop rectangle when physical screen geometry is portrait. Leave the existing move/resize/maximized path for landscape and all desktop builds, preserve restored toolbar/dock state and page scale, and handle later physical screen rotations with a queued `QScreen::geometryChanged` connection. No fullscreen/system bar changes, startup/splash status changes, font scaling changes, manual event processing or window flag changes. Already maximized/fullscreen windows stay managed by Qt. Brand assets and build 18 crash fix retained.
+
+Verification: Qt 6.8.2 offscreen regression compiled and passed for portrait with system insets, landscape and narrow landscape available area, equal dimensions, invalid geometry and actual QWidget geometry. The exact production lambda and queued signal signature compiled in the harness. Full Android Qt 6.10 build and real phone rotation/touch check remain pending. Qt reference: https://doc.qt.io/qt-6/qscreen.html and https://doc.qt.io/qt-6/qwidget.html .

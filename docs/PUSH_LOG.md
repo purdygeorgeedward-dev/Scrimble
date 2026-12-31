@@ -63,3 +63,5 @@ Dated record of every push for the Scribus Android port. Times are Mountain Time
 - 2026-12-31 3:38 AM MST: release-restart.6 pushed at 56f36b2 (build 18, Actions run 52946219491, passed). Release notes docs/releases/v0.0.1-restart.6.md on android-restart (docs only, [skip ci]).
 
 - 2026-12-31: approved new icon and splash, exact source PNGs, Android launcher resource sizing and documentation only. Preserves working restart.6 code and existing release. No build started ([skip ci]).
+
+- 2026-12-31: Android portrait-only window work-area fit, rotation connection, regression and notes. New branding and build 18 startup fix preserved; no build started ([skip ci]).

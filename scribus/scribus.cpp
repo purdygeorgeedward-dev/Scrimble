@@ -105,6 +105,9 @@ for which a new license (GPL+exception) is in place.
 #include "actionsearch.h"
 #include "api/api_application.h"
 #include "appmodehelper.h"
+#if defined(Q_OS_ANDROID)
+#include "ui/scrimbleportraitgeometry.h"
+#endif
 #include "appmodes.h"
 #include "canvasmode.h"
 #include "canvasmode_imageimport.h"
@@ -549,14 +552,43 @@ void ScribusMainWindow::setupMainWindow()
 	QRect r(0, 0, 0, 0);
 	if (s != nullptr)
 		r = s->geometry();
-	move(r.left() + abs(mainWinSettings.xPosition), r.top() + abs(mainWinSettings.yPosition));
-	resize(mainWinSettings.width, mainWinSettings.height);
+#if defined(Q_OS_ANDROID)
+	// Desktop preferences default to 80% of the screen and center the editor.
+	// On Android portrait only, use the real work area, including its safe insets.
+	const auto fitAndroidPortrait = [this]() -> bool
+	{
+		const QScreen* currentScreen = screen();
+		if (!currentScreen)
+			return false;
+		const QRect target = ScrimblePhone::portraitWindowTarget(currentScreen->geometry(), currentScreen->availableGeometry());
+		if (target.isEmpty())
+			return false;
+		// Qt already manages maximized/fullscreen geometry.
+		if (!isMaximized() && !isFullScreen() && geometry() != target)
+			setGeometry(target);
+		return true;
+	};
+	if (!fitAndroidPortrait())
+#endif
+	{
+		move(r.left() + abs(mainWinSettings.xPosition), r.top() + abs(mainWinSettings.yPosition));
+		resize(mainWinSettings.width, mainWinSettings.height);
+	}
 
 	if (mainWinSettings.maximized)
 		this->setWindowState((this->windowState() & ~(Qt::WindowMinimized | Qt::WindowFullScreen)) | Qt::WindowMaximized);
 
 	if (!m_prefsManager.appPrefs.uiPrefs.mainWinState.isEmpty())
 		restoreState(m_prefsManager.appPrefs.uiPrefs.mainWinState);
+
+#if defined(Q_OS_ANDROID)
+	// Rotation while running must also reclaim the portrait border. Use the
+	// physical screen geometry signal, not keyboard/layout/paint events.
+	// Queued delivery allows Qt to finish its own orientation update first.
+	if (QScreen* editorScreen = screen())
+		connect(editorScreen, &QScreen::geometryChanged, this,
+			[fitAndroidPortrait](const QRect&) { fitAndroidPortrait(); }, Qt::QueuedConnection);
+#endif
 }
 
 int ScribusMainWindow::getScreenNumber() const
