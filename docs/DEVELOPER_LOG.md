@@ -564,3 +564,11 @@ push and build, so the touch crash gets logged.
 - Not compiled or run here. This gets past the call where build 17 stayed; it does not prove the screen paints after it.
 - 3:36 AM MST: build 18 passed (run 52946219491, artifact 18322963746, expires 2027-01-14). release-restart.6 at 56f36b2.
   APK not opened (artifact downloads are blocked from the session). Waiting on the owner's phone test and crash log.
+
+
+## 2026-12-31 — approved Scrimble paper artwork (branding only)
+
+George supplied and approved the new red S icon (512 × 512) and the abstract red-paper splash (1672 × 941) with “Your Partner in Design”. Replaced the exact source PNGs at `android/icon/scrimble-icon-512.png` and `resources/iconsets/1_7_0/images/scrimble_splash_closeup.png`; original files preserved byte-for-byte. Updated only Android launcher resource derivatives and the icon sizing script. The adaptive/round artwork retains the original paper texture and shadow with safe-zone edge extension; no redraw or replacement art. Existing splash keeps aspect ratio, and the banner's startup-status skip remains intact. All PNG dimensions and blob hashes checked. No C++/Qt, setup, scale, crash logging, signing or build workflow changes. Build 18 release tag remains unchanged; next Android test build still required.
+
+SHA-256 icon: `319004729b5d5f82a8a796a128d9c908b76b879db73511723a26395682cfcf97`
+SHA-256 splash: `a84668b2e4f630f2d12050802e460701773d5034b7cfa225f10aac0bb1011aa7`

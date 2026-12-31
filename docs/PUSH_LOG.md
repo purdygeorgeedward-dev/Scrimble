@@ -61,3 +61,5 @@ Dated record of every push for the Scribus Android port. Times are Mountain Time
 - 2026-12-26 5:15 PM MST, android-restart (docs only, [skip ci], starts no build): crash investigation notes and two phone logs. No code changed.
 - 2026-12-31 3:16 AM MST, android-restart (restart 6): owner: "Yes" to skipping the splash text step, push and build. The phone banner splash no longer calls showMessage() (build 17 stayed inside it at "Initializing Plugins"); version 0.0.1-restart.6. Start-up screens stay off; scale box, start-up log and crash report stay. Build started by hand (workflow_dispatch).
 - 2026-12-31 3:38 AM MST: release-restart.6 pushed at 56f36b2 (build 18, Actions run 52946219491, passed). Release notes docs/releases/v0.0.1-restart.6.md on android-restart (docs only, [skip ci]).
+
+- 2026-12-31: approved new icon and splash, exact source PNGs, Android launcher resource sizing and documentation only. Preserves working restart.6 code and existing release. No build started ([skip ci]).
