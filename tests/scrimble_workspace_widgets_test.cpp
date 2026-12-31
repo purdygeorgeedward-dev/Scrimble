@@ -36,7 +36,7 @@ public:
 	// actions/icons. Pair common tools first; retain every extended Scribus tool.
 	// The rail scrolls rather than imposing a tall minimum editor window.
 	const char* toolOrder[] = {
-		"toolsSelect", "toolsEditContents",
+		"toolsPan", "toolsSelect", "toolsEditContents",
 		"toolsInsertTextFrame", "toolsInsertLine",
 		"toolsInsertBezier", "toolsInsertFreehandLine",
 		"toolsInsertImageFrame", "toolsInsertShape",
@@ -261,7 +261,7 @@ int main(int argc,char**argv){
  assert(!ScrimbleStudioPalette::spec("auto").chrome.isValid());
  QMainWindow w;
  FakeMain m;
- const char* names[]={"toolsSelect","toolsInsertTextFrame","toolsInsertImageFrame","toolsInsertRenderFrame","toolsInsertTable","toolsInsertShape","toolsInsertPolygon","toolsInsertArc","toolsInsertSpiral","toolsInsertLine","toolsInsertBezier","toolsInsertFreehandLine","toolsInsertCalligraphicLine","toolsRotate","toolsZoom","toolsEditContents","toolsEditWithStoryEditor","toolsLinkTextFrame","toolsUnlinkTextFrame","toolsMeasurements","toolsCopyProperties","toolsEyeDropper"};
+ const char* names[]={"toolsPan","toolsSelect","toolsInsertTextFrame","toolsInsertImageFrame","toolsInsertRenderFrame","toolsInsertTable","toolsInsertShape","toolsInsertPolygon","toolsInsertArc","toolsInsertSpiral","toolsInsertLine","toolsInsertBezier","toolsInsertFreehandLine","toolsInsertCalligraphicLine","toolsRotate","toolsZoom","toolsEditContents","toolsEditWithStoryEditor","toolsLinkTextFrame","toolsUnlinkTextFrame","toolsMeasurements","toolsCopyProperties","toolsEyeDropper"};
  for(auto n:names){auto* act=new QAction(n,&w);m.scrActions[n]=act;}
  QMenu shapeMenu;shapeMenu.addAction("Existing shape");m.scrActions["toolsInsertShape"]->setMenu(&shapeMenu);
  auto* top=new TestControl(&w);w.addToolBar(Qt::TopToolBarArea,top); auto* rail=new TestRail(&m,&w);w.addToolBar(Qt::LeftToolBarArea,rail);w.setCentralWidget(new QWidget(&w));w.resize(360,450);w.show();app.processEvents();
@@ -269,7 +269,7 @@ int main(int argc,char**argv){
  assert(strip);
  auto* topScroll=top->findChild<QScrollArea*>();assert(topScroll && topScroll->horizontalScrollBar()->maximum()>0);
  auto* grid=static_cast<QGridLayout*>(strip->widget()->layout());
- assert(grid->count()==23);
+ assert(grid->count()==24);
  auto* tool=rail->findChild<QToolButton*>("",Qt::FindChildrenRecursively);
  assert(tool);
  auto actions=rail->findChildren<QActionGroup*>();
@@ -290,5 +290,5 @@ int main(int argc,char**argv){
  assert(taps==1);
  bool nativeMenu=false;for(auto* button:rail->findChildren<QToolButton*>())if(button->objectName()=="toolsInsertShape"){nativeMenu=button->menu()==&shapeMenu;}
  assert(nativeMenu); int shapeTaps=0;QObject::connect(m.scrActions["toolsInsertShape"],&QAction::triggered,[&](){++shapeTaps;});rail->findChild<QToolButton*>("toolsInsertShape")->click();assert(shapeTaps==1);
- std::cout<<"Three sampled palettes, all 22 action buttons, vertical/horizontal scroll overflow, 1 to 4 columns, persisted setting, short click and native alternate menu passed\n";
+ std::cout<<"Three sampled palettes, all 23 action buttons, vertical/horizontal scroll overflow, 1 to 4 columns, persisted setting, short click and native alternate menu passed\n";
 }

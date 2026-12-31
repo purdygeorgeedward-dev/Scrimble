@@ -2442,6 +2442,10 @@ ScribusDoc *ScribusMainWindow::doFileNew(double width, double height, double top
 		nsEditor->setDoc(tempDoc);
 		m_tocGenerator->setDoc(tempDoc);
 	}
+#if defined(Q_OS_ANDROID)
+	if (requiresGUI && showView && view == tempView)
+		tempView->requestMode(modePanning);
+#endif
 	m_undoManager->setUndoEnabled(true);
 	return tempDoc;
 }
@@ -3911,6 +3915,9 @@ bool ScribusMainWindow::loadDoc(const QString& fileName)
 		doc->Last = bookmarkPalette->BView->Last;
 		if (doc->drawAsPreview)
 			view->togglePreview(true);
+#if defined(Q_OS_ANDROID)
+		view->requestMode(modePanning);
+#endif
 	}
 	else
 	{

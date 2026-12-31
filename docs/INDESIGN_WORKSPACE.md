@@ -34,7 +34,7 @@ Left-side ordered grid, modeled after the two-column screenshot. Long-press any 
 | Color / precision / navigation | measurements, eyedropper, copy properties, zoom |
 | Additional native tools | table, render frame, link/unlink text frames, story editor, calligraphy |
 
-All 22 existing mode actions retained in the rail. InDesign's distinct direct-selection/page/gap/content collector/scissors/hand tools require separate real functional mapping or implementation; do not mislabel or duplicate unrelated actions. Existing node edit remains in its original menu. Group related existing tools into dedicated flyouts incrementally, once the current phone build is proven.
+All 22 existing mode actions retained in the rail, plus the new Pan Document action using the native hand icon and panning mode. InDesign's distinct direct-selection/page/gap/content collector/scissors tools require separate real functional mapping or implementation; do not mislabel or duplicate unrelated actions. Existing node edit remains in its original menu. Group related existing tools into dedicated flyouts incrementally, once the current phone build is proven.
 
 ## Right-hand panel rail
 
@@ -45,3 +45,9 @@ Start collapsed: Pages, Layers, Properties, Content, Align/Distribute, Outline, 
 An offscreen desktop Qt 6.8.2 harness compiled the palette helper, sampled dark palette function and the actual toolbox/control scroller widget construction with mock document actions. Checked all 22 actions, preserved native shape menu and short tap, vertical overflow in single column, widths and persistence from 1 to 4 columns, and horizontal control overflow. This does not establish real Android scrolling, long-press, or complete Scribus compilation. Before promoting the branch, compile with Android Qt 6.10.3 and test clean launch, rotation, repeated taps, file/open/save, creating and selecting frames, long presses, touch scroll and no tool trigger on scroll, all columns and sizes, theme changes and persistence, opening/pinning/closing right panels, document control edits/undo, proof that page colors and crash-report/startup fixes remain intact. No build or release was started automatically.
 
 The older working build and its release tag remain untouched.
+
+## Document touch navigation
+
+Android opens new and loaded documents with the native **Pan Document** mode active; the tool is first in the rail with the original hand icon. Drag with one finger to pan without changing the document. Two-finger pinch changes real document zoom around the moving finger midpoint, respecting existing magnification limits and updating rulers/zoom display. Pinch works in editing modes before an editing drag begins; once an explicit editing drag has begun, it retains ownership until release to avoid committing half an edit. Lifting one finger after a pinch does not generate a click or resume object editing. One-finger editing taps/drags still use the original canvas mode event path. Desktop mouse/trackpad behavior remains unchanged.
+
+Host verification: Qt 6.8.2 test with actual QTouchEvents covers one-finger pan, pinch in/out, midpoint changes, gesture arbitration, touch cancellation, editing taps/double taps and drag ownership. The full Android app needs a new build and device verification, including text editing, frame creation/drag, zoom at min/max and both orientations. No graphics were generated or replaced. No release was started.

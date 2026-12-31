@@ -55,6 +55,9 @@ ModeToolBar::ModeToolBar(ScribusMainWindow* parent) : ScToolBar( tr("Tools"), "T
 									0.0, 100.0, 0.0, 100.0, 0.0, 0.0, 0.0, 0.0};
 	ShapeVals = AutoShapes0;
 	m_ScMW = parent;
+#if defined(Q_OS_ANDROID)
+	this->addAction(m_ScMW->scrActions["toolsPan"]);
+#endif
 	this->addAction(m_ScMW->scrActions["toolsSelect"]);
 	this->addAction(m_ScMW->scrActions["toolsInsertTextFrame"]);
 	this->addAction(m_ScMW->scrActions["toolsInsertImageFrame"]);
@@ -120,7 +123,7 @@ ModeToolBar::ModeToolBar(ScribusMainWindow* parent) : ScToolBar( tr("Tools"), "T
 	// actions/icons. Pair common tools first; retain every extended Scribus tool.
 	// The rail scrolls rather than imposing a tall minimum editor window.
 	const char* toolOrder[] = {
-		"toolsSelect", "toolsEditContents",
+		"toolsPan", "toolsSelect", "toolsEditContents",
 		"toolsInsertTextFrame", "toolsInsertLine",
 		"toolsInsertBezier", "toolsInsertFreehandLine",
 		"toolsInsertImageFrame", "toolsInsertShape",

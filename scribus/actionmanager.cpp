@@ -884,6 +884,10 @@ void ActionManager::initToolsMenuActions()
 	scrActions->insert(name, new ScrAction("", defaultKey(name), mainWindow));
 
 	//toolbar only items
+#if defined(Q_OS_ANDROID)
+	name = "toolsPan";
+	scrActions->insert(name, new ScrAction(ScrAction::DataInt, "cursor-hand", "cursor-hand", "", QKeySequence(), mainWindow, modePanning));
+#endif
 	name = "toolsSelect";
 	scrActions->insert(name, new ScrAction(ScrAction::DataInt, "tool-select", "tool-select", "", defaultKey(name), mainWindow, modeNormal));
 	name = "toolsInsertTextFrame";
@@ -979,6 +983,9 @@ void ActionManager::initToolsMenuActions()
 
 	(*scrActions)["toolsDocumentLog"]->setChecked(false);
 
+#if defined(Q_OS_ANDROID)
+	*modeActionNames << "toolsPan";
+#endif
 	*modeActionNames << "toolsSelect" << "toolsInsertTextFrame" << "toolsInsertImageFrame" << "toolsInsertTable";
 	*modeActionNames << "toolsInsertShape" << "toolsInsertPolygon" << "toolsInsertArc" << "toolsInsertSpiral" << "toolsInsertLine" << "toolsInsertBezier";
 	*modeActionNames << "toolsInsertFreehandLine" << "toolsInsertCalligraphicLine" << "toolsInsertRenderFrame" << "toolsRotate" << "toolsZoom" << "toolsEditContents";
@@ -1810,6 +1817,9 @@ void ActionManager::languageChange()
 	(*scrActions)["toolsToolbarView"]->setTexts( tr("&View Tools"));
 
 	//toolbar only items
+#if defined(Q_OS_ANDROID)
+	(*scrActions)["toolsPan"]->setTexts(tr("Pan Document"));
+#endif
 	(*scrActions)["toolsSelect"]->setTexts( tr("Select Item"));
 	(*scrActions)["toolsRotate"]->setTexts( tr("Rotate Item"));
 	(*scrActions)["toolsZoom"]->setTexts( tr("Zoom in or out"));
@@ -1922,6 +1932,9 @@ void ActionManager::languageChange()
 	(*scrActions)["toolsPreflightVerifier"]->setStatusTextAndShortcut( tr("Analyse the document for issues prior to exporting to PDF"));
 	(*scrActions)["toolsDocumentLog"]->setStatusTextAndShortcut( tr("Display logged warnings and errors from editing activities"));
 	(*scrActions)["toolsRotate"]->setStatusTextAndShortcut( tr("Rotate an item"));
+#if defined(Q_OS_ANDROID)
+	(*scrActions)["toolsPan"]->setStatusTextAndShortcut(tr("Drag to pan the document"));
+#endif
 	(*scrActions)["toolsSelect"]->setStatusTextAndShortcut( tr("Select an item"));
 	(*scrActions)["toolsUnlinkTextFrame"]->setStatusTextAndShortcut( tr("Unlink text frames"));
 	(*scrActions)["toolsZoom"]->setStatusTextAndShortcut( tr("Zoom in or out"));
