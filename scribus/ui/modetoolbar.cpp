@@ -26,6 +26,16 @@ for which a new license (GPL+exception) is in place.
 #include <QMenu>
 #include <QPixmap>
 #include <QToolButton>
+#if defined(Q_OS_ANDROID)
+#include <QScrollArea>
+#include <QSizePolicy>
+#include <QScroller>
+#include <QActionGroup>
+#include <QScrollBar>
+#include "prefsmanager.h"
+#include "prefsfile.h"
+#include "prefscontext.h"
+#endif
 
 #include "modetoolbar.h"
 
@@ -104,6 +114,156 @@ ModeToolBar::ModeToolBar(ScribusMainWindow* parent) : ScToolBar( tr("Tools"), "T
 	this->addAction(m_ScMW->scrActions["toolsMeasurements"]);
 	this->addAction(m_ScMW->scrActions["toolsCopyProperties"]);
 	this->addAction(m_ScMW->scrActions["toolsEyeDropper"]);
+
+#if defined(Q_OS_ANDROID)
+	// Match the supplied two-column design references with existing Scribus
+	// actions/icons. Pair common tools first; retain every extended Scribus tool.
+	// The rail scrolls rather than imposing a tall minimum editor window.
+	const char* toolOrder[] = {
+		"toolsSelect", "toolsEditContents",
+		"toolsInsertTextFrame", "toolsInsertLine",
+		"toolsInsertBezier", "toolsInsertFreehandLine",
+		"toolsInsertImageFrame", "toolsInsertShape",
+		"toolsInsertPolygon", "toolsRotate",
+		"toolsInsertArc", "toolsInsertSpiral",
+		"toolsMeasurements", "toolsEyeDropper",
+		"toolsCopyProperties", "toolsZoom",
+		"toolsInsertTable", "toolsInsertRenderFrame",
+		"toolsLinkTextFrame", "toolsUnlinkTextFrame",
+		"toolsEditWithStoryEditor", "toolsInsertCalligraphicLine"
+	};
+	// The mode actions are owned by the main window. Reuse their enabled,
+	// checked, keyboard shortcut and signal state; no new editor commands.
+	const auto originalActions = actions();
+	for (QAction* action : originalActions)
+		removeAction(action);
+	auto* gridWidget = new QWidget(this);
+	auto* toolGrid = new QGridLayout(gridWidget);
+	toolGrid->setContentsMargins(2, 2, 2, 2);
+	toolGrid->setHorizontalSpacing(2);
+	toolGrid->setVerticalSpacing(2);
+	toolGrid->setAlignment(Qt::AlignTop);
+	toolGrid->setSizeConstraint(QLayout::SetMinimumSize);
+	QList<QToolButton*> buttons;
+	auto* toolboxMenu = new QMenu(gridWidget);
+	auto* columnMenu = new QMenu(tr("Columns"), toolboxMenu);
+	toolboxMenu->addMenu(columnMenu);
+	auto* columnGroup = new QActionGroup(columnMenu);
+	columnGroup->setExclusive(true);
+	auto* prefsFile = PrefsManager::instance().prefsFile;
+	auto* toolboxPrefs = prefsFile ? prefsFile->getContext("scrimble") : nullptr;
+	const int initialColumns = qBound(1, toolboxPrefs ? toolboxPrefs->getInt("toolboxColumns", 2) : 2, 4);
+	for (int columns = 1; columns <= 4; ++columns)
+	{
+		auto* action = columnMenu->addAction(columns == 1 ? tr("1 column") : tr("%1 columns").arg(columns));
+		action->setCheckable(true);
+		action->setData(columns);
+		action->setChecked(columns == initialColumns);
+		columnGroup->addAction(action);
+	}
+	auto* sizeMenu = new QMenu(tr("Tool size"), toolboxMenu);
+	toolboxMenu->addMenu(sizeMenu);
+	auto* sizeGroup = new QActionGroup(sizeMenu);
+	sizeGroup->setExclusive(true);
+	const int initialSize = qBound(30, toolboxPrefs ? toolboxPrefs->getInt("toolboxButtonSize", 34) : 34, 42);
+	const int toolSizes[] = {30, 34, 42};
+	const QString sizeLabels[] = {tr("Compact"), tr("Standard"), tr("Large")};
+	for (int i = 0; i < 3; ++i)
+	{
+		auto* action = sizeMenu->addAction(sizeLabels[i]);
+		action->setCheckable(true);
+		action->setData(toolSizes[i]);
+		action->setChecked(toolSizes[i] == initialSize);
+		sizeGroup->addAction(action);
+	}
+	auto* settingsButton = new QToolButton(gridWidget);
+	settingsButton->setText(QStringLiteral("⋮"));
+	settingsButton->setToolTip(tr("Toolbox settings"));
+	settingsButton->setAccessibleName(tr("Toolbox settings"));
+	settingsButton->setMenu(toolboxMenu);
+	settingsButton->setPopupMode(QToolButton::InstantPopup);
+	settingsButton->setAutoRaise(true);
+	for (const char* name : toolOrder)
+	{
+		QAction* action = m_ScMW->scrActions[QString::fromLatin1(name)];
+		if (!action || !originalActions.contains(action))
+			continue;
+		auto* button = new QToolButton(gridWidget);
+		button->setIconSize(iconSize());
+		button->setAutoRaise(true);
+		button->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+		// Keep native shape, polygon and calligraphy menus; on other tools,
+		// a long press opens the toolbox settings, a tap executes the action.
+		button->setObjectName(QString::fromLatin1(name));
+		if (QMenu* nativeMenu = action->menu())
+		{
+			// QAction-associated menus can take over QToolButton's default
+			// action. For these three, explicitly mirror the same native
+			// action so a tap still selects the tool and a hold opens its menu.
+			const auto sync = [button, action]() {
+				button->setText(action->text());
+				button->setIcon(action->icon());
+				button->setToolTip(action->toolTip());
+				button->setCheckable(action->isCheckable());
+				button->setChecked(action->isChecked());
+				button->setEnabled(action->isEnabled());
+			};
+			sync();
+			connect(action, &QAction::changed, button, sync);
+			connect(button, &QToolButton::clicked, action, &QAction::trigger);
+			button->setMenu(nativeMenu);
+		}
+		else
+		{
+			button->setMenu(toolboxMenu);
+			button->setDefaultAction(action);
+		}
+		button->setPopupMode(QToolButton::DelayedPopup);
+		buttons << button;
+	}
+	auto* strip = new QScrollArea(this);
+	strip->setFrameShape(QFrame::NoFrame);
+	strip->setWidgetResizable(true);
+	strip->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+	strip->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+	strip->setWidget(gridWidget);
+	strip->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
+	QScroller::grabGesture(strip->viewport(), QScroller::TouchGesture);
+	// Relayout the existing buttons rather than destroying them, so current
+	// mode, shortcuts and popup settings remain intact.
+	auto applyLayout = [buttons, toolGrid, gridWidget, strip, settingsButton](int columns, int size) {
+		toolGrid->removeWidget(settingsButton);
+		toolGrid->addWidget(settingsButton, 0, 0, 1, columns);
+		for (int i = 0; i < buttons.size(); ++i)
+		{
+			QToolButton* button = buttons.at(i);
+			toolGrid->removeWidget(button);
+			button->setFixedSize(size, size);
+			button->setIconSize(QSize(size - 10, size - 10));
+			toolGrid->addWidget(button, 1 + i / columns, i % columns);
+		}
+		toolGrid->invalidate();
+		toolGrid->activate();
+		const int barWidth = columns * size + 2 * (columns - 1) + 4 + strip->verticalScrollBar()->sizeHint().width();
+		strip->setFixedWidth(barWidth);
+	};
+	applyLayout(initialColumns, initialSize);
+	connect(columnGroup, &QActionGroup::triggered, this, [applyLayout, sizeGroup, initialSize, toolboxPrefs](QAction* action) {
+		const int columns = action->data().toInt();
+		const int size = sizeGroup->checkedAction() ? sizeGroup->checkedAction()->data().toInt() : initialSize;
+		if (toolboxPrefs) toolboxPrefs->set("toolboxColumns", columns);
+		applyLayout(columns, size);
+	});
+	connect(sizeGroup, &QActionGroup::triggered, this, [applyLayout, columnGroup, initialColumns, toolboxPrefs](QAction* action) {
+		const int size = action->data().toInt();
+		const int columns = columnGroup->checkedAction() ? columnGroup->checkedAction()->data().toInt() : initialColumns;
+		if (toolboxPrefs) toolboxPrefs->set("toolboxButtonSize", size);
+		applyLayout(columns, size);
+	});
+	setAllowedAreas(Qt::LeftToolBarArea);
+	setMovable(false);
+	addWidget(strip);
+#endif
 
 	languageChange();
 

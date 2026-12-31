@@ -323,14 +323,9 @@ int ScribusCore::initCoreServices(bool showSplash, bool showProfileInfo)
 	// Apply the saved appearance after installing the application style.
 #if (QT_VERSION >= QT_VERSION_CHECK(6, 8, 0))
 	const QString& stylePalette = m_prefsManager.appPrefs.uiPrefs.stylePalette;
-	if (stylePalette == "dark")
-		scStyle->setApplicationTheme(ScribusProxyStyle::ApplicationTheme::Dark);
-	else if (stylePalette == "light")
-		scStyle->setApplicationTheme(ScribusProxyStyle::ApplicationTheme::Light);
-	else
-		scStyle->setApplicationTheme(ScribusProxyStyle::ApplicationTheme::System);
+	scStyle->setApplicationTheme(ScribusProxyStyle::themeFromPreference(stylePalette));
 
-	// if (m_SplashScreen && (stylePalette == "dark" || stylePalette == "light"))
+	// if (m_SplashScreen && stylePalette != "auto")
 	// RESTART 2026-12-26 (from android-port ef028ab): not on phones, where the splash is the owner's banner on black in either theme.
 	// (switchable since 2026-12-26: was !ScrimblePhone::isPhone())
 	if (m_SplashScreen && !ScrimblePhone::phoneSplash() && (stylePalette == "dark" || stylePalette == "light"))

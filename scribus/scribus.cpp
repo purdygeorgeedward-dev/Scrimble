@@ -223,7 +223,9 @@ for which a new license (GPL+exception) is in place.
 #include "ui/markvariabletext.h"
 #include "ui/mergedoc.h"
 #include "ui/modetoolbar.h"
-// #include "ui/controlbar.h" // ANDROID PORT 2026-12-11 (InDesign-style Control bar, put off 2026-12-12)
+#if defined(Q_OS_ANDROID)
+#include "ui/controlbar.h"
+#endif
 #include "ui/movepage.h"
 #include "ui/multipleduplicate.h"
 #include "ui/newdocdialog.h"
@@ -350,6 +352,10 @@ int ScribusMainWindow::initScMW(bool primaryMainWindow)
 
 	// Documentation: https://github.com/githubuser0xFFFF/Qt-Advanced-Docking-System/blob/master/doc/user-guide.md#auto-hide-configuration-flags
 	CDockManager::setAutoHideConfigFlags(CDockManager::DefaultAutoHideConfig);
+#if defined(Q_OS_ANDROID)
+	CDockManager::setAutoHideConfigFlag(CDockManager::AutoHideSideBarsIconOnly, true);
+	CDockManager::setAutoHideConfigFlag(CDockManager::AutoHideCloseButtonCollapsesDock, true);
+#endif
 //	CDockManager::setAutoHideConfigFlag(CDockManager::AutoHideShowOnMouseOver, false);
 //	CDockManager::setAutoHideConfigFlag(CDockManager::AutoHideCloseButtonCollapsesDock, true);
 //	CDockManager::setAutoHideConfigFlag(CDockManager::AutoHideButtonTogglesArea, true);
@@ -530,8 +536,21 @@ void ScribusMainWindow::setupMainWindow()
 	}
 	rebuildRecentFileMenu();
 	//For 1.3.5, we dump prefs first time around.
+#if defined(Q_OS_ANDROID)
+	// Core services already applied the selected palette (including a
+	// one-time studio-theme migration). The legacy XML reread is still needed
+	// for saved geometry, but must not undo the live theme/pasteboard.
+	const QString activePalette = m_prefsManager.appPrefs.uiPrefs.stylePalette;
+	const QString activeStyle = m_prefsManager.appPrefs.uiPrefs.style;
+	const QColor activePasteboard = m_prefsManager.appPrefs.displayPrefs.scratchColor;
+#endif
 	if (!m_prefsManager.firstTimeIgnoreOldPrefs())
 		m_prefsManager.readPrefsXML();
+#if defined(Q_OS_ANDROID)
+	m_prefsManager.appPrefs.uiPrefs.stylePalette = activePalette;
+	m_prefsManager.appPrefs.uiPrefs.style = activeStyle;
+	m_prefsManager.appPrefs.displayPrefs.scratchColor = activePasteboard;
+#endif
 	if (m_prefsManager.appPrefs.verifierPrefs.checkerPrefsList.count() == 0)
 	{
 		m_prefsManager.initDefaultCheckerPrefs(m_prefsManager.appPrefs.verifierPrefs.checkerPrefsList);
@@ -658,9 +677,11 @@ void ScribusMainWindow::initToolBars()
 	// ANDROID PORT 2026-12-11: InDesign-style Control bar on its own row under the menu bar and tool bars.
 	// Its fields are made in initPalettes(), once the Properties panel exists.
 	// ANDROID PORT 2026-12-12: put off with the InDesign-style layout.
-	// controlBar = new ControlBar(this);
-	// addToolBarBreak(Qt::TopToolBarArea);
-	// addToolBar(Qt::TopToolBarArea, controlBar);
+	#if defined(Q_OS_ANDROID)
+	controlBar = new ControlBar(this);
+	addToolBarBreak(Qt::TopToolBarArea);
+	addToolBar(Qt::TopToolBarArea, controlBar);
+	#endif
 	connect(modeToolBar, SIGNAL(visibilityChanged(bool)), scrActions["toolsToolbarTools"], SLOT(setChecked(bool)));
 	connect(scrActions["toolsToolbarPDF"], SIGNAL(toggled(bool)), pdfToolBar, SLOT(setVisible(bool)));
 	connect(pdfToolBar, SIGNAL(visibilityChanged(bool)), scrActions["toolsToolbarPDF"], SLOT(setChecked(bool)));
@@ -685,6 +706,10 @@ void ScribusMainWindow::setStyleSheet()
 	fileToolBar->setStyleSheet(stylesheet);
 	editToolBar->setStyleSheet(stylesheet);
 	modeToolBar->setStyleSheet(stylesheet);
+#if defined(Q_OS_ANDROID)
+	if (controlBar)
+		controlBar->setStyleSheet(stylesheet);
+#endif
 	pdfToolBar->setStyleSheet(stylesheet);
 	viewToolBar->setStyleSheet(stylesheet);
 
@@ -774,7 +799,10 @@ void ScribusMainWindow::initPalettes()
 	propertiesPalette = dockManager->propertiesPalette;
 	propertiesPalette->setMainWindow(this);
 	propertiesPalette->setToggleViewAction(scrActions["toolsProperties"]);
-	// controlBar->connectToPalettes(); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
+#if defined(Q_OS_ANDROID)
+	if (controlBar)
+		controlBar->connectToPalettes();
+#endif
 	emit UpdateRequest(reqDefFontListUpdate);
 	propertiesPalette->installEventFilter(this);
 
@@ -2701,7 +2729,10 @@ void ScribusMainWindow::SwitchWin()
 {
 	updateActiveWindowCaption(doc->documentFileName());
 	propertiesPalette->setDoc(doc);
-	// controlBar->setDoc(doc); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
+#if defined(Q_OS_ANDROID)
+	if (controlBar)
+		controlBar->setDoc(doc);
+#endif
 	contentPalette->setDoc(doc);
 	marksManager->setDoc(doc);
 	nsEditor->setDoc(doc);
@@ -2751,7 +2782,10 @@ void ScribusMainWindow::HaveNewDoc()
 	//Update palettes
 	updateActiveWindowCaption(doc->documentFileName());
 	propertiesPalette->setDoc(doc);
-	// controlBar->setDoc(doc); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
+#if defined(Q_OS_ANDROID)
+	if (controlBar)
+		controlBar->setDoc(doc);
+#endif
 	contentPalette->setDoc(doc);
 	nsEditor->setDoc(doc);
 
@@ -4328,7 +4362,10 @@ bool ScribusMainWindow::DoFileClose()
 		doc->CloseCMSProfiles();
 	//<<Palettes
 	propertiesPalette->unsetDoc();
-	// controlBar->unsetDoc(); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
+#if defined(Q_OS_ANDROID)
+	if (controlBar)
+		controlBar->unsetDoc();
+#endif
 	contentPalette->unsetDoc();
 	inlinePalette->unsetDoc();
 	symbolPalette->unsetDoc();
@@ -5029,7 +5066,10 @@ void ScribusMainWindow::slotEditPaste(bool forcePlainText)
 	m_styleManager->setDoc(doc);
 	propertiesPalette->unsetDoc();
 	propertiesPalette->setDoc(doc);
-	// controlBar->setDoc(doc); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
+#if defined(Q_OS_ANDROID)
+	if (controlBar)
+		controlBar->setDoc(doc);
+#endif
 	contentPalette->unsetDoc();
 	contentPalette->setDoc(doc);
 	marksManager->setDoc(doc);
@@ -6695,12 +6735,7 @@ void ScribusMainWindow::slotPrefsOrg()
 	QString newUIStylePalette = m_prefsManager.appPrefs.uiPrefs.stylePalette;
 	if (oldPrefs.uiPrefs.stylePalette != newUIStylePalette)
 	{
-		if (newUIStylePalette == "dark")
-			ScribusProxyStyle::instance()->setApplicationTheme(ScribusProxyStyle::ApplicationTheme::Dark);
-		else if (newUIStylePalette == "light")
-			ScribusProxyStyle::instance()->setApplicationTheme(ScribusProxyStyle::ApplicationTheme::Light);
-		else
-			ScribusProxyStyle::instance()->setApplicationTheme(ScribusProxyStyle::ApplicationTheme::System);
+		ScribusProxyStyle::instance()->setApplicationTheme(ScribusProxyStyle::themeFromPreference(newUIStylePalette));
 
 		// ADS reloads its bundled stylesheet after the palette change. Reapply
 		// the Scribus stylesheet after that queued palette-change handling.
@@ -6927,11 +6962,33 @@ int ScribusMainWindow::ShowSubs()
 // #else
 //	const bool commandBarsByDefault = true;
 // #endif
+#if defined(Q_OS_ANDROID)
+	// First migration only: preserve prior command-bar settings as a backup;
+	// use the control strip and menu commands rather than cluttering the top.
+	auto* prefsFile = m_prefsManager.prefsFile;
+	auto* workspaceContext = prefsFile ? prefsFile->getContext("scrimble") : nullptr;
+	if (workspaceContext && workspaceContext->getInt("indesignCommandBarsVersion", 0) < 1)
+	{
+		for (ScToolBar* bar : {static_cast<ScToolBar*>(fileToolBar), static_cast<ScToolBar*>(editToolBar), static_cast<ScToolBar*>(pdfToolBar), static_cast<ScToolBar*>(viewToolBar)})
+		{
+			auto* barPrefs = prefsFile->getContext("ToolBar-" + bar->objectName());
+			workspaceContext->set("preInDesignVisible-" + bar->objectName(), barPrefs->getBool("IsVisible", true));
+			barPrefs->set("IsVisible", false);
+		}
+		workspaceContext->set("indesignCommandBarsVersion", 1);
+		viewToolBar->hide();
+	}
+	const bool commandBarsByDefault = false;
+#else
 	const bool commandBarsByDefault = true;
+#endif
 	fileToolBar->initVisibility(commandBarsByDefault);
 	editToolBar->initVisibility(commandBarsByDefault);
 	modeToolBar->initVisibility(true);
 	pdfToolBar->initVisibility(commandBarsByDefault);
+#if defined(Q_OS_ANDROID)
+	viewToolBar->initVisibility(false);
+#endif
 
 	activateWindow();
 	if (!scriptIsRunning())

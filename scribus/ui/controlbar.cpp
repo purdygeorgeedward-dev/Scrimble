@@ -15,6 +15,12 @@ for which a new license (GPL+exception) is in place.
 #include <QDoubleSpinBox>
 #include <QEvent>
 #include <QLabel>
+#include <QHBoxLayout>
+#include <QScrollArea>
+#include <QScroller>
+#include <utility>
+#include <QSizePolicy>
+#include <QFrame>
 #include <QToolButton>
 
 #include "iconmanager.h"
@@ -36,19 +42,39 @@ ControlBar::ControlBar(ScribusMainWindow* mw)
 	setMovable(false);
 	setAllowedAreas(Qt::TopToolBarArea | Qt::BottomToolBarArea);
 	setToolButtonStyle(Qt::ToolButtonIconOnly);
+	// On a narrow phone the context controls remain real widgets in a horizontal
+	// scroller, rather than inaccessible QWidgetActions in an overflow menu.
+	auto* scroll = new QScrollArea(this);
+	scroll->setFrameShape(QFrame::NoFrame);
+	scroll->setWidgetResizable(true);
+	scroll->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+	scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+	scroll->setMinimumHeight(42);
+	scroll->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+	auto* content = new QWidget(scroll);
+	m_row = new QHBoxLayout(content);
+	m_row->setContentsMargins(4, 2, 4, 2);
+	m_row->setSpacing(4);
+	m_row->setSizeConstraint(QLayout::SetMinimumSize);
+	m_emptyLabel = new QLabel(tr("Control"), content);
+	m_row->addWidget(m_emptyLabel);
+	scroll->setWidget(content);
+	QScroller::grabGesture(scroll->viewport(), QScroller::TouchGesture);
+	addWidget(scroll);
 }
 
-QDoubleSpinBox* ControlBar::addMirror(QDoubleSpinBox* source, QAction** labelAction)
+QDoubleSpinBox* ControlBar::addMirror(QDoubleSpinBox* source, QLabel** labelWidget)
 {
 	auto* label = new QLabel(this);
 	label->setContentsMargins(6, 0, 2, 0);
-	*labelAction = addWidget(label);
+	*labelWidget = label;
+	m_row->addWidget(label);
 	auto* mirror = new QDoubleSpinBox(this);
 	mirror->setKeyboardTracking(false);
-	mirror->setMinimumWidth(90);
-	QAction* spinAction = addWidget(mirror);
-	m_frameActions << *labelAction << spinAction;
-	m_labelActions << *labelAction;
+	mirror->setMinimumWidth(76);
+	m_row->addWidget(mirror);
+	m_frameWidgets << label << mirror;
+	m_labels << label;
 
 	syncMirror(mirror, source);
 	// Properties panel -> Control bar
@@ -79,20 +105,26 @@ void ControlBar::syncMirror(QDoubleSpinBox* mirror, QDoubleSpinBox* source)
 
 void ControlBar::connectToPalettes()
 {
-	PropertiesPalette_XYZ* xyz = m_ScMW->propertiesPalette->xyzPal;
+	PropertiesPalette_XYZ* xyz = m_ScMW->propertiesPalette ? m_ScMW->propertiesPalette->xyzPal : nullptr;
+	if (!xyz || m_xSpin)
+		return;
 
-	QAction* label = nullptr;
+	QLabel* label = nullptr;
 	m_xSpin = addMirror(xyz->xposSpin, &label);
 	m_ySpin = addMirror(xyz->yposSpin, &label);
 	m_wSpin = addMirror(xyz->widthSpin, &label);
 	m_hSpin = addMirror(xyz->heightSpin, &label);
 	m_rotSpin = addMirror(xyz->rotationSpin, &label);
 
-	m_textActions << addSeparator();
+	auto* separator = new QFrame(this);
+	separator->setFrameShape(QFrame::VLine);
+	m_row->addWidget(separator);
+	m_textWidgets << separator;
 
 	m_fontCombo = new FontCombo(this);
 	m_fontCombo->setMinimumWidth(180);
-	m_textActions << addWidget(m_fontCombo);
+	m_row->addWidget(m_fontCombo);
+	m_textWidgets << m_fontCombo;
 	connect(m_fontCombo, &QComboBox::textActivated, this, &ControlBar::handleFont);
 
 	m_sizeSpin = new QDoubleSpinBox(this);
@@ -100,7 +132,8 @@ void ControlBar::connectToPalettes()
 	m_sizeSpin->setRange(0.5, 2048.0);
 	m_sizeSpin->setDecimals(1);
 	m_sizeSpin->setSuffix(tr(" pt"));
-	m_textActions << addWidget(m_sizeSpin);
+	m_row->addWidget(m_sizeSpin);
+	m_textWidgets << m_sizeSpin;
 	connect(m_sizeSpin, &QDoubleSpinBox::valueChanged, this, &ControlBar::handleFontSize);
 
 	IconManager& im = IconManager::instance();
@@ -115,9 +148,11 @@ void ControlBar::connectToPalettes()
 		button->setIcon(im.loadIcon(alignIcons[i]));
 		group->addButton(button, i);
 		m_alignButtons[i] = button;
-		m_textActions << addWidget(button);
+		m_row->addWidget(button);
+		m_textWidgets << button;
 	}
 	connect(group, &QButtonGroup::idClicked, this, &ControlBar::handleAlignment);
+	m_row->addStretch(1);
 
 	languageChange();
 	updateFromSelection();
@@ -155,11 +190,12 @@ void ControlBar::updateFromSelection()
 	if (m_doc && m_doc->m_Selection->count() > 0)
 		item = m_doc->m_Selection->itemAt(0);
 
-	for (QAction* a : std::as_const(m_frameActions))
-		a->setVisible(item != nullptr);
+	for (QWidget* widget : std::as_const(m_frameWidgets))
+		widget->setVisible(item != nullptr);
+	m_emptyLabel->setVisible(item == nullptr);
 	const bool isText = (item != nullptr) && item->isTextFrame();
-	for (QAction* a : std::as_const(m_textActions))
-		a->setVisible(isText);
+	for (QWidget* widget : std::as_const(m_textWidgets))
+		widget->setVisible(isText);
 	if (!isText || !m_fontCombo)
 		return;
 
@@ -202,12 +238,8 @@ void ControlBar::languageChange()
 {
 	setWindowTitle(tr("Control"));
 	const QStringList labels = { tr("X"), tr("Y"), tr("W"), tr("H"), tr("Angle") };
-	for (int i = 0; i < m_labelActions.count() && i < labels.count(); ++i)
-	{
-		auto* label = qobject_cast<QLabel*>(widgetForAction(m_labelActions[i]));
-		if (label)
-			label->setText(labels[i]);
-	}
+	for (int i = 0; i < m_labels.count() && i < labels.count(); ++i)
+		m_labels[i]->setText(labels[i]);
 	if (m_alignButtons[0])
 	{
 		m_alignButtons[0]->setToolTip(tr("Align Left"));

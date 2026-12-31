@@ -12,13 +12,17 @@ public:
 	enum class ApplicationTheme {
 		System,
 		Light,
-		Dark
+		Dark,
+		Studio2020,
+		Studio2021,
+		ClassicGray
 	};
 
 	ScribusProxyStyle(QStyle *style = nullptr);
 	ScribusProxyStyle(const QString &key);
 
 	static ScribusProxyStyle* instance();
+	static ApplicationTheme themeFromPreference(const QString& key);
 
 	QRect subControlRect(QStyle::ComplexControl cc, const QStyleOptionComplex *opt, QStyle::SubControl sc, const QWidget *widget = nullptr) const override;
 	void drawComplexControl(QStyle::ComplexControl cc, const QStyleOptionComplex *opt, QPainter *painter, const QWidget *widget) const override;

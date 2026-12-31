@@ -26,13 +26,14 @@ namespace
 	// Raised when the phone defaults change, so they are put over an older build's saved values once more.
 	const char* const prefsKeyPhoneDefaults = "phoneDefaultsVersion";
 	const int phoneDefaultsVersion = 1;
+	const char* const prefsKeyWorkspaceTheme = "indesignThemeVersion";
 
 	// US English, light theme, inches, US Letter (owner, Dec 22: "Assume American English, light theme, inches, etc.").
 	void setPhoneDocumentDefaults(ApplicationPrefs& prefs)
 	{
 		prefs.uiPrefs.userPreferredLocale = "en_US";
 		prefs.uiPrefs.style = "Fusion";
-		prefs.uiPrefs.stylePalette = "light";
+		prefs.uiPrefs.stylePalette = "studio2020";
 		prefs.docSetupPrefs.language = "en_US";
 		prefs.docSetupPrefs.docUnitIndex = SC_INCHES;
 		// US Letter, the size Scribus uses for English (LocaleManager, "en").
@@ -94,6 +95,13 @@ void applyPhoneStartupPrefs(ApplicationPrefs& prefs)
 	PrefsContext* context = (prefsFile != nullptr) ? prefsFile->getContext(prefsContextName) : nullptr;
 	if (context == nullptr)
 		return;
+	// Migrate only the workspace appearance, once; do not reset document defaults.
+	if (context->getInt(prefsKeyWorkspaceTheme, 0) < 1)
+	{
+		prefs.uiPrefs.style = "Fusion";
+		prefs.uiPrefs.stylePalette = "studio2020";
+		context->set(prefsKeyWorkspaceTheme, 1);
+	}
 	if (context->getInt(prefsKeyPhoneDefaults, 0) >= phoneDefaultsVersion)
 		return;
 	// First start of these defaults: values saved by an older build (or chosen in a first start wizard) give way to
