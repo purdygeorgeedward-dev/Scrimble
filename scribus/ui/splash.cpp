@@ -38,6 +38,12 @@ ScSplashScreen::ScSplashScreen(const QPixmap & pixmap, const QRect messageRect, 
 
 void ScSplashScreen::setStatus( const QString &message )
 {
+	// RESTART 2026-12-31 (owner: "Yes" to skipping the splash text step): the phone banner never draws the status text
+	// (see drawContents), and build 17 stayed inside showMessage() (repaint + processEvents) at "Initializing Plugins".
+	// The status is still written to the start-up log by ScribusCore::setSplashStatus().
+	if (!m_banner.isNull())
+		return;
+
 	static QRegularExpression rx("&\\S*");
 	QString tmp(message);
 	qsizetype f = 0;

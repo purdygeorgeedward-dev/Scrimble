@@ -537,3 +537,28 @@ No fix. The findings below are leads, not proven causes.
 ### Older APKs the owner asked about (Actions artifacts)
 - Build 15 (Scribus's own layout): run 51986870583, artifact 17927664655, expires 2027-01-09.
 - Build 11 (InDesign-style): run 51733575976, artifact 17851440780, expires 2027-01-08. 4:47 PM: "Still doesnt work."
+
+## 2026-12-31 3:01 AM - 3:16 AM MST: why Scrimble doesn't work; restart 6
+
+Asked (owner, 3:01 AM MST): "Figure out what Scrimble doesn't work." Then "Yes" (3:12 AM) to: skip the splash text step,
+push and build, so the touch crash gets logged.
+
+### Read fresh
+- No build since 17. Code head was 5017fb0 (start-up screens off, never built).
+
+### White screen (build 17)
+- ScribusCore::setSplashStatus() writes the log line before ScSplashScreen::setStatus(). PluginManager::initPlugs() does
+  nothing that waits before its first "Plugin: loading" status. So in both phone logs showMessage("Initializing Plugins")
+  never returned (Qt 6.10.3: showMessage -> repaint() -> QWidget::repaint() + processEvents()). Taps were still logged.
+- The phone banner splash never draws the status text (drawContents returns after the banner), so the call did nothing
+  useful on the phone. Why it does not return is not known. Build 13 (no phone splash) also went white: not explained.
+
+### Crash on touch (builds 11, 15)
+- Never captured: the only build with the crash report (17) stopped before the main window.
+- Unproven suspect: Qt 6.10.3 QAndroidPlatformOpenGLWindow::eglSurface() aborts when the deadlock protector is held
+  (the abort is gone in the 6.12.1 source). It does not explain a tap on the blank page.
+
+### Change
+- scribus/ui/splash.cpp: ScSplashScreen::setStatus() returns at once when the phone banner is set.
+- scribus/CMakeLists.txt: version 0.0.1-restart.6.
+- Not compiled or run here. This gets past the call where build 17 stayed; it does not prove the screen paints after it.
