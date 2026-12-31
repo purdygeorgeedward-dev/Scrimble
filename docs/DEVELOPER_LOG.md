@@ -562,3 +562,5 @@ push and build, so the touch crash gets logged.
 - scribus/ui/splash.cpp: ScSplashScreen::setStatus() returns at once when the phone banner is set.
 - scribus/CMakeLists.txt: version 0.0.1-restart.6.
 - Not compiled or run here. This gets past the call where build 17 stayed; it does not prove the screen paints after it.
+- 3:36 AM MST: build 18 passed (run 52946219491, artifact 18322963746, expires 2027-01-14). release-restart.6 at 56f36b2.
+  APK not opened (artifact downloads are blocked from the session). Waiting on the owner's phone test and crash log.
