@@ -1452,6 +1452,76 @@ void ScribusMainWindow::initMenuBar()
 	scrMenuMgr->addMenuItemString("helpAboutScribus", "Help");
 	scrMenuMgr->addMenuItemString("helpAboutPlugins", "Help");
 	scrMenuMgr->addMenuItemString("helpAboutQt", "Help");
+
+#if defined(Q_OS_ANDROID)
+	// InDesign-style mobile workspace. Keep legacy keys for plugin menus,
+	// native QAction connections, shortcuts, enablement and saved preferences.
+	// Desktop retains the upstream Scribus menu arrangement.
+	scrMenuMgr->createMenu("Type", tr("T&ype"));
+	scrMenuMgr->createMenu("WindowColor", tr("Color"), "Windows");
+	scrMenuMgr->createMenu("WindowStyles", tr("Styles"), "Windows");
+	scrMenuMgr->setText("Page", tr("&Layout"));
+	scrMenuMgr->setText("Item", tr("&Object"));
+	scrMenuMgr->setText("Windows", tr("&Window"));
+	scrMenuMgr->setText("Insert", tr("Create Frames && Shapes"));
+	scrMenuMgr->setText("Extras", tr("Utilities"));
+	scrMenuMgr->setText("FileImport", tr("&Place"));
+	scrMenuMgr->setText("DuplicateTransform", tr("Transform"));
+	scrMenuMgr->setText("ItemLevel", tr("Arrange"));
+	scrMenuMgr->setText("Adjust", tr("Fitting"));
+	scrMenuMgr->setText("TextFeatures", tr("Character && Paragraph"));
+	scrMenuMgr->setText("TextLinking", tr("Text Frame Threading"));
+	scrMenuMgr->setText("TextTransformation", tr("Change Case"));
+	scrMenuMgr->setText("InsertChar", tr("Insert Special Character"));
+	scrMenuMgr->setText("InsertQuote", tr("Insert Quotation Marks"));
+	scrMenuMgr->setText("InsertSpace", tr("Insert White Space && Breaks"));
+	scrMenuMgr->setText("InsertLigature", tr("Insert Ligature"));
+	scrMenuMgr->setText("InsertMark", tr("Insert Marks"));
+	scrMenuMgr->setText("ViewPreview", tr("Screen Mode"));
+	scrMenuMgr->setText("ItemPathOps", tr("Paths"));
+	scrMenuMgr->setText("ViewImageFrames", tr("Display Performance"));
+	scrMenuMgr->moveMenuItemString("filePreferences", "File", "Edit");
+	scrMenuMgr->moveMenuItemString("fileExportAsPDF", "File", "FileExport", "fileExportText");
+	scrMenuMgr->moveMenuItemString("itemDuplicate", "DuplicateTransform", "Edit", "itemDelete");
+	scrMenuMgr->moveMenuItemString("itemMulDuplicate", "DuplicateTransform", "Edit", "itemDelete");
+	scrMenuMgr->moveMenuItemString("editMasterPages", "Edit", "Page");
+	scrMenuMgr->moveMenuItemString("extrasGenerateTableOfContents", "Extras", "Page");
+	scrMenuMgr->moveMenuItemString("viewSnapToGrid", "Page", "ViewGrids");
+	scrMenuMgr->moveMenuItemString("viewSnapToGuides", "Page", "ViewGrids");
+	scrMenuMgr->moveMenuItemString("viewSnapToItems", "Page", "ViewGrids");
+	scrMenuMgr->moveMenuItemString("editColorsAndFills", "Edit", "WindowColor");
+	scrMenuMgr->moveMenuItemString("editReplaceColors", "Edit", "WindowColor");
+	scrMenuMgr->moveMenuItemString("editStyles", "Edit", "WindowStyles");
+	scrMenuMgr->moveMenuItemString("toolsInsertTable", "Insert", "ItemTable", "TableSelect");
+	scrMenuMgr->moveMenuItemString("toolsInsertTextFrame", "Insert", "Type");
+	scrMenuMgr->moveMenuItemString("TextFeatures", "Item", "Type");
+	scrMenuMgr->moveMenuItemString("TextLinking", "Item", "Type");
+	scrMenuMgr->moveMenuItemString("TextTransformation", "Item", "Type");
+	scrMenuMgr->moveMenuItemString("itemConvertToOutlines", "ItemConvertTo", "Type");
+	scrMenuMgr->moveMenuItemString("itemAttachTextToPath", "ItemPathOps", "Type");
+	scrMenuMgr->moveMenuItemString("itemDetachTextFromPath", "ItemPathOps", "Type");
+	scrMenuMgr->addMenuItemString("SEPARATOR", "Type");
+	scrMenuMgr->moveMenuItemString("insertGlyph", "Insert", "Type");
+	scrMenuMgr->moveMenuItemString("InsertChar", "Insert", "Type");
+	scrMenuMgr->moveMenuItemString("InsertQuote", "Insert", "Type");
+	scrMenuMgr->moveMenuItemString("InsertSpace", "Insert", "Type");
+	scrMenuMgr->moveMenuItemString("InsertLigature", "Insert", "Type");
+	scrMenuMgr->moveMenuItemString("insertSampleText", "Insert", "Type");
+	scrMenuMgr->addMenuItemString("SEPARATOR", "Type");
+	scrMenuMgr->moveMenuItemString("InsertMark", "Insert", "Type");
+	scrMenuMgr->moveMenuItemString("Marks", "Item", "Type");
+	scrMenuMgr->moveMenuItemString("editMarks", "Edit", "Type");
+	scrMenuMgr->moveMenuItemString("editNotesStyles", "Edit", "Type");
+	scrMenuMgr->moveMenuItemString("itemUpdateMarks", "Extras", "Type");
+	scrMenuMgr->addMenuItemString("SEPARATOR", "Type");
+	scrMenuMgr->moveMenuItemString("extrasHyphenateText", "Extras", "Type");
+	scrMenuMgr->moveMenuItemString("extrasDeHyphenateText", "Extras", "Type");
+	scrMenuMgr->moveMenuItemString("viewShowTextControls", "ViewTextFrames", "Type");
+	// Keep legacy Insert as a nested creation menu (including plugin extensions).
+	scrMenuMgr->addMenuItemString("SEPARATOR", "Item");
+	scrMenuMgr->addMenuItemString("Insert", "Item");
+	scrMenuMgr->tidyMenuSeparators();
+#endif
 }
 
 void ScribusMainWindow::createMenuBar()
@@ -1460,6 +1530,16 @@ void ScribusMainWindow::createMenuBar()
 	scrMenuMgr->addMenuItemStringsToMenuBar("File", scrActions);
 	scrMenuMgr->addMenuStringToMenuBar("Edit");
 	scrMenuMgr->addMenuItemStringsToMenuBar("Edit", scrActions);
+#if defined(Q_OS_ANDROID)
+	scrMenuMgr->addMenuStringToMenuBar("Page");
+	scrMenuMgr->addMenuItemStringsToMenuBar("Page", scrActions);
+	scrMenuMgr->addMenuStringToMenuBar("Type");
+	scrMenuMgr->addMenuItemStringsToMenuBar("Type", scrActions);
+	scrMenuMgr->addMenuStringToMenuBar("Item");
+	scrMenuMgr->addMenuItemStringsToMenuBar("Item", scrActions);
+	scrMenuMgr->addMenuStringToMenuBar("ItemTable");
+	scrMenuMgr->addMenuItemStringsToMenuBar("ItemTable", scrActions);
+#else
 	scrMenuMgr->addMenuStringToMenuBar("Item");
 	scrMenuMgr->addMenuItemStringsToMenuBar("Item", scrActions);
 	scrMenuMgr->addMenuStringToMenuBar("Insert");
@@ -1470,6 +1550,7 @@ void ScribusMainWindow::createMenuBar()
 	scrMenuMgr->addMenuItemStringsToMenuBar("ItemTable", scrActions);
 	scrMenuMgr->addMenuStringToMenuBar("Extras");
 	scrMenuMgr->addMenuItemStringsToMenuBar("Extras", scrActions);
+#endif
 	scrMenuMgr->addMenuStringToMenuBar("View");
 	scrMenuMgr->addMenuItemStringsToMenuBar("View", scrActions);
 	scrMenuMgr->addMenuStringToMenuBar("Windows", true);
@@ -1492,6 +1573,10 @@ void ScribusMainWindow::addDefaultWindowMenuItems()
 	scrMenuMgr->addMenuItemString("SEPARATOR", "Windows");
 	scrMenuMgr->addMenuItemString("toolsProperties", "Windows");
 	scrMenuMgr->addMenuItemString("toolsContent", "Windows");
+#if defined(Q_OS_ANDROID)
+	scrMenuMgr->addMenuItemString("WindowColor", "Windows");
+	scrMenuMgr->addMenuItemString("WindowStyles", "Windows");
+#endif
 	scrMenuMgr->addMenuItemString("toolsActionHistory", "Windows");
 	scrMenuMgr->addMenuItemString("toolsAlignDistribute", "Windows");
 	scrMenuMgr->addMenuItemString("SEPARATOR", "Windows");
@@ -1513,6 +1598,10 @@ void ScribusMainWindow::addDefaultWindowMenuItems()
 	scrMenuMgr->addMenuItemString("toolsToolbarTools", "Windows");
 	scrMenuMgr->addMenuItemString("toolsToolbarPDF", "Windows");
 	scrMenuMgr->addMenuItemString("toolsToolbarView", "Windows");
+#if defined(Q_OS_ANDROID)
+	// Existing Utilities menu stays alive for plugin registration and aboutToShow.
+	scrMenuMgr->addMenuItemString("Extras", "Windows");
+#endif
 	scrMenuMgr->addMenuItemString("SEPARATOR", "Windows");
 	scrMenuMgr->addMenuItemStringsToMenuBar("Windows", scrActions);
 }
@@ -2513,7 +2602,19 @@ void ScribusMainWindow::windowsMenuAboutToShow()
 		scrMenuMgr->addMenuItemString(docInWindow, "Windows");
 	}
 	if (windowCount>1)
+	{
+#if defined(Q_OS_ANDROID)
+		// Append only dynamic document actions; recursively rebuilding the Window
+		// menu here would duplicate its nested Color, Styles and Utilities menus.
+		if (auto *windowMenu = scrMenuMgr->getLocalPopupMenu("Windows"))
+		{
+			for (QMdiSubWindow *window : windows)
+				windowMenu->addAction(scrWindowsActions.value(window->windowTitle()));
+		}
+#else
 		scrMenuMgr->addMenuItemStringsToRememberedMenu("Windows", scrWindowsActions);
+#endif
+	}
 }
 
 void ScribusMainWindow::extrasMenuAboutToShow()

@@ -255,6 +255,37 @@ void MenuManager::addMenuItemString(const QString& s, const QString &parent)
 		menuStrings[parent].append(s);
 }
 
+bool MenuManager::moveMenuItemString(const QString &entry, const QString &from, const QString &to, const QString &before)
+{
+	if (from == to || !menuStrings.contains(from) || !menuStrings.contains(to)
+		|| !menuStrings[from].contains(entry) || menuStrings[to].contains(entry))
+		return false;
+	menuStrings[from].removeAll(entry);
+	const auto pos = before.isEmpty() ? -1 : menuStrings[to].indexOf(before);
+	if (pos >= 0)
+		menuStrings[to].insert(pos, entry);
+	else
+		menuStrings[to].append(entry);
+	return true;
+}
+
+void MenuManager::tidyMenuSeparators()
+{
+	for (auto it = menuStrings.begin(); it != menuStrings.end(); ++it)
+	{
+		QList<QString> cleaned;
+		for (const QString &entry : it.value())
+		{
+			if (entry == "SEPARATOR" && (cleaned.isEmpty() || cleaned.last() == "SEPARATOR"))
+				continue;
+			cleaned.append(entry);
+		}
+		if (!cleaned.isEmpty() && cleaned.last() == "SEPARATOR")
+			cleaned.removeLast();
+		it.value() = cleaned;
+	}
+}
+
 void MenuManager::addMenuItemStringAfter(const QString& s, const QString& after, const QString &parent)
 {
 	if (menuStrings.contains(parent))

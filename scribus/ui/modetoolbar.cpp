@@ -123,14 +123,14 @@ ModeToolBar::ModeToolBar(ScribusMainWindow* parent) : ScToolBar( tr("Tools"), "T
 	// actions/icons. Pair common tools first; retain every extended Scribus tool.
 	// The rail scrolls rather than imposing a tall minimum editor window.
 	const char* toolOrder[] = {
-		"toolsPan", "toolsSelect", "toolsEditContents",
+		"toolsSelect", "toolsEditContents",
 		"toolsInsertTextFrame", "toolsInsertLine",
 		"toolsInsertBezier", "toolsInsertFreehandLine",
 		"toolsInsertImageFrame", "toolsInsertShape",
 		"toolsInsertPolygon", "toolsRotate",
 		"toolsInsertArc", "toolsInsertSpiral",
 		"toolsMeasurements", "toolsEyeDropper",
-		"toolsCopyProperties", "toolsZoom",
+		"toolsCopyProperties", "toolsPan", "toolsZoom",
 		"toolsInsertTable", "toolsInsertRenderFrame",
 		"toolsLinkTextFrame", "toolsUnlinkTextFrame",
 		"toolsEditWithStoryEditor", "toolsInsertCalligraphicLine"

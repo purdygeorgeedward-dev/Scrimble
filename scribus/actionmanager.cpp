@@ -1950,6 +1950,55 @@ void ActionManager::languageChange()
 	languageChangeUnicodeActions(scrActions);
 	languageChangeActions();
 
+#if defined(Q_OS_ANDROID)
+	// Familiar labels only. Do not change IDs, shortcut keys, checkable state,
+	// native data or connected action handlers. Keep desktop terminology.
+	(*scrActions)["fileCollect"]->setTexts(tr("&Package..."));
+	(*scrActions)["fileImportText"]->setTexts(tr("Text..."));
+	(*scrActions)["fileImportAppendText"]->setTexts(tr("Append Text..."));
+	(*scrActions)["fileImportImage"]->setTexts(tr("Image..."));
+	(*scrActions)["fileImportVector"]->setTexts(tr("Vector File..."));
+	(*scrActions)["fileExportAsPDF"]->setTexts(tr("Export P&DF..."));
+	(*scrActions)["editPastePlainText"]->setTexts(tr("Paste Without Formatting"));
+	(*scrActions)["editSearchReplace"]->setTexts(tr("&Find/Change..."));
+	(*scrActions)["editMasterPages"]->setTexts(tr("&Parent Pages..."));
+	(*scrActions)["itemMulDuplicate"]->setTexts(tr("Step and Repeat..."));
+	(*scrActions)["itemRaise"]->setTexts(tr("Bring Forward"));
+	(*scrActions)["itemLower"]->setTexts(tr("Send Backward"));
+	(*scrActions)["itemRaiseToTop"]->setTexts(tr("Bring to Front"));
+	(*scrActions)["itemLowerToBottom"]->setTexts(tr("Send to Back"));
+	(*scrActions)["itemAdjustFrameHeightToText"]->setTexts(tr("Fit Frame Height to Text"));
+	(*scrActions)["itemAdjustFrameToImage"]->setTexts(tr("Fit Frame to Image"));
+	(*scrActions)["itemAdjustImageToFrame"]->setTexts(tr("Fit Image to Frame"));
+	(*scrActions)["itemConvertToOutlines"]->setTexts(tr("Create Outlines"));
+	(*scrActions)["insertSampleText"]->setTexts(tr("Fill with Placeholder Text..."));
+	(*scrActions)["pageApplyMasterPage"]->setTexts(tr("Apply Parent Page..."));
+	(*scrActions)["pageCopyToMasterPage"]->setTexts(tr("Convert to Parent Page..."));
+	(*scrActions)["viewFit100"]->setTexts(tr("Actual Size (100%)"));
+	(*scrActions)["viewShowFrames"]->setTexts(tr("Show Frame Edges"));
+	(*scrActions)["viewShowTextChain"]->setTexts(tr("Show Text Threads"));
+	(*scrActions)["viewShowTextControls"]->setTexts(tr("Show Hidden Characters"));
+	(*scrActions)["toolsPages"]->setTexts(tr("&Pages"));
+	(*scrActions)["toolsSelect"]->setTexts(tr("Selection Tool"));
+	(*scrActions)["toolsRotate"]->setTexts(tr("Rotate Tool"));
+	(*scrActions)["toolsEditContents"]->setTexts(tr("Edit Contents Tool"));
+	(*scrActions)["toolsEyeDropper"]->setTexts(tr("Eyedropper Tool"));
+	(*scrActions)["toolsInsertTextFrame"]->setTexts(tr("Type Tool (Text Frame)"));
+	(*scrActions)["toolsInsertImageFrame"]->setTexts(tr("Rectangle Frame Tool"));
+	(*scrActions)["toolsInsertBezier"]->setTexts(tr("Pen Tool"));
+	(*scrActions)["toolsInsertFreehandLine"]->setTexts(tr("Pencil Tool"));
+	(*scrActions)["toolsPan"]->setTexts(tr("Hand (Pan) Tool"));
+	(*scrActions)["toolsZoom"]->setTexts(tr("Zoom Tool"));
+	(*scrActions)["toolsInsertLine"]->setTexts(tr("Line Tool"));
+	(*scrActions)["toolsInsertShape"]->setTexts(tr("Shape Tool"));
+	(*scrActions)["toolsInsertPolygon"]->setTexts(tr("Polygon Tool"));
+	(*scrActions)["toolsMeasurements"]->setTexts(tr("Measure Tool"));
+	(*scrActions)["toolsLinkTextFrame"]->setTexts(tr("Link Text Frames"));
+	(*scrActions)["toolsUnlinkTextFrame"]->setTexts(tr("Unlink Text Frames"));
+	(*scrActions)["extrasManageImages"]->setTexts(tr("Manage Image Links..."));
+	(*scrActions)["helpAboutScribus"]->setTexts(tr("&About Scrimble"));
+#endif
+
 	//Reset tooltips on actions after the translation process
 	for (auto it = scrActions->begin(); it != scrActions->end(); ++it)
 	{

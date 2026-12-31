@@ -4,6 +4,8 @@ Purpose: move the existing functions to familiar locations for InDesign users. T
 
 **Legend:** D = closely matching operation; P = partial or different workflow; S = Scrimble-specific; C = submenu container. A source action is not evidence of Android runtime behavior. Where an exact Adobe menu path is uncertain the table lists the functional family rather than claiming a literal command.
 
+Current Android implementation: [Familiar mobile menus — implementation pass](INDESIGN_MENU_LAYOUT.md). The original source inventory below is preserved for migration traceability.
+
 ## Proposed menu order
 
 | InDesign menu | Current Scrimble location | Proposed grouping |
