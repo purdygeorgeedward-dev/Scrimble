@@ -577,3 +577,23 @@ Owner: "I want you to do a rollback to your 18 restart. Just add the new icon an
   resources/iconsets/1_7_0/images/scrimble_splash_closeup.png. No later commit changed these files.
 - No C++/Qt code changed. The splash loads from the same path; build 18's skip of the splash status text is unchanged.
 - Not built, not tested on a phone. No tag or release.
+
+## 2026-12-31 7:02 PM MST: touch crash cause found and fixed (not built)
+
+Owner: "Yes" to making the fix.
+
+Cause, from the owner's phone log (version 0.0.1-restart.8, 6:36 PM): a tap on the menu bar opens a QMenu, the new window
+needs an EGL surface, and Qt 6.10.3 stops the app in QAndroidPlatformOpenGLWindow::eglSurface():
+"Failed to acquire deadlock protector for 'QAndroidPlatformOpenGLWindow::eglSurface()' while already locked by
+'QtAndroidAccessibility::runInObjectContext()'." -> qFatal -> SIGABRT.
+The trigger was GitSync's Android accessibility service. With it turned off, menus open (owner, on the phone).
+Build 18's code has the same fault, so the added features of restart.7 are not the cause of this crash.
+
+Fix (scribus/main_nix.cpp, Android only): set QT_ANDROID_DISABLE_ACCESSIBILITY=1 as the app library is loaded. That is
+Qt's own switch (QtAccessibilityDelegate.java). Java reads it when the activity starts, before main(), so setting it in
+main() would be too late.
+
+- Cost: screen readers such as TalkBack cannot read Scrimble while this is set.
+- Not covered: Qt 6.10.3's keyboard code takes the same lock (qandroidinputcontext.cpp).
+- Later: Qt 6.12.1's eglSurface() no longer takes the lock or stops the app. Remove this switch after moving to it.
+- Version name unchanged (0.0.1-restart.8). Not compiled, not built, not tested on a phone. No tag or release.

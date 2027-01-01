@@ -38,6 +38,7 @@ for which a new license (GPL+exception) is in place.
 #include "scribus.h"
 #include "scimagecachemanager.h"
 
+#include <cstdlib>
 #include "scconfig.h"
 #include "scpaths.h"  // ANDROID PORT 2026-12-11
 #include "ui/scrimbleuiscale.h" // RESTART 2026-12-26
@@ -55,6 +56,15 @@ ScribusQApp SCRIBUS_API *ScQApp;
 bool emergencyActivated;
 #else
 extern SCRIBUS_API bool emergencyActivated;
+#endif
+
+// SCRIMBLE 2026-12-31 (phone crash log, File menu): Qt 6.10.3 stops the app ("Failed to acquire deadlock protector for
+// eglSurface()") when an Android accessibility service reads the screen while a menu or window is being made.
+// QT_ANDROID_DISABLE_ACCESSIBILITY is Qt's switch for its accessibility bridge. Qt's Java side reads it as the
+// activity starts, before main() runs, so it is set here as this library is loaded.
+// Screen readers cannot read Scrimble while this is set. Remove when Scrimble moves to Qt 6.12 or later.
+#ifdef Q_OS_ANDROID
+static const int scrimbleNoQtAccessibility = ::setenv("QT_ANDROID_DISABLE_ACCESSIBILITY", "1", 1);
 #endif
 
 int main(int argc, char *argv[])
