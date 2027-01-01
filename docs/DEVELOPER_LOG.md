@@ -649,3 +649,11 @@ The three C++ tests were not run: no Qt on the build session's machine. Not phon
 
 Known, not chased: in the emulator (run 7, branch emulator-results) build 20 aborted once while closing,
 "pthread_mutex_lock called on a destroyed mutex" after main() returned. Build 18 did not log it. Cause unknown.
+
+## 2026-12-31 9:10 PM MST: build 22 passed (restart.9)
+
+Actions run 53084124525 from 468d5c95. Passed: original signing certificate check (key and final APK), compile, APK,
+bundled font check. Artifact scrimble-restart-build22-apk (18379889037, 126,524,044 bytes, expires 2027-01-15 UTC).
+release-restart.9 pushed at 468d5c95. Release notes docs/releases/v0.0.1-restart.9.md. Release not posted.
+APK not opened (artifact downloads are blocked from the session). Not phone tested.
+Phone check: with the GitSync accessibility service on, open the menus; then touch the page, Pan, pinch, double-tap.
