@@ -562,3 +562,18 @@ push and build, so the touch crash gets logged.
 - scribus/ui/splash.cpp: ScSplashScreen::setStatus() returns at once when the phone banner is set.
 - scribus/CMakeLists.txt: version 0.0.1-restart.6.
 - Not compiled or run here. This gets past the call where build 17 stayed; it does not prove the screen paints after it.
+
+## 2026-12-31 6:42 PM MST: build 18 plus the new icon and splash only
+
+Owner: "I want you to do a rollback to your 18 restart. Just add the new icon and splash. Nothing else." and
+"The one you had rebuilt and reverse engineered." (= build 18, v0.0.1-restart.6, source 56f36b2f).
+
+- Started from android-restart 3a2d5086 (the restart.8 rollback, build 21). Its app code was compared with 56f36b2:
+  the only differences are the version name in scribus/CMakeLists.txt (0.0.1-restart.8), the signing-certificate checks
+  and the android-restart push trigger in .github/workflows/android-port.yml, and docs/BUILD18_ROLLBACK.md.
+  Those are kept, so the next build is signed with the same key and installs over the current app.
+- Added from a26ae1f2 (made outside this session, before any restart.7 code): android/icon/scrimble-icon-512.png,
+  android/icon/make_icons.py, the launcher resources under android/package-source/res, and
+  resources/iconsets/1_7_0/images/scrimble_splash_closeup.png. No later commit changed these files.
+- No C++/Qt code changed. The splash loads from the same path; build 18's skip of the splash status text is unchanged.
+- Not built, not tested on a phone. No tag or release.
