@@ -1,6 +1,7 @@
-# SCRIMBLE 2026-12-25: runs an already built Scrimble APK in an Android emulator, taps it as written in
-# emulator/steps.txt, and saves screenshots, logcat and crash stacks to the branch emulator-results.
-# Owner, Dec 25, 2026: "Use Android emulation if you have to." (to find the crash on touching File)
+# SCRIMBLE 2026-12-31: runs already released Scrimble APKs in an Android emulator, taps them as written in
+# emulator/steps.txt, and saves screenshots, logcat and crash logs to the branch emulator-results (folder run-N).
+# Owner, Dec 31, 2026: "Yes" to running build 20 in the emulator. Build 18 runs beside it for comparison.
+# (First version Dec 25, 2026: "Use Android emulation if you have to.")
 # Starts only on a push to the branch emulator-test; it builds nothing and makes no release.
 name: Scrimble emulator test
 
@@ -9,13 +10,19 @@ on:
     branches: [emulator-test]
 
 permissions:
-  contents: write
-  actions: read
+  contents: read
 
 jobs:
   emulator:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: build18,      tag: v0.0.1-restart.6, a11y: "0" }
+          - { name: build20,      tag: v0.0.1-restart.7, a11y: "0" }
+          - { name: build20-a11y, tag: v0.0.1-restart.7, a11y: "1" }   # Android accessibility active while tapping
     steps:
       - uses: actions/checkout@v4
 
@@ -25,27 +32,20 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Get the APK from its build run (by id in emulator/run_id)
+      - name: Get the released APK
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          # One build run id per line; each run's APK goes in apk/<run id>/ (the first line is also copied to apk/).
           mkdir -p apk
-          first=""
-          for RUN_ID in $(grep -o '[0-9]\+' emulator/run_id); do
-            gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -n scrimble-android-apk -D "apk/$RUN_ID"
-            [ -z "$first" ] && first=$RUN_ID && cp apk/$RUN_ID/*.apk apk/
-          done
-          ls -laR apk
-
-      - name: Android version for the emulator (emulator/api_level, default 34)
-        id: api
-        run: echo "level=$(grep -o '[0-9]\+' emulator/api_level 2>/dev/null || echo 34)" >> "$GITHUB_OUTPUT"
+          gh release download "${{ matrix.tag }}" -R "$GITHUB_REPOSITORY" -p '*.apk' -D apk
+          ls -l apk; sha256sum apk/*.apk
 
       - name: Run in the emulator
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          A11Y: ${{ matrix.a11y }}
         with:
-          api-level: ${{ steps.api.outputs.level }}
+          api-level: 36
           target: google_apis
           arch: x86_64
           profile: pixel_6
@@ -55,17 +55,31 @@ jobs:
           disable-animations: true
           script: bash emulator/run.sh
 
-      - name: Save results to the branch emulator-results
+      - name: Keep the results
         if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emu-${{ matrix.name }}
+          path: emu-out/
+
+  save:
+    needs: emulator
+    if: always()
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: emulator-results
+      - uses: actions/download-artifact@v4
+        with:
+          path: run-${{ github.run_number }}
+          pattern: emu-*
+      - name: Add the results to the branch emulator-results (earlier results stay in its history)
         run: |
-          mkdir -p results
-          cp -r emu-out/. results/ 2>/dev/null || true
-          cd results
-          git init -q
           git config user.name "scrimble-emulator"
           git config user.email "actions@users.noreply.github.com"
-          git checkout -q -b emulator-results
-          echo "run ${GITHUB_RUN_ID}, commit ${GITHUB_SHA}, $(date -u)" > RUN.txt
-          git add -A
-          git commit -q -m "Emulator results, run ${GITHUB_RUN_ID} [skip ci]"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" emulator-results
+          git add -A "run-${{ github.run_number }}"
+          git commit -q -m "Emulator results, run ${GITHUB_RUN_ID}, commit ${GITHUB_SHA} [skip ci]"
+          git push origin HEAD:emulator-results
