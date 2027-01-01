@@ -58,6 +58,11 @@ void Prefs_UserInterface::languageChange()
 	themePaletteComboBox->addItem(tr("Auto"), "auto");
 	themePaletteComboBox->addItem(tr("Light"), "light");
 	themePaletteComboBox->addItem(tr("Dark"), "dark");
+#if defined(Q_OS_ANDROID)
+	themePaletteComboBox->addItem(tr("Studio Gray"), "studio2020");
+	themePaletteComboBox->addItem(tr("Studio Muted"), "studio2021");
+	themePaletteComboBox->addItem(tr("Classic Gray"), "classicgray");
+#endif
 	themePaletteComboBox->setToolTip( "<qt>" + tr( "Choose the default theme palette. Auto uses the systems default." ) + "</qt>");
 
 	themeComboBox->setToolTip( "<qt>" + tr( "Choose the default window decoration and looks. Scribus inherits any available KDE or Qt themes, if Qt is configured to search KDE plugins." ) + "</qt>");

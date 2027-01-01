@@ -562,6 +562,26 @@ push and build, so the touch crash gets logged.
 - scribus/ui/splash.cpp: ScSplashScreen::setStatus() returns at once when the phone banner is set.
 - scribus/CMakeLists.txt: version 0.0.1-restart.6.
 - Not compiled or run here. This gets past the call where build 17 stayed; it does not prove the screen paints after it.
+- 3:36 AM MST: build 18 passed (run 52946219491, artifact 18322963746, expires 2027-01-14). release-restart.6 at 56f36b2.
+  APK not opened (artifact downloads are blocked from the session). Waiting on the owner's phone test and crash log.
+
+
+## 2026-12-31 — approved Scrimble paper artwork (branding only)
+
+George supplied and approved the new red S icon (512 × 512) and the abstract red-paper splash (1672 × 941) with “Your Partner in Design”. Replaced the exact source PNGs at `android/icon/scrimble-icon-512.png` and `resources/iconsets/1_7_0/images/scrimble_splash_closeup.png`; original files preserved byte-for-byte. Updated only Android launcher resource derivatives and the icon sizing script. The adaptive/round artwork retains the original paper texture and shadow with safe-zone edge extension; no redraw or replacement art. Existing splash keeps aspect ratio, and the banner's startup-status skip remains intact. All PNG dimensions and blob hashes checked. No C++/Qt, setup, scale, crash logging, signing or build workflow changes. Build 18 release tag remains unchanged; next Android test build still required.
+
+SHA-256 icon: `319004729b5d5f82a8a796a128d9c908b76b879db73511723a26395682cfcf97`
+SHA-256 splash: `a84668b2e4f630f2d12050802e460701773d5034b7cfa225f10aac0bb1011aa7`
+
+
+## 2026-12-31 — remove portrait outer window margin
+
+George supplied landscape and portrait screenshots: landscape acceptable; portrait application begins about 10% in from each side. The actual editor width is about 845/1058 pixels (80%), matching `PrefsManager::initDefaults`'s centered four-fifths screen width. This is the editor window margin, not the red page boundary or magenta document margins.
+
+Android-only change in `ScribusMainWindow::setupMainWindow`: choose the current screen's available work area instead of the saved 80% desktop rectangle when physical screen geometry is portrait. Leave the existing move/resize/maximized path for landscape and all desktop builds, preserve restored toolbar/dock state and page scale, and handle later physical screen rotations with a queued `QScreen::geometryChanged` connection. No fullscreen/system bar changes, startup/splash status changes, font scaling changes, manual event processing or window flag changes. Already maximized/fullscreen windows stay managed by Qt. Brand assets and build 18 crash fix retained.
+
+Verification: Qt 6.8.2 offscreen regression compiled and passed for portrait with system insets, landscape and narrow landscape available area, equal dimensions, invalid geometry and actual QWidget geometry. The exact production lambda and queued signal signature compiled in the harness. Full Android Qt 6.10 build and real phone rotation/touch check remain pending. Qt reference: https://doc.qt.io/qt-6/qscreen.html and https://doc.qt.io/qt-6/qwidget.html .
+
 
 ## 2026-12-31 6:42 PM MST: build 18 plus the new icon and splash only
 
@@ -597,3 +617,35 @@ main() would be too late.
 - Not covered: Qt 6.10.3's keyboard code takes the same lock (qandroidinputcontext.cpp).
 - Later: Qt 6.12.1's eglSurface() no longer takes the lock or stops the app. Remove this switch after moving to it.
 - Version name unchanged (0.0.1-restart.8). Not compiled, not built, not tested on a phone. No tag or release.
+
+## 2026-12-31 8:50 PM MST: build 20's changes put back, with the crash fix (restart.9)
+
+Owner: "Put back in all the changes we had before, but now with the crash fix." then "After they're all in, build it."
+
+Method: every file was taken from build 20's source (231ed80d9, tag v0.0.1-restart.7) on top of android-restart 37081ad,
+except scribus/main_nix.cpp (crash fix) and the two logs.
+
+Restored:
+- Portrait fit: the editor uses the whole screen work area in portrait.
+- Studio workspace: themes, scrolling toolbox, context bar, dock rail.
+- Default Pan tool, pinch zoom, double-tap fit.
+- Panel visibility.
+- InDesign menu remap, command map and the workspace documents.
+- Bundled fonts (16 families, 71 faces), their install step and APK check in the workflow.
+- The four tests under tests/.
+- docs/releases/v0.0.1-restart.6.md and the log entries the rollback had removed.
+
+Differences from build 20:
+- scribus/main_nix.cpp: Qt accessibility off on Android (the crash fix, 37081ad).
+- scribus/CMakeLists.txt: version name 0.0.1-restart.9 (version code = workflow run number, above build 21).
+- docs/BUILD18_ROLLBACK.md (kept, with a note) and these logs.
+Icon, splash, signing certificate checks and the start-up scale box are the same as in build 20 and build 21.
+
+The rollback was made for a touch crash that was later traced to Qt 6.10.3 with an accessibility service on (entry of
+7:02 PM). Build 18's code had the same fault, so restart.7's features were not its cause.
+
+Checks: tests/scrimble_menu_layout_test.py passed (9 top-level menus, 293 action registrations, 23 rail actions).
+The three C++ tests were not run: no Qt on the build session's machine. Not phone tested.
+
+Known, not chased: in the emulator (run 7, branch emulator-results) build 20 aborted once while closing,
+"pthread_mutex_lock called on a destroyed mutex" after main() returned. Build 18 did not log it. Cause unknown.

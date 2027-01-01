@@ -105,6 +105,9 @@ for which a new license (GPL+exception) is in place.
 #include "actionsearch.h"
 #include "api/api_application.h"
 #include "appmodehelper.h"
+#if defined(Q_OS_ANDROID)
+#include "ui/scrimbleportraitgeometry.h"
+#endif
 #include "appmodes.h"
 #include "canvasmode.h"
 #include "canvasmode_imageimport.h"
@@ -220,7 +223,9 @@ for which a new license (GPL+exception) is in place.
 #include "ui/markvariabletext.h"
 #include "ui/mergedoc.h"
 #include "ui/modetoolbar.h"
-// #include "ui/controlbar.h" // ANDROID PORT 2026-12-11 (InDesign-style Control bar, put off 2026-12-12)
+#if defined(Q_OS_ANDROID)
+#include "ui/controlbar.h"
+#endif
 #include "ui/movepage.h"
 #include "ui/multipleduplicate.h"
 #include "ui/newdocdialog.h"
@@ -347,6 +352,10 @@ int ScribusMainWindow::initScMW(bool primaryMainWindow)
 
 	// Documentation: https://github.com/githubuser0xFFFF/Qt-Advanced-Docking-System/blob/master/doc/user-guide.md#auto-hide-configuration-flags
 	CDockManager::setAutoHideConfigFlags(CDockManager::DefaultAutoHideConfig);
+#if defined(Q_OS_ANDROID)
+	CDockManager::setAutoHideConfigFlag(CDockManager::AutoHideSideBarsIconOnly, true);
+	CDockManager::setAutoHideConfigFlag(CDockManager::AutoHideCloseButtonCollapsesDock, true);
+#endif
 //	CDockManager::setAutoHideConfigFlag(CDockManager::AutoHideShowOnMouseOver, false);
 //	CDockManager::setAutoHideConfigFlag(CDockManager::AutoHideCloseButtonCollapsesDock, true);
 //	CDockManager::setAutoHideConfigFlag(CDockManager::AutoHideButtonTogglesArea, true);
@@ -527,8 +536,21 @@ void ScribusMainWindow::setupMainWindow()
 	}
 	rebuildRecentFileMenu();
 	//For 1.3.5, we dump prefs first time around.
+#if defined(Q_OS_ANDROID)
+	// Core services already applied the selected palette (including a
+	// one-time studio-theme migration). The legacy XML reread is still needed
+	// for saved geometry, but must not undo the live theme/pasteboard.
+	const QString activePalette = m_prefsManager.appPrefs.uiPrefs.stylePalette;
+	const QString activeStyle = m_prefsManager.appPrefs.uiPrefs.style;
+	const QColor activePasteboard = m_prefsManager.appPrefs.displayPrefs.scratchColor;
+#endif
 	if (!m_prefsManager.firstTimeIgnoreOldPrefs())
 		m_prefsManager.readPrefsXML();
+#if defined(Q_OS_ANDROID)
+	m_prefsManager.appPrefs.uiPrefs.stylePalette = activePalette;
+	m_prefsManager.appPrefs.uiPrefs.style = activeStyle;
+	m_prefsManager.appPrefs.displayPrefs.scratchColor = activePasteboard;
+#endif
 	if (m_prefsManager.appPrefs.verifierPrefs.checkerPrefsList.count() == 0)
 	{
 		m_prefsManager.initDefaultCheckerPrefs(m_prefsManager.appPrefs.verifierPrefs.checkerPrefsList);
@@ -549,14 +571,43 @@ void ScribusMainWindow::setupMainWindow()
 	QRect r(0, 0, 0, 0);
 	if (s != nullptr)
 		r = s->geometry();
-	move(r.left() + abs(mainWinSettings.xPosition), r.top() + abs(mainWinSettings.yPosition));
-	resize(mainWinSettings.width, mainWinSettings.height);
+#if defined(Q_OS_ANDROID)
+	// Desktop preferences default to 80% of the screen and center the editor.
+	// On Android portrait only, use the real work area, including its safe insets.
+	const auto fitAndroidPortrait = [this]() -> bool
+	{
+		const QScreen* currentScreen = screen();
+		if (!currentScreen)
+			return false;
+		const QRect target = ScrimblePhone::portraitWindowTarget(currentScreen->geometry(), currentScreen->availableGeometry());
+		if (target.isEmpty())
+			return false;
+		// Qt already manages maximized/fullscreen geometry.
+		if (!isMaximized() && !isFullScreen() && geometry() != target)
+			setGeometry(target);
+		return true;
+	};
+	if (!fitAndroidPortrait())
+#endif
+	{
+		move(r.left() + abs(mainWinSettings.xPosition), r.top() + abs(mainWinSettings.yPosition));
+		resize(mainWinSettings.width, mainWinSettings.height);
+	}
 
 	if (mainWinSettings.maximized)
 		this->setWindowState((this->windowState() & ~(Qt::WindowMinimized | Qt::WindowFullScreen)) | Qt::WindowMaximized);
 
 	if (!m_prefsManager.appPrefs.uiPrefs.mainWinState.isEmpty())
 		restoreState(m_prefsManager.appPrefs.uiPrefs.mainWinState);
+
+#if defined(Q_OS_ANDROID)
+	// Rotation while running must also reclaim the portrait border. Use the
+	// physical screen geometry signal, not keyboard/layout/paint events.
+	// Queued delivery allows Qt to finish its own orientation update first.
+	if (QScreen* editorScreen = screen())
+		connect(editorScreen, &QScreen::geometryChanged, this,
+			[fitAndroidPortrait](const QRect&) { fitAndroidPortrait(); }, Qt::QueuedConnection);
+#endif
 }
 
 int ScribusMainWindow::getScreenNumber() const
@@ -626,9 +677,11 @@ void ScribusMainWindow::initToolBars()
 	// ANDROID PORT 2026-12-11: InDesign-style Control bar on its own row under the menu bar and tool bars.
 	// Its fields are made in initPalettes(), once the Properties panel exists.
 	// ANDROID PORT 2026-12-12: put off with the InDesign-style layout.
-	// controlBar = new ControlBar(this);
-	// addToolBarBreak(Qt::TopToolBarArea);
-	// addToolBar(Qt::TopToolBarArea, controlBar);
+	#if defined(Q_OS_ANDROID)
+	controlBar = new ControlBar(this);
+	addToolBarBreak(Qt::TopToolBarArea);
+	addToolBar(Qt::TopToolBarArea, controlBar);
+	#endif
 	connect(modeToolBar, SIGNAL(visibilityChanged(bool)), scrActions["toolsToolbarTools"], SLOT(setChecked(bool)));
 	connect(scrActions["toolsToolbarPDF"], SIGNAL(toggled(bool)), pdfToolBar, SLOT(setVisible(bool)));
 	connect(pdfToolBar, SIGNAL(visibilityChanged(bool)), scrActions["toolsToolbarPDF"], SLOT(setChecked(bool)));
@@ -653,6 +706,10 @@ void ScribusMainWindow::setStyleSheet()
 	fileToolBar->setStyleSheet(stylesheet);
 	editToolBar->setStyleSheet(stylesheet);
 	modeToolBar->setStyleSheet(stylesheet);
+#if defined(Q_OS_ANDROID)
+	if (controlBar)
+		controlBar->setStyleSheet(stylesheet);
+#endif
 	pdfToolBar->setStyleSheet(stylesheet);
 	viewToolBar->setStyleSheet(stylesheet);
 
@@ -742,7 +799,10 @@ void ScribusMainWindow::initPalettes()
 	propertiesPalette = dockManager->propertiesPalette;
 	propertiesPalette->setMainWindow(this);
 	propertiesPalette->setToggleViewAction(scrActions["toolsProperties"]);
-	// controlBar->connectToPalettes(); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
+#if defined(Q_OS_ANDROID)
+	if (controlBar)
+		controlBar->connectToPalettes();
+#endif
 	emit UpdateRequest(reqDefFontListUpdate);
 	propertiesPalette->installEventFilter(this);
 
@@ -1392,6 +1452,76 @@ void ScribusMainWindow::initMenuBar()
 	scrMenuMgr->addMenuItemString("helpAboutScribus", "Help");
 	scrMenuMgr->addMenuItemString("helpAboutPlugins", "Help");
 	scrMenuMgr->addMenuItemString("helpAboutQt", "Help");
+
+#if defined(Q_OS_ANDROID)
+	// InDesign-style mobile workspace. Keep legacy keys for plugin menus,
+	// native QAction connections, shortcuts, enablement and saved preferences.
+	// Desktop retains the upstream Scribus menu arrangement.
+	scrMenuMgr->createMenu("Type", tr("T&ype"));
+	scrMenuMgr->createMenu("WindowColor", tr("Color"), "Windows");
+	scrMenuMgr->createMenu("WindowStyles", tr("Styles"), "Windows");
+	scrMenuMgr->setText("Page", tr("&Layout"));
+	scrMenuMgr->setText("Item", tr("&Object"));
+	scrMenuMgr->setText("Windows", tr("&Window"));
+	scrMenuMgr->setText("Insert", tr("Create Frames && Shapes"));
+	scrMenuMgr->setText("Extras", tr("Utilities"));
+	scrMenuMgr->setText("FileImport", tr("&Place"));
+	scrMenuMgr->setText("DuplicateTransform", tr("Transform"));
+	scrMenuMgr->setText("ItemLevel", tr("Arrange"));
+	scrMenuMgr->setText("Adjust", tr("Fitting"));
+	scrMenuMgr->setText("TextFeatures", tr("Character && Paragraph"));
+	scrMenuMgr->setText("TextLinking", tr("Text Frame Threading"));
+	scrMenuMgr->setText("TextTransformation", tr("Change Case"));
+	scrMenuMgr->setText("InsertChar", tr("Insert Special Character"));
+	scrMenuMgr->setText("InsertQuote", tr("Insert Quotation Marks"));
+	scrMenuMgr->setText("InsertSpace", tr("Insert White Space && Breaks"));
+	scrMenuMgr->setText("InsertLigature", tr("Insert Ligature"));
+	scrMenuMgr->setText("InsertMark", tr("Insert Marks"));
+	scrMenuMgr->setText("ViewPreview", tr("Screen Mode"));
+	scrMenuMgr->setText("ItemPathOps", tr("Paths"));
+	scrMenuMgr->setText("ViewImageFrames", tr("Display Performance"));
+	scrMenuMgr->moveMenuItemString("filePreferences", "File", "Edit");
+	scrMenuMgr->moveMenuItemString("fileExportAsPDF", "File", "FileExport", "fileExportText");
+	scrMenuMgr->moveMenuItemString("itemDuplicate", "DuplicateTransform", "Edit", "itemDelete");
+	scrMenuMgr->moveMenuItemString("itemMulDuplicate", "DuplicateTransform", "Edit", "itemDelete");
+	scrMenuMgr->moveMenuItemString("editMasterPages", "Edit", "Page");
+	scrMenuMgr->moveMenuItemString("extrasGenerateTableOfContents", "Extras", "Page");
+	scrMenuMgr->moveMenuItemString("viewSnapToGrid", "Page", "ViewGrids");
+	scrMenuMgr->moveMenuItemString("viewSnapToGuides", "Page", "ViewGrids");
+	scrMenuMgr->moveMenuItemString("viewSnapToItems", "Page", "ViewGrids");
+	scrMenuMgr->moveMenuItemString("editColorsAndFills", "Edit", "WindowColor");
+	scrMenuMgr->moveMenuItemString("editReplaceColors", "Edit", "WindowColor");
+	scrMenuMgr->moveMenuItemString("editStyles", "Edit", "WindowStyles");
+	scrMenuMgr->moveMenuItemString("toolsInsertTable", "Insert", "ItemTable", "TableSelect");
+	scrMenuMgr->moveMenuItemString("toolsInsertTextFrame", "Insert", "Type");
+	scrMenuMgr->moveMenuItemString("TextFeatures", "Item", "Type");
+	scrMenuMgr->moveMenuItemString("TextLinking", "Item", "Type");
+	scrMenuMgr->moveMenuItemString("TextTransformation", "Item", "Type");
+	scrMenuMgr->moveMenuItemString("itemConvertToOutlines", "ItemConvertTo", "Type");
+	scrMenuMgr->moveMenuItemString("itemAttachTextToPath", "ItemPathOps", "Type");
+	scrMenuMgr->moveMenuItemString("itemDetachTextFromPath", "ItemPathOps", "Type");
+	scrMenuMgr->addMenuItemString("SEPARATOR", "Type");
+	scrMenuMgr->moveMenuItemString("insertGlyph", "Insert", "Type");
+	scrMenuMgr->moveMenuItemString("InsertChar", "Insert", "Type");
+	scrMenuMgr->moveMenuItemString("InsertQuote", "Insert", "Type");
+	scrMenuMgr->moveMenuItemString("InsertSpace", "Insert", "Type");
+	scrMenuMgr->moveMenuItemString("InsertLigature", "Insert", "Type");
+	scrMenuMgr->moveMenuItemString("insertSampleText", "Insert", "Type");
+	scrMenuMgr->addMenuItemString("SEPARATOR", "Type");
+	scrMenuMgr->moveMenuItemString("InsertMark", "Insert", "Type");
+	scrMenuMgr->moveMenuItemString("Marks", "Item", "Type");
+	scrMenuMgr->moveMenuItemString("editMarks", "Edit", "Type");
+	scrMenuMgr->moveMenuItemString("editNotesStyles", "Edit", "Type");
+	scrMenuMgr->moveMenuItemString("itemUpdateMarks", "Extras", "Type");
+	scrMenuMgr->addMenuItemString("SEPARATOR", "Type");
+	scrMenuMgr->moveMenuItemString("extrasHyphenateText", "Extras", "Type");
+	scrMenuMgr->moveMenuItemString("extrasDeHyphenateText", "Extras", "Type");
+	scrMenuMgr->moveMenuItemString("viewShowTextControls", "ViewTextFrames", "Type");
+	// Keep legacy Insert as a nested creation menu (including plugin extensions).
+	scrMenuMgr->addMenuItemString("SEPARATOR", "Item");
+	scrMenuMgr->addMenuItemString("Insert", "Item");
+	scrMenuMgr->tidyMenuSeparators();
+#endif
 }
 
 void ScribusMainWindow::createMenuBar()
@@ -1400,6 +1530,16 @@ void ScribusMainWindow::createMenuBar()
 	scrMenuMgr->addMenuItemStringsToMenuBar("File", scrActions);
 	scrMenuMgr->addMenuStringToMenuBar("Edit");
 	scrMenuMgr->addMenuItemStringsToMenuBar("Edit", scrActions);
+#if defined(Q_OS_ANDROID)
+	scrMenuMgr->addMenuStringToMenuBar("Page");
+	scrMenuMgr->addMenuItemStringsToMenuBar("Page", scrActions);
+	scrMenuMgr->addMenuStringToMenuBar("Type");
+	scrMenuMgr->addMenuItemStringsToMenuBar("Type", scrActions);
+	scrMenuMgr->addMenuStringToMenuBar("Item");
+	scrMenuMgr->addMenuItemStringsToMenuBar("Item", scrActions);
+	scrMenuMgr->addMenuStringToMenuBar("ItemTable");
+	scrMenuMgr->addMenuItemStringsToMenuBar("ItemTable", scrActions);
+#else
 	scrMenuMgr->addMenuStringToMenuBar("Item");
 	scrMenuMgr->addMenuItemStringsToMenuBar("Item", scrActions);
 	scrMenuMgr->addMenuStringToMenuBar("Insert");
@@ -1410,6 +1550,7 @@ void ScribusMainWindow::createMenuBar()
 	scrMenuMgr->addMenuItemStringsToMenuBar("ItemTable", scrActions);
 	scrMenuMgr->addMenuStringToMenuBar("Extras");
 	scrMenuMgr->addMenuItemStringsToMenuBar("Extras", scrActions);
+#endif
 	scrMenuMgr->addMenuStringToMenuBar("View");
 	scrMenuMgr->addMenuItemStringsToMenuBar("View", scrActions);
 	scrMenuMgr->addMenuStringToMenuBar("Windows", true);
@@ -1432,6 +1573,10 @@ void ScribusMainWindow::addDefaultWindowMenuItems()
 	scrMenuMgr->addMenuItemString("SEPARATOR", "Windows");
 	scrMenuMgr->addMenuItemString("toolsProperties", "Windows");
 	scrMenuMgr->addMenuItemString("toolsContent", "Windows");
+#if defined(Q_OS_ANDROID)
+	scrMenuMgr->addMenuItemString("WindowColor", "Windows");
+	scrMenuMgr->addMenuItemString("WindowStyles", "Windows");
+#endif
 	scrMenuMgr->addMenuItemString("toolsActionHistory", "Windows");
 	scrMenuMgr->addMenuItemString("toolsAlignDistribute", "Windows");
 	scrMenuMgr->addMenuItemString("SEPARATOR", "Windows");
@@ -1453,6 +1598,10 @@ void ScribusMainWindow::addDefaultWindowMenuItems()
 	scrMenuMgr->addMenuItemString("toolsToolbarTools", "Windows");
 	scrMenuMgr->addMenuItemString("toolsToolbarPDF", "Windows");
 	scrMenuMgr->addMenuItemString("toolsToolbarView", "Windows");
+#if defined(Q_OS_ANDROID)
+	// Existing Utilities menu stays alive for plugin registration and aboutToShow.
+	scrMenuMgr->addMenuItemString("Extras", "Windows");
+#endif
 	scrMenuMgr->addMenuItemString("SEPARATOR", "Windows");
 	scrMenuMgr->addMenuItemStringsToMenuBar("Windows", scrActions);
 }
@@ -2382,6 +2531,10 @@ ScribusDoc *ScribusMainWindow::doFileNew(double width, double height, double top
 		nsEditor->setDoc(tempDoc);
 		m_tocGenerator->setDoc(tempDoc);
 	}
+#if defined(Q_OS_ANDROID)
+	if (requiresGUI && showView && view == tempView)
+		tempView->requestMode(modePanning);
+#endif
 	m_undoManager->setUndoEnabled(true);
 	return tempDoc;
 }
@@ -2449,7 +2602,19 @@ void ScribusMainWindow::windowsMenuAboutToShow()
 		scrMenuMgr->addMenuItemString(docInWindow, "Windows");
 	}
 	if (windowCount>1)
+	{
+#if defined(Q_OS_ANDROID)
+		// Append only dynamic document actions; recursively rebuilding the Window
+		// menu here would duplicate its nested Color, Styles and Utilities menus.
+		if (auto *windowMenu = scrMenuMgr->getLocalPopupMenu("Windows"))
+		{
+			for (QMdiSubWindow *window : windows)
+				windowMenu->addAction(scrWindowsActions.value(window->windowTitle()));
+		}
+#else
 		scrMenuMgr->addMenuItemStringsToRememberedMenu("Windows", scrWindowsActions);
+#endif
+	}
 }
 
 void ScribusMainWindow::extrasMenuAboutToShow()
@@ -2669,7 +2834,10 @@ void ScribusMainWindow::SwitchWin()
 {
 	updateActiveWindowCaption(doc->documentFileName());
 	propertiesPalette->setDoc(doc);
-	// controlBar->setDoc(doc); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
+#if defined(Q_OS_ANDROID)
+	if (controlBar)
+		controlBar->setDoc(doc);
+#endif
 	contentPalette->setDoc(doc);
 	marksManager->setDoc(doc);
 	nsEditor->setDoc(doc);
@@ -2719,7 +2887,10 @@ void ScribusMainWindow::HaveNewDoc()
 	//Update palettes
 	updateActiveWindowCaption(doc->documentFileName());
 	propertiesPalette->setDoc(doc);
-	// controlBar->setDoc(doc); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
+#if defined(Q_OS_ANDROID)
+	if (controlBar)
+		controlBar->setDoc(doc);
+#endif
 	contentPalette->setDoc(doc);
 	nsEditor->setDoc(doc);
 
@@ -3845,6 +4016,9 @@ bool ScribusMainWindow::loadDoc(const QString& fileName)
 		doc->Last = bookmarkPalette->BView->Last;
 		if (doc->drawAsPreview)
 			view->togglePreview(true);
+#if defined(Q_OS_ANDROID)
+		view->requestMode(modePanning);
+#endif
 	}
 	else
 	{
@@ -4296,7 +4470,10 @@ bool ScribusMainWindow::DoFileClose()
 		doc->CloseCMSProfiles();
 	//<<Palettes
 	propertiesPalette->unsetDoc();
-	// controlBar->unsetDoc(); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
+#if defined(Q_OS_ANDROID)
+	if (controlBar)
+		controlBar->unsetDoc();
+#endif
 	contentPalette->unsetDoc();
 	inlinePalette->unsetDoc();
 	symbolPalette->unsetDoc();
@@ -4997,7 +5174,10 @@ void ScribusMainWindow::slotEditPaste(bool forcePlainText)
 	m_styleManager->setDoc(doc);
 	propertiesPalette->unsetDoc();
 	propertiesPalette->setDoc(doc);
-	// controlBar->setDoc(doc); // ANDROID PORT 2026-12-11 (put off 2026-12-12)
+#if defined(Q_OS_ANDROID)
+	if (controlBar)
+		controlBar->setDoc(doc);
+#endif
 	contentPalette->unsetDoc();
 	contentPalette->setDoc(doc);
 	marksManager->setDoc(doc);
@@ -6663,12 +6843,7 @@ void ScribusMainWindow::slotPrefsOrg()
 	QString newUIStylePalette = m_prefsManager.appPrefs.uiPrefs.stylePalette;
 	if (oldPrefs.uiPrefs.stylePalette != newUIStylePalette)
 	{
-		if (newUIStylePalette == "dark")
-			ScribusProxyStyle::instance()->setApplicationTheme(ScribusProxyStyle::ApplicationTheme::Dark);
-		else if (newUIStylePalette == "light")
-			ScribusProxyStyle::instance()->setApplicationTheme(ScribusProxyStyle::ApplicationTheme::Light);
-		else
-			ScribusProxyStyle::instance()->setApplicationTheme(ScribusProxyStyle::ApplicationTheme::System);
+		ScribusProxyStyle::instance()->setApplicationTheme(ScribusProxyStyle::themeFromPreference(newUIStylePalette));
 
 		// ADS reloads its bundled stylesheet after the palette change. Reapply
 		// the Scribus stylesheet after that queued palette-change handling.
@@ -6895,11 +7070,33 @@ int ScribusMainWindow::ShowSubs()
 // #else
 //	const bool commandBarsByDefault = true;
 // #endif
+#if defined(Q_OS_ANDROID)
+	// First migration only: preserve prior command-bar settings as a backup;
+	// use the control strip and menu commands rather than cluttering the top.
+	auto* prefsFile = m_prefsManager.prefsFile;
+	auto* workspaceContext = prefsFile ? prefsFile->getContext("scrimble") : nullptr;
+	if (workspaceContext && workspaceContext->getInt("indesignCommandBarsVersion", 0) < 1)
+	{
+		for (ScToolBar* bar : {static_cast<ScToolBar*>(fileToolBar), static_cast<ScToolBar*>(editToolBar), static_cast<ScToolBar*>(pdfToolBar), static_cast<ScToolBar*>(viewToolBar)})
+		{
+			auto* barPrefs = prefsFile->getContext("ToolBar-" + bar->objectName());
+			workspaceContext->set("preInDesignVisible-" + bar->objectName(), barPrefs->getBool("IsVisible", true));
+			barPrefs->set("IsVisible", false);
+		}
+		workspaceContext->set("indesignCommandBarsVersion", 1);
+		viewToolBar->hide();
+	}
+	const bool commandBarsByDefault = false;
+#else
 	const bool commandBarsByDefault = true;
+#endif
 	fileToolBar->initVisibility(commandBarsByDefault);
 	editToolBar->initVisibility(commandBarsByDefault);
 	modeToolBar->initVisibility(true);
 	pdfToolBar->initVisibility(commandBarsByDefault);
+#if defined(Q_OS_ANDROID)
+	viewToolBar->initVisibility(false);
+#endif
 
 	activateWindow();
 	if (!scriptIsRunning())

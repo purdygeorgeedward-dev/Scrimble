@@ -60,5 +60,12 @@ Dated record of every push for the Scribus Android port. Times are Mountain Time
 - 2026-12-26 3:52 PM MST, android-restart: docs only, build 17 white screen after Force stop, where start-up can stop before the log box, offer of a plain Android log screen. Not built.
 - 2026-12-26 5:15 PM MST, android-restart (docs only, [skip ci], starts no build): crash investigation notes and two phone logs. No code changed.
 - 2026-12-31 3:16 AM MST, android-restart (restart 6): owner: "Yes" to skipping the splash text step, push and build. The phone banner splash no longer calls showMessage() (build 17 stayed inside it at "Initializing Plugins"); version 0.0.1-restart.6. Start-up screens stay off; scale box, start-up log and crash report stay. Build started by hand (workflow_dispatch).
+- 2026-12-31 3:38 AM MST: release-restart.6 pushed at 56f36b2 (build 18, Actions run 52946219491, passed). Release notes docs/releases/v0.0.1-restart.6.md on android-restart (docs only, [skip ci]).
+
+- 2026-12-31: approved new icon and splash, exact source PNGs, Android launcher resource sizing and documentation only. Preserves working restart.6 code and existing release. No build started ([skip ci]).
+
+- 2026-12-31: Android portrait-only window work-area fit, rotation connection, regression and notes. New branding and build 18 startup fix preserved; no build started ([skip ci]).
+
 - 2026-12-31 6:42 PM MST, android-restart ([skip ci], starts no build): owner: "Just add the new icon and splash. Nothing else." Build 18 code plus the icon and splash files from a26ae1f2. Version name stays 0.0.1-restart.8, same signing key.
 - 2026-12-31 7:02 PM MST, android-restart ([skip ci], starts no build): owner: "Yes" to the touch crash fix. Qt accessibility off on Android (scribus/main_nix.cpp), so an accessibility service no longer makes Qt stop the app. Not built.
+- 2026-12-31 8:50 PM MST, android-restart (starts a build): owner: "Put back in all the changes we had before, but now with the crash fix." and "After they're all in, build it." Build 20 (231ed80d9) changes restored on 37081ad; crash fix kept; version 0.0.1-restart.9.

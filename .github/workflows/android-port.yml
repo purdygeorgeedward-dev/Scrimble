@@ -3,12 +3,13 @@
 # The C/C++ libraries Scribus needs (poppler, cairo, harfbuzz, ICU, lcms2, ...) are built with vcpkg
 # for the arm64-android triplet, pinned to one vcpkg commit, and cached between runs.
 # Runs on every push to the android-port branch (the owner allowed as many port builds as the port needs on this branch).
+# The candidate branch builds only when its commits omit [skip ci]; manual dispatch remains available where supported.
 # A commit message with [skip ci] does not start a run.
 name: Scribus Android port
 
 on:
   push:
-    branches: [android-port, android-restart]
+    branches: [android-port, android-restart, dot/indesign-workspace]
     paths-ignore:
       - 'docs/**'
   workflow_dispatch:
@@ -214,6 +215,8 @@ jobs:
           cmake --install build --prefix "$RUNNER_TEMP/stage" > "$RUNNER_TEMP/install.log" 2>&1 || { tail -30 "$RUNNER_TEMP/install.log"; exit 1; }
           mkdir -p build/android-package-source/assets/scribus
           rsync -a --exclude '*.so' --exclude '*.a' "$RUNNER_TEMP/stage/" build/android-package-source/assets/scribus/
+          # Statically compiled, OFL-licensed Latin-oriented document fonts, not system fonts.
+          python3 android/bundled-fonts/install.py --destination build/android-package-source/assets/scribus/fonts
           du -sh build/android-package-source/assets/scribus
           ls build/android-package-source/assets/scribus
 
@@ -238,6 +241,10 @@ jobs:
           # cp build/scribus/android-build/scribus_app.apk "out/scrimble-arm64-debug-run${{ github.run_number }}.apk"   (until build 15)
           cp build/scribus/android-build/scribus_app.apk "out/scrimble-restart-build${{ github.run_number }}-arm64-debug.apk"
           ls -l out
+
+      - name: Verify bundled typography in final APK
+        run: |
+          python3 android/bundled-fonts/install.py --verify-apk out/scrimble-restart-build${{ github.run_number }}-arm64-debug.apk
 
       - name: Verify upgrade-compatible APK certificate
         if: github.ref_name == 'android-restart'

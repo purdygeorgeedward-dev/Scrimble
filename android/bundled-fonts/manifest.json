@@ -1,0 +1,982 @@
+{
+  "EBGaramond": {
+    "origin": "https://github.com/octaviopardo/EBGaramond12/tree/106a4a6d377987459ae5e68673a4570f13b957fb",
+    "license_sha256": "058611bd968817d532cedeab6acaa055e882d365a88523df00e7917ad7a0f704",
+    "archive_sha256": "62034c8c83696eb22076e2f49b57b65cc4422aea8fb21e6ae99cc2ff78d7832e",
+    "archive_bytes": 986864,
+    "fonts": [
+      {
+        "family": "EB Garamond",
+        "style": "Regular",
+        "postscript": "EBGaramond-Regular",
+        "weight": 400,
+        "italic": false,
+        "kerning": true,
+        "bytes": 316832,
+        "sha256": "8d618a6bc6e1f4444e1990c39770a62ccbc29394e57afcc58acd530c16489275",
+        "filename": "EBGaramond-Regular.otf",
+        "source": "fonts/otf/EBGaramond-Regular.otf"
+      },
+      {
+        "family": "EB Garamond",
+        "style": "Italic",
+        "postscript": "EBGaramond-Italic",
+        "weight": 400,
+        "italic": true,
+        "kerning": true,
+        "bytes": 304844,
+        "sha256": "296feee09f6fa157f913cf3d75460b5e282b3c43dff4ddffbcc5c1a924f4fd14",
+        "filename": "EBGaramond-Italic.otf",
+        "source": "fonts/otf/EBGaramond-Italic.otf"
+      },
+      {
+        "family": "EB Garamond",
+        "style": "Bold",
+        "postscript": "EBGaramond-Bold",
+        "weight": 700,
+        "italic": false,
+        "kerning": true,
+        "bytes": 422148,
+        "sha256": "2832055876314e4932c46809e919a45fd726a53faa6bfae53be9628723bde90f",
+        "filename": "EBGaramond-Bold.otf",
+        "source": "fonts/otf/EBGaramond-Bold.otf"
+      },
+      {
+        "family": "EB Garamond",
+        "style": "Bold Italic",
+        "postscript": "EBGaramond-BoldItalic",
+        "weight": 700,
+        "italic": true,
+        "kerning": true,
+        "bytes": 382696,
+        "sha256": "c010c63d6924e0dec2fedc1b0cb57e86ae9047bb0e9651ea603b0967d6e3072e",
+        "filename": "EBGaramond-BoldItalic.otf",
+        "source": "fonts/otf/EBGaramond-BoldItalic.otf"
+      }
+    ]
+  },
+  "LibreBaskerville": {
+    "origin": "https://github.com/impallari/Libre-Baskerville/tree/9852edf75ece3af500a5ec61245f94788c3d4633",
+    "license_sha256": "28f6979946897ff9d8771ce4949e6c51fbfee99c29f31a93ffa575171ac37622",
+    "archive_sha256": "a291d4931974ef25a29e355adb6326f92034dfd62afba0745305d435e5f64ad7",
+    "archive_bytes": 228711,
+    "fonts": [
+      {
+        "family": "Libre Baskerville",
+        "style": "Regular",
+        "postscript": "LibreBaskerville-Regular",
+        "weight": 400,
+        "italic": false,
+        "kerning": true,
+        "bytes": 84132,
+        "sha256": "7f671d4de2cd9c89adfd06c178c83250324746941a36df0f9fbad161404947df",
+        "filename": "LibreBaskerville-Regular.otf",
+        "source": "fonts/otf/LibreBaskerville-Regular.otf"
+      },
+      {
+        "family": "Libre Baskerville",
+        "style": "Italic",
+        "postscript": "LibreBaskerville-Italic",
+        "weight": 400,
+        "italic": false,
+        "kerning": true,
+        "bytes": 96108,
+        "sha256": "78190f93bd45601a46919185b0193cd4f5e3884482cf70e41149675213c527d5",
+        "filename": "LibreBaskerville-Italic.otf",
+        "source": "fonts/otf/LibreBaskerville-Italic.otf"
+      },
+      {
+        "family": "Libre Baskerville",
+        "style": "Bold",
+        "postscript": "LibreBaskerville-Bold",
+        "weight": 700,
+        "italic": false,
+        "kerning": true,
+        "bytes": 84836,
+        "sha256": "79ad2e0fe0ce97109cae9f66b355f7106f7f205c6ab9f85a6d534ce6d3814198",
+        "filename": "LibreBaskerville-Bold.otf",
+        "source": "fonts/otf/LibreBaskerville-Bold.otf"
+      },
+      {
+        "family": "Libre Baskerville",
+        "style": "Bold Italic",
+        "postscript": "LibreBaskerville-BoldItalic",
+        "weight": 700,
+        "italic": true,
+        "kerning": true,
+        "bytes": 96464,
+        "sha256": "94628379018be81b64a61fd725a273c68c96ebbdbbe41489080ac1500a549dee",
+        "filename": "LibreBaskerville-BoldItalic.otf",
+        "source": "fonts/otf/LibreBaskerville-BoldItalic.otf"
+      }
+    ]
+  },
+  "Oswald": {
+    "origin": "https://github.com/googlefonts/OswaldFont/tree/89795261ac9eeb9aa8cd99f43982c4e4b0e53261",
+    "license_sha256": "0fd731a904b729a4e02eaf5e8ebd06783edd9abe400e8882760160230675b652",
+    "archive_sha256": "c8d3d1040b6c1611443bc8df7c0d9123f86896a8f7a28f29ec390652341928e0",
+    "archive_bytes": 123250,
+    "fonts": [
+      {
+        "family": "Oswald",
+        "style": "Regular",
+        "postscript": "Oswald-Regular",
+        "weight": 400,
+        "italic": false,
+        "kerning": true,
+        "bytes": 63532,
+        "sha256": "c1ac0186db63f3454fa44dd17315c344f1192a164f0d0a147383afa4e1e20460",
+        "filename": "Oswald-Regular.otf",
+        "source": "fonts/otf/Oswald-Regular.otf"
+      },
+      {
+        "family": "Oswald",
+        "style": "Medium",
+        "postscript": "Oswald-Medium",
+        "weight": 500,
+        "italic": false,
+        "kerning": true,
+        "bytes": 67216,
+        "sha256": "b7c2f4c41af0fc8b5ef8e30744d3b51a36785c8117e3362a1c6024fc065377ef",
+        "filename": "Oswald-Medium.otf",
+        "source": "fonts/otf/Oswald-Medium.otf"
+      },
+      {
+        "family": "Oswald",
+        "style": "Bold",
+        "postscript": "Oswald-Bold",
+        "weight": 700,
+        "italic": false,
+        "kerning": true,
+        "bytes": 65380,
+        "sha256": "a3408f454feb95eafb39ab5ce57f0511ff2ba6eac9827adc81f296335e6cf14c",
+        "filename": "Oswald-Bold.otf",
+        "source": "fonts/otf/Oswald-Bold.otf"
+      }
+    ]
+  },
+  "Montserrat": {
+    "origin": "https://github.com/JulietaUla/Montserrat/tree/5dae7a4ef9c0bf9fe48dc54fd1076eefaa0a8c7e",
+    "license_sha256": "41f82bb4d24b304f30f7136bc47abdd083782e4265c984160f5649d1e78ea49c",
+    "archive_sha256": "b0351968cab31ffc085b75f964ee3691e7806dccb8e05228e3f8085d36912604",
+    "archive_bytes": 824010,
+    "fonts": [
+      {
+        "family": "Montserrat",
+        "style": "Regular",
+        "postscript": "Montserrat-Regular",
+        "weight": 400,
+        "italic": false,
+        "kerning": true,
+        "bytes": 238392,
+        "sha256": "0e2fcf7ee0351b2d7320b465f8ef47d3742f143ee535238ac3ae665a716dd75d",
+        "filename": "Montserrat-Regular.otf",
+        "source": "fonts/otf/Montserrat-Regular.otf"
+      },
+      {
+        "family": "Montserrat",
+        "style": "Italic",
+        "postscript": "Montserrat-Italic",
+        "weight": 400,
+        "italic": true,
+        "kerning": true,
+        "bytes": 243892,
+        "sha256": "bd5e648a85b378423a110556e118b4108da4db1164e80328fc1119b8ef9dd460",
+        "filename": "Montserrat-Italic.otf",
+        "source": "fonts/otf/Montserrat-Italic.otf"
+      },
+      {
+        "family": "Montserrat",
+        "style": "Bold",
+        "postscript": "Montserrat-Bold",
+        "weight": 700,
+        "italic": false,
+        "kerning": true,
+        "bytes": 245216,
+        "sha256": "63c5e7997333b2a5e1fba0655449cb8a9533ca49efaf67a8d9c13d4ccd993992",
+        "filename": "Montserrat-Bold.otf",
+        "source": "fonts/otf/Montserrat-Bold.otf"
+      },
+      {
+        "family": "Montserrat",
+        "style": "Bold Italic",
+        "postscript": "Montserrat-BoldItalic",
+        "weight": 700,
+        "italic": true,
+        "kerning": true,
+        "bytes": 247252,
+        "sha256": "b984d87ef60541ba5cc3123e000d3fdfb935e0fce622f6b214b8ff4c1d04e287",
+        "filename": "Montserrat-BoldItalic.otf",
+        "source": "fonts/otf/Montserrat-BoldItalic.otf"
+      },
+      {
+        "family": "Montserrat",
+        "style": "SemiBold",
+        "postscript": "Montserrat-SemiBold",
+        "weight": 600,
+        "italic": false,
+        "kerning": true,
+        "bytes": 241352,
+        "sha256": "889ab1ba1e7202839957d23b4f31861ac52e45d72c2d85109853e445f16ccbbb",
+        "filename": "Montserrat-SemiBold.otf",
+        "source": "fonts/otf/Montserrat-SemiBold.otf"
+      },
+      {
+        "family": "Montserrat",
+        "style": "ExtraBold",
+        "postscript": "Montserrat-ExtraBold",
+        "weight": 800,
+        "italic": false,
+        "kerning": true,
+        "bytes": 247452,
+        "sha256": "0278d3e8365e1bda29944c49f7c3ebe1b4f31fe4049f63fa0dce90734e9860bf",
+        "filename": "Montserrat-ExtraBold.otf",
+        "source": "fonts/otf/Montserrat-ExtraBold.otf"
+      }
+    ]
+  },
+  "IBMPlexSansCondensed": {
+    "origin": "https://github.com/IBM/plex/tree/63f350c122ddcf6d36be39d1a363bb623e45533a",
+    "license_sha256": "91c25c350d3cac39da2736d74f7ba37ef648f5237a4e330a240615bc8d8c4360",
+    "archive_sha256": "a411aad5dbfba56493f0f0f0355f9dbfcebfc8aefd76a4f23b0f4a5f8b06aa42",
+    "archive_bytes": 420373,
+    "fonts": [
+      {
+        "family": "IBM Plex Sans Condensed",
+        "style": "Regular",
+        "postscript": "IBMPlexSansCond",
+        "weight": 400,
+        "italic": false,
+        "kerning": true,
+        "bytes": 142876,
+        "sha256": "7709738d3bc65d24b290ac39a9d6de2428bfb21d17bfbf6dc6dc331e48835b88",
+        "filename": "IBMPlexSansCondensed-Regular.otf",
+        "source": "packages/plex-sans-condensed/fonts/complete/otf/IBMPlexSansCondensed-Regular.otf"
+      },
+      {
+        "family": "IBM Plex Sans Condensed",
+        "style": "Italic",
+        "postscript": "IBMPlexSansCond-Italic",
+        "weight": 400,
+        "italic": true,
+        "kerning": true,
+        "bytes": 148632,
+        "sha256": "089d2c3959bd207ebf0710afa24d9944018a400632098ead11912ecb99ee116c",
+        "filename": "IBMPlexSansCondensed-Italic.otf",
+        "source": "packages/plex-sans-condensed/fonts/complete/otf/IBMPlexSansCondensed-Italic.otf"
+      },
+      {
+        "family": "IBM Plex Sans Condensed",
+        "style": "Bold",
+        "postscript": "IBMPlexSansCond-Bold",
+        "weight": 700,
+        "italic": false,
+        "kerning": true,
+        "bytes": 145100,
+        "sha256": "f86f55f1a601ee355d196a5d07dbde660b865a6438272e1b1bdc08918024ecbe",
+        "filename": "IBMPlexSansCondensed-Bold.otf",
+        "source": "packages/plex-sans-condensed/fonts/complete/otf/IBMPlexSansCondensed-Bold.otf"
+      },
+      {
+        "family": "IBM Plex Sans Condensed",
+        "style": "Bold Italic",
+        "postscript": "IBMPlexSansCond-BoldItalic",
+        "weight": 700,
+        "italic": true,
+        "kerning": true,
+        "bytes": 151228,
+        "sha256": "2d9266fc376f07e1cb649803ad3fd54496a3d806a7fbefc7828c9060930a24c9",
+        "filename": "IBMPlexSansCondensed-BoldItalic.otf",
+        "source": "packages/plex-sans-condensed/fonts/complete/otf/IBMPlexSansCondensed-BoldItalic.otf"
+      },
+      {
+        "family": "IBM Plex Sans Condensed",
+        "style": "Medium",
+        "postscript": "IBMPlexSansCond-Medm",
+        "weight": 500,
+        "italic": false,
+        "kerning": true,
+        "bytes": 147464,
+        "sha256": "f345d2e26fce28690188b9f1843ad4cc12b1462e75c4d0ec341f300ae3e03cee",
+        "filename": "IBMPlexSansCondensed-Medium.otf",
+        "source": "packages/plex-sans-condensed/fonts/complete/otf/IBMPlexSansCondensed-Medium.otf"
+      }
+    ]
+  },
+  "CormorantGaramond": {
+    "origin": "https://github.com/CatharsisFonts/Cormorant/tree/b149467f785bc38e5417b68faa2d32bac8d7db5f",
+    "license_sha256": "60700d351cac4650c51f3f9db318d2a420f8b45052dba2715eb5fec41f0f6956",
+    "archive_sha256": "e378b6102bec02c1fd2204e3e7b68394fea2beca656b3d0fb38d042d0c3ea274",
+    "archive_bytes": 741572,
+    "fonts": [
+      {
+        "family": "Cormorant Garamond",
+        "style": "Regular",
+        "postscript": "CormorantGaramond-Regular",
+        "weight": 400,
+        "italic": false,
+        "kerning": true,
+        "bytes": 356560,
+        "sha256": "d276dd20a536a36c03f0ab6e845cb39260cc6639c0b835b26d1c354c8cb3b2b3",
+        "filename": "CormorantGaramond-Regular.otf",
+        "source": "fonts/otf/CormorantGaramond-Regular.otf"
+      },
+      {
+        "family": "Cormorant Garamond",
+        "style": "Italic",
+        "postscript": "CormorantGaramond-Italic",
+        "weight": 400,
+        "italic": true,
+        "kerning": true,
+        "bytes": 226964,
+        "sha256": "17a8ab987a1819f28b1584a4eb66daa7b2ce6f26b303c12cd6f8f74b43c54159",
+        "filename": "CormorantGaramond-Italic.otf",
+        "source": "fonts/otf/CormorantGaramond-Italic.otf"
+      },
+      {
+        "family": "Cormorant Garamond",
+        "style": "Bold",
+        "postscript": "CormorantGaramond-Bold",
+        "weight": 700,
+        "italic": false,
+        "kerning": true,
+        "bytes": 337628,
+        "sha256": "a112bdd1028601f6eba843303b720168eb297aa521fe12a9601e33d03ce07d8f",
+        "filename": "CormorantGaramond-Bold.otf",
+        "source": "fonts/otf/CormorantGaramond-Bold.otf"
+      },
+      {
+        "family": "Cormorant Garamond",
+        "style": "Bold Italic",
+        "postscript": "CormorantGaramond-BoldItalic",
+        "weight": 700,
+        "italic": true,
+        "kerning": true,
+        "bytes": 211944,
+        "sha256": "fcb3c3b8cf0275d0a4a6f02a1dc795e08d4d3fd8305da015c848f6b2daf9b71e",
+        "filename": "CormorantGaramond-BoldItalic.otf",
+        "source": "fonts/otf/CormorantGaramond-BoldItalic.otf"
+      }
+    ]
+  },
+  "PlayfairDisplay": {
+    "origin": "https://github.com/clauseggers/Playfair-Display/tree/6e115d70ee7ff6ed887babf3829ccd1de65fd2bd",
+    "license_sha256": "e414e07f7a4da16ed47ebec80d52dd79f21d3ca42bc92385a755d8078a038814",
+    "archive_sha256": "1cb976c59dbc7d62f02085576d4d95b90a699962b5757d2ea980bccb47868181",
+    "archive_bytes": 374447,
+    "fonts": [
+      {
+        "family": "Playfair Display",
+        "style": "Regular",
+        "postscript": "PlayfairDisplay-Regular",
+        "weight": 400,
+        "italic": false,
+        "kerning": true,
+        "bytes": 150928,
+        "sha256": "a9401fd7090d06f8ff0a0e5c573e73ca32e1a2c807156087fa5bc556888e4809",
+        "filename": "PlayfairDisplay-Regular.otf",
+        "source": "fonts/CFF/PlayfairDisplay-Regular.otf"
+      },
+      {
+        "family": "Playfair Display",
+        "style": "Italic",
+        "postscript": "PlayfairDisplay-Italic",
+        "weight": 400,
+        "italic": true,
+        "kerning": true,
+        "bytes": 147996,
+        "sha256": "8be8ee1cff2e5dad2f0f1731f285710d55376ce67de686b1a3f8b6c26048a335",
+        "filename": "PlayfairDisplay-Italic.otf",
+        "source": "fonts/CFF/PlayfairDisplay-Italic.otf"
+      },
+      {
+        "family": "Playfair Display",
+        "style": "Bold",
+        "postscript": "PlayfairDisplay-Bold",
+        "weight": 700,
+        "italic": false,
+        "kerning": true,
+        "bytes": 161876,
+        "sha256": "62397c811f3933e1c3c2365c0a9b9ced974af65d14e5d254a39349ec8ad50947",
+        "filename": "PlayfairDisplay-Bold.otf",
+        "source": "fonts/CFF/PlayfairDisplay-Bold.otf"
+      },
+      {
+        "family": "Playfair Display",
+        "style": "Bold Italic",
+        "postscript": "PlayfairDisplay-BoldItalic",
+        "weight": 700,
+        "italic": true,
+        "kerning": true,
+        "bytes": 160504,
+        "sha256": "74a99966ac75d565a1c2ae41386910440631072c09b476aec7255a8eecee082a",
+        "filename": "PlayfairDisplay-BoldItalic.otf",
+        "source": "fonts/CFF/PlayfairDisplay-BoldItalic.otf"
+      }
+    ]
+  },
+  "SourceSerif4": {
+    "origin": "https://github.com/adobe-fonts/source-serif/releases/download/4.005R/source-serif-4.005_Desktop.zip",
+    "license_sha256": "75784a295293a8992f5a8d99210566e0064a012e6dab6731305e3787f15896c7",
+    "archive_sha256": "a3e4e1c7fc31c838132a148a473b175cb2ce12e3262328eb55a3c9ca44598eba",
+    "archive_bytes": 618406,
+    "fonts": [
+      {
+        "family": "Source Serif 4",
+        "style": "Regular",
+        "postscript": "SourceSerif4-Regular",
+        "weight": 400,
+        "italic": false,
+        "kerning": true,
+        "bytes": 241392,
+        "sha256": "edf160d0d584deee8a3bb2c3371b2a7624ca63580fbe02c57c1f4c91e84d8787",
+        "filename": "SourceSerif4-Regular.otf",
+        "source": "source-serif-4.005_Desktop/OTF/SourceSerif4-Regular.otf"
+      },
+      {
+        "family": "Source Serif 4",
+        "style": "Italic",
+        "postscript": "SourceSerif4-It",
+        "weight": 400,
+        "italic": true,
+        "kerning": true,
+        "bytes": 169132,
+        "sha256": "f8062257f4693e438a8e317c9fe2b4393f0d4eed84d897edcbfd733c30a1c1a1",
+        "filename": "SourceSerif4-It.otf",
+        "source": "source-serif-4.005_Desktop/OTF/SourceSerif4-It.otf"
+      },
+      {
+        "family": "Source Serif 4",
+        "style": "Bold",
+        "postscript": "SourceSerif4-Bold",
+        "weight": 700,
+        "italic": false,
+        "kerning": true,
+        "bytes": 251844,
+        "sha256": "f5fb9a7b1611353fdfebcf8b1e46c7d9108470f25999b841816d8b643b1856ff",
+        "filename": "SourceSerif4-Bold.otf",
+        "source": "source-serif-4.005_Desktop/OTF/SourceSerif4-Bold.otf"
+      },
+      {
+        "family": "Source Serif 4",
+        "style": "Bold Italic",
+        "postscript": "SourceSerif4-BoldIt",
+        "weight": 700,
+        "italic": true,
+        "kerning": true,
+        "bytes": 175576,
+        "sha256": "ebb5394e1e11e09480619c9bb10f020aded9530833edcbdb735a4702ae6fa09e",
+        "filename": "SourceSerif4-BoldIt.otf",
+        "source": "source-serif-4.005_Desktop/OTF/SourceSerif4-BoldIt.otf"
+      },
+      {
+        "family": "Source Serif 4",
+        "style": "Semibold",
+        "postscript": "SourceSerif4-Semibold",
+        "weight": 600,
+        "italic": false,
+        "kerning": true,
+        "bytes": 252852,
+        "sha256": "25e034392847d9965c92f98971b3646436b7ab919ece9118b0c0e5ec94c02efc",
+        "filename": "SourceSerif4-Semibold.otf",
+        "source": "source-serif-4.005_Desktop/OTF/SourceSerif4-Semibold.otf"
+      }
+    ]
+  },
+  "SourceSans3": {
+    "origin": "https://github.com/adobe-fonts/source-sans/releases/download/3.052R/OTF-source-sans-3.052R.zip",
+    "license_sha256": "89ad2c4f66dd29127527493e729c31e731f111cf10faf5774c3db9275ed0c22c",
+    "archive_sha256": "cad253b2828013d68a079d8e6642b8765d7d5037c985fca81a684118fa488fe4",
+    "archive_bytes": 897208,
+    "fonts": [
+      {
+        "family": "Source Sans 3",
+        "style": "Regular",
+        "postscript": "SourceSans3-Regular",
+        "weight": 400,
+        "italic": false,
+        "kerning": true,
+        "bytes": 334924,
+        "sha256": "08df266400933d3178d081a45f94a08814c3e55b4b7dd2e0ff69cb1329f13ab6",
+        "filename": "SourceSans3-Regular.otf",
+        "source": "OTF/SourceSans3-Regular.otf"
+      },
+      {
+        "family": "Source Sans 3",
+        "style": "Italic",
+        "postscript": "SourceSans3-It",
+        "weight": 400,
+        "italic": true,
+        "kerning": true,
+        "bytes": 239048,
+        "sha256": "430b9f0eb1170be0981706d14b6cf87122efba9d86c373bbdf69daf276421462",
+        "filename": "SourceSans3-It.otf",
+        "source": "OTF/SourceSans3-It.otf"
+      },
+      {
+        "family": "Source Sans 3",
+        "style": "Bold",
+        "postscript": "SourceSans3-Bold",
+        "weight": 700,
+        "italic": false,
+        "kerning": true,
+        "bytes": 343596,
+        "sha256": "7776ddb9f3eb58683e59f28d558d8896b768c2d0c80799fb3f1c56c54dfd98c9",
+        "filename": "SourceSans3-Bold.otf",
+        "source": "OTF/SourceSans3-Bold.otf"
+      },
+      {
+        "family": "Source Sans 3",
+        "style": "Bold Italic",
+        "postscript": "SourceSans3-BoldIt",
+        "weight": 700,
+        "italic": true,
+        "kerning": true,
+        "bytes": 243664,
+        "sha256": "05e97d9adc01059607e97b167a68afb25680db904db7aba831dc2510f14b6515",
+        "filename": "SourceSans3-BoldIt.otf",
+        "source": "OTF/SourceSans3-BoldIt.otf"
+      },
+      {
+        "family": "Source Sans 3",
+        "style": "Semibold",
+        "postscript": "SourceSans3-Semibold",
+        "weight": 600,
+        "italic": false,
+        "kerning": true,
+        "bytes": 339636,
+        "sha256": "36f1cd2c344aa3109e64429bce41a41e4b2b923beb2db19b8dbf9bb56f05a4f9",
+        "filename": "SourceSans3-Semibold.otf",
+        "source": "OTF/SourceSans3-Semibold.otf"
+      }
+    ]
+  },
+  "SourceCodePro": {
+    "origin": "https://github.com/adobe-fonts/source-code-pro/releases/download/2.042R-u/1.062R-i/1.026R-vf/OTF-source-code-pro-2.042R-u_1.062R-i.zip",
+    "license_sha256": "7c940e28a5388e9bba866cf0e408edda45fe0899ba98665b8f6ab31dc5e4b8ff",
+    "archive_sha256": "b337ecbb4e11384494372f8b1e95d15756bc6c459c7136f85096345db79f7e72",
+    "archive_bytes": 335393,
+    "fonts": [
+      {
+        "family": "Source Code Pro",
+        "style": "Regular",
+        "postscript": "SourceCodePro-Regular",
+        "weight": 400,
+        "italic": false,
+        "kerning": false,
+        "bytes": 131128,
+        "sha256": "9f9664e2edf6f045c11e774f9bd0be6993971f2544a39061a5ce478b96b051f8",
+        "filename": "SourceCodePro-Regular.otf",
+        "source": "OTF/SourceCodePro-Regular.otf"
+      },
+      {
+        "family": "Source Code Pro",
+        "style": "Italic",
+        "postscript": "SourceCodePro-It",
+        "weight": 400,
+        "italic": true,
+        "kerning": false,
+        "bytes": 107752,
+        "sha256": "6989245c8747ecef5d927f412b49e2cef495053434b635f560f20cc81a1433d1",
+        "filename": "SourceCodePro-It.otf",
+        "source": "OTF/SourceCodePro-It.otf"
+      },
+      {
+        "family": "Source Code Pro",
+        "style": "Bold",
+        "postscript": "SourceCodePro-Bold",
+        "weight": 700,
+        "italic": false,
+        "kerning": false,
+        "bytes": 134020,
+        "sha256": "6f5a4a46a99ad1b92a8675e98f148272c8d2476fc0eb067247dd5eea6a3ad84c",
+        "filename": "SourceCodePro-Bold.otf",
+        "source": "OTF/SourceCodePro-Bold.otf"
+      },
+      {
+        "family": "Source Code Pro",
+        "style": "Bold Italic",
+        "postscript": "SourceCodePro-BoldIt",
+        "weight": 700,
+        "italic": true,
+        "kerning": false,
+        "bytes": 110288,
+        "sha256": "a015a5762527946aa99778f5397da14d10b963938d1d6e08153f173fdf29d8ee",
+        "filename": "SourceCodePro-BoldIt.otf",
+        "source": "OTF/SourceCodePro-BoldIt.otf"
+      }
+    ]
+  },
+  "Lora": {
+    "origin": "https://github.com/cyrealtype/Lora-Cyrillic/releases/download/v3.021/Lora.zip",
+    "license_sha256": "1d9a970809ac804b582a6ce7f0ebc4e7fefcbfd7ff6299cad35ee656a21be716",
+    "archive_sha256": "5d953b8116c1a05a89eea64437327d1abb0148113551fe20cba49f69fdc0a001",
+    "archive_bytes": 270985,
+    "fonts": [
+      {
+        "family": "Lora",
+        "style": "Regular",
+        "postscript": "Lora-Regular",
+        "weight": 400,
+        "italic": false,
+        "kerning": true,
+        "bytes": 100512,
+        "sha256": "ceb776d46e73fbb6d6ca6af6d3130a5d104f0cf2cdcf785bea7ff4e1dec3d024",
+        "filename": "Lora-Regular.otf",
+        "source": "otf/Lora-Regular.otf"
+      },
+      {
+        "family": "Lora",
+        "style": "Italic",
+        "postscript": "Lora-Italic",
+        "weight": 400,
+        "italic": true,
+        "kerning": true,
+        "bytes": 107844,
+        "sha256": "1625d70254d72122f831a71774f7a7c5957b88c64ead90b8b00986d6d5ae4aa8",
+        "filename": "Lora-Italic.otf",
+        "source": "otf/Lora-Italic.otf"
+      },
+      {
+        "family": "Lora",
+        "style": "Bold",
+        "postscript": "Lora-Bold",
+        "weight": 700,
+        "italic": false,
+        "kerning": true,
+        "bytes": 103096,
+        "sha256": "612e89ea9b36d4fc3331e649adda76fb554b6ac44c721692f1c9adef692c89db",
+        "filename": "Lora-Bold.otf",
+        "source": "otf/Lora-Bold.otf"
+      },
+      {
+        "family": "Lora",
+        "style": "Bold Italic",
+        "postscript": "Lora-BoldItalic",
+        "weight": 700,
+        "italic": true,
+        "kerning": true,
+        "bytes": 106536,
+        "sha256": "dcd3e89a9c5b9f1972f54ba507b84072df3ac9caacd0e2c866741c1eca694d3a",
+        "filename": "Lora-BoldItalic.otf",
+        "source": "otf/Lora-BoldItalic.otf"
+      }
+    ]
+  },
+  "Inter": {
+    "origin": "https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip",
+    "license_sha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a",
+    "archive_sha256": "4223f3a10544e982cfce554a11f8f4af86391d743eee3726cc5194f63ed69527",
+    "archive_bytes": 1235942,
+    "fonts": [
+      {
+        "family": "Inter",
+        "style": "Regular",
+        "postscript": "Inter-Regular",
+        "weight": 400,
+        "italic": false,
+        "kerning": true,
+        "bytes": 609600,
+        "sha256": "d4f2b9e148059a15f014cb0f0b8fea8cd11bfa447dd483bedf1b0adc0e2ba799",
+        "filename": "Inter-Regular.otf",
+        "source": "extras/otf/Inter-Regular.otf"
+      },
+      {
+        "family": "Inter",
+        "style": "Italic",
+        "postscript": "Inter-Italic",
+        "weight": 400,
+        "italic": true,
+        "kerning": true,
+        "bytes": 589784,
+        "sha256": "3bdf49f72ad2f2959a2619ceef700784504f6d17f502e2e2bc6edce5d43ca631",
+        "filename": "Inter-Italic.otf",
+        "source": "extras/otf/Inter-Italic.otf"
+      },
+      {
+        "family": "Inter",
+        "style": "Bold",
+        "postscript": "Inter-Bold",
+        "weight": 700,
+        "italic": false,
+        "kerning": true,
+        "bytes": 631880,
+        "sha256": "9fc6261e817d0b1b2bf1953d8799bb1c837d11aeebbf83ae352e7b4d6de6425d",
+        "filename": "Inter-Bold.otf",
+        "source": "extras/otf/Inter-Bold.otf"
+      },
+      {
+        "family": "Inter",
+        "style": "Bold Italic",
+        "postscript": "Inter-BoldItalic",
+        "weight": 700,
+        "italic": true,
+        "kerning": true,
+        "bytes": 609372,
+        "sha256": "84e07cd77951a855c668f71e63af261f42d019dc80e963326b4c560b1fca8dcd",
+        "filename": "Inter-BoldItalic.otf",
+        "source": "extras/otf/Inter-BoldItalic.otf"
+      },
+      {
+        "family": "Inter",
+        "style": "SemiBold",
+        "postscript": "Inter-SemiBold",
+        "weight": 600,
+        "italic": false,
+        "kerning": true,
+        "bytes": 629912,
+        "sha256": "0a4d30778fa2dc239368d90fd854b88b27e7ede737450da72686a90eca66f02c",
+        "filename": "Inter-SemiBold.otf",
+        "source": "extras/otf/Inter-SemiBold.otf"
+      }
+    ]
+  },
+  "IBMPlexSans": {
+    "origin": "https://github.com/IBM/plex/releases/download/%40ibm/plex-sans%401.3.6/ibm-plex-sans.zip",
+    "license_sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+    "archive_sha256": "722701a1d948a1cf237eafd4e13c84a373bb9341e66d908d09204b469330cc70",
+    "archive_bytes": 415065,
+    "fonts": [
+      {
+        "family": "IBM Plex Sans",
+        "style": "Regular",
+        "postscript": "IBMPlexSans",
+        "weight": 400,
+        "italic": false,
+        "kerning": true,
+        "bytes": 141380,
+        "sha256": "ddbbb4cf24c2d4297cb9ba36dd00c27cea3e9065bfb1777809c49ae18809da93",
+        "filename": "IBMPlexSans-Regular.otf",
+        "source": "ibm-plex-sans/fonts/complete/otf/IBMPlexSans-Regular.otf"
+      },
+      {
+        "family": "IBM Plex Sans",
+        "style": "Italic",
+        "postscript": "IBMPlexSans-Italic",
+        "weight": 400,
+        "italic": true,
+        "kerning": true,
+        "bytes": 148416,
+        "sha256": "d53c7dd829098aba22956eb51d502d5df459b3b241827fc6c05ecfa3c4578f35",
+        "filename": "IBMPlexSans-Italic.otf",
+        "source": "ibm-plex-sans/fonts/complete/otf/IBMPlexSans-Italic.otf"
+      },
+      {
+        "family": "IBM Plex Sans",
+        "style": "Bold",
+        "postscript": "IBMPlexSans-Bold",
+        "weight": 700,
+        "italic": false,
+        "kerning": true,
+        "bytes": 144852,
+        "sha256": "ccc611754dfd57859d66e75cd530e3d23aa94bba1a6ce34913ee6d98818b4899",
+        "filename": "IBMPlexSans-Bold.otf",
+        "source": "ibm-plex-sans/fonts/complete/otf/IBMPlexSans-Bold.otf"
+      },
+      {
+        "family": "IBM Plex Sans",
+        "style": "Bold Italic",
+        "postscript": "IBMPlexSans-BoldItalic",
+        "weight": 700,
+        "italic": true,
+        "kerning": true,
+        "bytes": 150556,
+        "sha256": "ca79a477072cd68cfd97977929a12b469b4db01f523a479da80202e3a80df2eb",
+        "filename": "IBMPlexSans-BoldItalic.otf",
+        "source": "ibm-plex-sans/fonts/complete/otf/IBMPlexSans-BoldItalic.otf"
+      },
+      {
+        "family": "IBM Plex Sans",
+        "style": "Medium",
+        "postscript": "IBMPlexSans-Medm",
+        "weight": 500,
+        "italic": false,
+        "kerning": true,
+        "bytes": 147804,
+        "sha256": "4ecb017078a66f7e5f9a3ae76e2112ecc78a95ea7c505bc2a8feb688a86e2a29",
+        "filename": "IBMPlexSans-Medium.otf",
+        "source": "ibm-plex-sans/fonts/complete/otf/IBMPlexSans-Medium.otf"
+      }
+    ]
+  },
+  "Jost": {
+    "origin": "https://github.com/indestructible-type/Jost/releases/download/3.5/Jost.zip",
+    "license_sha256": "19c79f9c1fd0c058ec89701d3dcafe248b7a41f39c1f77448e40b8b06a843fcb",
+    "archive_sha256": "54181a269a6135881565c89836fceb1725aaba7f1f38e9e0e47fdf2c4404bd69",
+    "archive_bytes": 136207,
+    "fonts": [
+      {
+        "family": "Jost*",
+        "style": "Book",
+        "postscript": "Jost-Book",
+        "weight": 400,
+        "italic": false,
+        "kerning": true,
+        "bytes": 35776,
+        "sha256": "8472cf24e2a85f1bf9b56621fb139fc13188e5b53cd82f2818de994bf14a96f8",
+        "filename": "Jost-400-Book.otf",
+        "source": "Jost-master/fonts/otf/Jost-400-Book.otf"
+      },
+      {
+        "family": "Jost*",
+        "style": "Book Italic",
+        "postscript": "Jost-BookItalic",
+        "weight": 400,
+        "italic": true,
+        "kerning": true,
+        "bytes": 43904,
+        "sha256": "8e12bf97c746caf7214b35c31a313c71dabb66ab809e0034eaf785c4d12a09bb",
+        "filename": "Jost-400-BookItalic.otf",
+        "source": "Jost-master/fonts/otf/Jost-400-BookItalic.otf"
+      },
+      {
+        "family": "Jost*",
+        "style": "Bold",
+        "postscript": "Jost-Bold",
+        "weight": 700,
+        "italic": false,
+        "kerning": true,
+        "bytes": 39196,
+        "sha256": "3f51cc34c8193a63115fe802b8f358d20a3a1f319e7a0662698145fa5a6fb4a4",
+        "filename": "Jost-700-Bold.otf",
+        "source": "Jost-master/fonts/otf/Jost-700-Bold.otf"
+      },
+      {
+        "family": "Jost*",
+        "style": "Bold Italic",
+        "postscript": "Jost-BoldItalic",
+        "weight": 700,
+        "italic": true,
+        "kerning": true,
+        "bytes": 46384,
+        "sha256": "b05810aedc9d1a9d9bfed741f888189c6fd0717a2f5d17f710700031423a8e0b",
+        "filename": "Jost-700-BoldItalic.otf",
+        "source": "Jost-master/fonts/otf/Jost-700-BoldItalic.otf"
+      },
+      {
+        "family": "Jost*",
+        "style": "Medium",
+        "postscript": "Jost-Medium",
+        "weight": 500,
+        "italic": false,
+        "kerning": true,
+        "bytes": 39056,
+        "sha256": "1f87d87a948d0d5381b1bdd4a2a60ae3e2b08325ecc3886f67493843143e28e3",
+        "filename": "Jost-500-Medium.otf",
+        "source": "Jost-master/fonts/otf/Jost-500-Medium.otf"
+      }
+    ]
+  },
+  "IntelOneMono": {
+    "origin": "https://github.com/intel/intel-one-mono/releases/download/V1.5.0/intel-one-mono-otf.zip",
+    "license_sha256": "5ea10c3b82a9b4cf453fb87a8e0cb0e5b5030a5f244733a9ba808c90e33fee72",
+    "archive_sha256": "3cb7e7e58e3d3cd9ea4305c927eb6a4e46f7c51e0efa838b3394548ec2b5247b",
+    "archive_bytes": 337475,
+    "fonts": [
+      {
+        "family": "Intel One Mono",
+        "style": "Regular",
+        "postscript": "IntelOneMono-Regular",
+        "weight": 400,
+        "italic": false,
+        "kerning": false,
+        "bytes": 220340,
+        "sha256": "ca7968fea6381d0cfa91ab8f70d50a9fb256867fbe63170aa24bb5afe68532a9",
+        "filename": "IntelOneMono-Regular.otf",
+        "source": "intel-one-mono-otf/IntelOneMono-Regular.otf"
+      },
+      {
+        "family": "Intel One Mono",
+        "style": "Italic",
+        "postscript": "IntelOneMono-Italic",
+        "weight": 400,
+        "italic": true,
+        "kerning": false,
+        "bytes": 223800,
+        "sha256": "8ef394a3e9d3d83d07556a14c04a9a1ceac8deaae152c608d82145c42812ace1",
+        "filename": "IntelOneMono-Italic.otf",
+        "source": "intel-one-mono-otf/IntelOneMono-Italic.otf"
+      },
+      {
+        "family": "Intel One Mono",
+        "style": "Bold",
+        "postscript": "IntelOneMono-Bold",
+        "weight": 700,
+        "italic": false,
+        "kerning": false,
+        "bytes": 223104,
+        "sha256": "30c297c63a73921bcfb392904f5541faf2722f8739cc4fe9739ac14f8c8eaec6",
+        "filename": "IntelOneMono-Bold.otf",
+        "source": "intel-one-mono-otf/IntelOneMono-Bold.otf"
+      },
+      {
+        "family": "Intel One Mono",
+        "style": "Bold Italic",
+        "postscript": "IntelOneMono-BoldItalic",
+        "weight": 700,
+        "italic": true,
+        "kerning": false,
+        "bytes": 226176,
+        "sha256": "2b0f7c4e13845c3720c07a5d4efe9df626d3be10f606e5c94732ef4b3f36d3bd",
+        "filename": "IntelOneMono-BoldItalic.otf",
+        "source": "intel-one-mono-otf/IntelOneMono-BoldItalic.otf"
+      }
+    ]
+  },
+  "OpenMono": {
+    "origin": "https://github.com/anomalyco/openmono/releases/download/v1.002/OpenMono-1.002.zip",
+    "license_sha256": "1cd7104eb5b154ededc31554380a42d73aff422da1be1e726e3317581b6b4962",
+    "archive_sha256": "1c9e2b6fc68bdc185eb6f4b487a2ccd86413c44783eb39ca36b9019e44005d4e",
+    "archive_bytes": 1478343,
+    "fonts": [
+      {
+        "family": "OpenMono",
+        "style": "Regular",
+        "postscript": "OpenMono-Regular",
+        "weight": 400,
+        "italic": false,
+        "kerning": false,
+        "bytes": 1252804,
+        "sha256": "bbda8a0991d8b6383c5c47dd4b77dbe7520bc8ccb4cf053958222bca2421be5b",
+        "filename": "OpenMono-Regular.ttf",
+        "source": "OpenMono-1.002/ttf/OpenMono-Regular.ttf"
+      },
+      {
+        "family": "OpenMono",
+        "style": "Italic",
+        "postscript": "OpenMono-Italic",
+        "weight": 400,
+        "italic": true,
+        "kerning": false,
+        "bytes": 1288124,
+        "sha256": "d2f9daa213fea89c92ec07ed2f10f0e8068b513d13cf81e4bb491ff4e82aa0ed",
+        "filename": "OpenMono-Italic.ttf",
+        "source": "OpenMono-1.002/ttf/OpenMono-Italic.ttf"
+      },
+      {
+        "family": "OpenMono",
+        "style": "Bold",
+        "postscript": "OpenMono-Bold",
+        "weight": 700,
+        "italic": false,
+        "kerning": false,
+        "bytes": 1236640,
+        "sha256": "a7ac8e6efbd3b408a406336d73afa5a260c741aa21fa08662f2b0831a59e591c",
+        "filename": "OpenMono-Bold.ttf",
+        "source": "OpenMono-1.002/ttf/OpenMono-Bold.ttf"
+      },
+      {
+        "family": "OpenMono",
+        "style": "Bold Italic",
+        "postscript": "OpenMono-BoldItalic",
+        "weight": 700,
+        "italic": true,
+        "kerning": false,
+        "bytes": 1268800,
+        "sha256": "ddebd74b9c99a20850e70946af351c3b1d9da88f5a09da1773b0a6a33483ed37",
+        "filename": "OpenMono-BoldItalic.ttf",
+        "source": "OpenMono-1.002/ttf/OpenMono-BoldItalic.ttf"
+      }
+    ]
+  }
+}
