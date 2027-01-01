@@ -1,0 +1,214 @@
+  bash arg: -p
+  bash arg: org.qtproject.example.scribus_app
+  bash arg: -s
+  bash arg: 18
+  bash arg: --throttle
+  bash arg: 700
+  bash arg: --pct-touch
+  bash arg: 75
+  bash arg: --pct-motion
+  bash arg: 25
+  bash arg: --pct-trackball
+  bash arg: 0
+  bash arg: --pct-nav
+  bash arg: 0
+  bash arg: --pct-majornav
+  bash arg: 0
+  bash arg: --pct-syskeys
+  bash arg: 0
+  bash arg: --pct-appswitch
+  bash arg: 0
+  bash arg: --pct-anyevent
+  bash arg: 0
+  bash arg: --pct-flip
+  bash arg: 0
+  bash arg: --pct-pinchzoom
+  bash arg: 0
+  bash arg: --pct-rotation
+  bash arg: 0
+  bash arg: -v
+  bash arg: -v
+  bash arg: 300
+args: [-p, org.qtproject.example.scribus_app, -s, 18, --throttle, 700, --pct-touch, 75, --pct-motion, 25, --pct-trackball, 0, --pct-nav, 0, --pct-majornav, 0, --pct-syskeys, 0, --pct-appswitch, 0, --pct-anyevent, 0, --pct-flip, 0, --pct-pinchzoom, 0, --pct-rotation, 0, -v, -v, 300]
+ arg: "-p"
+ arg: "org.qtproject.example.scribus_app"
+ arg: "-s"
+ arg: "18"
+ arg: "--throttle"
+ arg: "700"
+ arg: "--pct-touch"
+ arg: "75"
+ arg: "--pct-motion"
+ arg: "25"
+ arg: "--pct-trackball"
+ arg: "0"
+ arg: "--pct-nav"
+ arg: "0"
+ arg: "--pct-majornav"
+ arg: "0"
+ arg: "--pct-syskeys"
+ arg: "0"
+ arg: "--pct-appswitch"
+ arg: "0"
+ arg: "--pct-anyevent"
+ arg: "0"
+ arg: "--pct-flip"
+ arg: "0"
+ arg: "--pct-pinchzoom"
+ arg: "0"
+ arg: "--pct-rotation"
+ arg: "0"
+ arg: "-v"
+ arg: "-v"
+ arg: "300"
+data="org.qtproject.example.scribus_app"
+data="18"
+arg="--throttle" mCurArgData="null" mNextArg=5 argwas="--throttle" nextarg="700"
+data="700"
+arg="--pct-touch" mCurArgData="null" mNextArg=7 argwas="--pct-touch" nextarg="75"
+data="75"
+arg="--pct-motion" mCurArgData="null" mNextArg=9 argwas="--pct-motion" nextarg="25"
+data="25"
+arg="--pct-trackball" mCurArgData="null" mNextArg=11 argwas="--pct-trackball" nextarg="0"
+data="0"
+arg="--pct-nav" mCurArgData="null" mNextArg=13 argwas="--pct-nav" nextarg="0"
+data="0"
+arg="--pct-majornav" mCurArgData="null" mNextArg=15 argwas="--pct-majornav" nextarg="0"
+data="0"
+arg="--pct-syskeys" mCurArgData="null" mNextArg=17 argwas="--pct-syskeys" nextarg="0"
+data="0"
+arg="--pct-appswitch" mCurArgData="null" mNextArg=19 argwas="--pct-appswitch" nextarg="0"
+data="0"
+arg="--pct-anyevent" mCurArgData="null" mNextArg=21 argwas="--pct-anyevent" nextarg="0"
+data="0"
+arg="--pct-flip" mCurArgData="null" mNextArg=23 argwas="--pct-flip" nextarg="0"
+data="0"
+arg="--pct-pinchzoom" mCurArgData="null" mNextArg=25 argwas="--pct-pinchzoom" nextarg="0"
+data="0"
+arg="--pct-rotation" mCurArgData="null" mNextArg=27 argwas="--pct-rotation" nextarg="0"
+data="0"
+:Monkey: seed=18 count=300
+:AllowPackage: org.qtproject.example.scribus_app
+:IncludeCategory: android.intent.category.LAUNCHER
+:IncludeCategory: android.intent.category.MONKEY
+// Selecting main activities from category android.intent.category.LAUNCHER
+//   + Using main activity org.qtproject.qt.android.bindings.QtActivity (from package org.qtproject.example.scribus_app)
+// Selecting main activities from category android.intent.category.MONKEY
+// Seeded: 18
+// Event percentages:
+//   0: 75.0%
+//   1: 25.0%
+//   2: -0.0%
+//   3: -0.0%
+//   4: -0.0%
+//   5: -0.0%
+//   6: -0.0%
+//   7: -0.0%
+//   8: -0.0%
+//   9: -0.0%
+//   10: -0.0%
+//   11: -0.0%
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=org.qtproject.example.scribus_app/org.qtproject.qt.android.bindings.QtActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=org.qtproject.example.scribus_app/org.qtproject.qt.android.bindings.QtActivity } in package org.qtproject.example.scribus_app
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+    //[calendar_time:2027-01-01 01:52:24.016  system_uptime:451783]
+    // Sending event #100
+Sleeping for 700 milliseconds
+    //[calendar_time:2027-01-01 01:52:24.722  system_uptime:452484]
+    // Sending event #100
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+    //[calendar_time:2027-01-01 01:52:42.965  system_uptime:470726]
+    // Sending event #200
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+    // Rejecting start of Intent { cmp=com.google.android.apps.nexuslauncher/com.android.launcher3.proxy.ProxyActivityStarter } in package com.google.android.apps.nexuslauncher
+Sleeping for 700 milliseconds
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=content://com.android.calendar/... cmp=com.google.android.calendar/com.android.calendar.AllInOneActivity } in package com.google.android.calendar
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+Sleeping for 700 milliseconds
+    // Rejecting start of Intent { act=android.intent.action.VIEW dat=content://com.android.calendar/... cmp=com.google.android.calendar/com.android.calendar.AllInOneActivity } in package com.google.android.calendar
+Events injected: 300
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=0 trackballs=0 flips=0 rotations=0
+## Network stats: elapsed time=61835ms (0ms mobile, 0ms wifi, 61835ms not connected)
+// Monkey finished

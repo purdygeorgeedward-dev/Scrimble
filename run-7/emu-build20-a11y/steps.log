@@ -1,0 +1,66 @@
+Performing Streamed Install
+Success
+01:46:07 starting Scrimble
+  bash arg: -p
+  bash arg: org.qtproject.example.scribus_app
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+args: [-p, org.qtproject.example.scribus_app, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "org.qtproject.example.scribus_app"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="org.qtproject.example.scribus_app"
+data="android.intent.category.LAUNCHER"
+Events injected: 1
+## Network stats: elapsed time=352ms (0ms mobile, 0ms wifi, 352ms not connected)
+01:49:29 waited 200 s, pid: 3126
+01:49:29 screenshot start
+UI hierchary dumped to: /sdcard/ui.xml
+UI hierchary dumped to: /sdcard/ui.xml
+01:49:33 tap 540 1170 (page-or-scalebox-ok)
+01:49:40 screenshot after-page-or-scalebox-ok
+01:50:00 waited 20 s, pid: 3126
+UI hierchary dumped to: /sdcard/ui.xml
+01:50:02 tap 540 1170 (page)
+01:50:08 screenshot after-page
+UI hierchary dumped to: /sdcard/ui.xml
+01:50:11 swipe 400 1300 700 1000 (pan)
+01:50:17 screenshot after-pan
+01:50:17 double tap 540 1200 (double-tap-page)
+01:50:23 screenshot after-double-tap-page
+UI hierchary dumped to: /sdcard/ui.xml
+01:50:26 tap 45 600 (left-rail-1)
+01:50:32 screenshot after-left-rail-1
+UI hierchary dumped to: /sdcard/ui.xml
+01:50:34 tap 45 850 (left-rail-2)
+01:50:40 screenshot after-left-rail-2
+UI hierchary dumped to: /sdcard/ui.xml
+01:50:42 tap 70 140 (top-left-menu)
+01:50:49 screenshot after-top-left-menu
+01:50:49 back (close-menu)
+UI hierchary dumped to: /sdcard/ui.xml
+01:50:55 tap 540 330 (control-bar)
+01:51:02 screenshot after-control-bar
+01:51:02 back (close-control)
+UI hierchary dumped to: /sdcard/ui.xml
+01:51:08 tap 1050 700 (right-rail-1)
+01:51:14 screenshot after-right-rail-1
+UI hierchary dumped to: /sdcard/ui.xml
+01:51:17 tap 1050 1000 (right-rail-2)
+01:51:23 screenshot after-right-rail-2
+UI hierchary dumped to: /sdcard/ui.xml
+01:51:25 tap 540 1170 (page-again)
+01:51:31 screenshot after-page-again
+UI hierchary dumped to: /sdcard/ui.xml
+01:51:34 swipe 540 1600 540 900 (drag-up)
+01:51:40 screenshot after-drag-up
+01:51:40 monkey 300 events, seed 20261231 (random-1)
+01:52:50 screenshot after-random-1
+01:52:50 monkey 300 events, seed 18 (random-2)
+01:53:57 screenshot after-random-2
+01:53:57 screenshot end
+UI hierchary dumped to: /sdcard/ui.xml
+01:54:03 done, deaths: 0

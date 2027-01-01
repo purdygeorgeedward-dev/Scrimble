@@ -1,0 +1,462 @@
+01:46:12.203 Scrimble log, 2027-01-01T01:46:12, version 0.0.1-restart.7
+01:46:26.418 STEP data files: copy from the APK starts (first start after an install)
+01:46:26.423 STEP data files: ready
+01:46:27.735 STEP fontconfig: FcInit done
+01:46:27.735 STEP app.init starts
+01:46:27.977 STEP scale box: about to show
+01:49:33.468 touch begin at 245,336 on QWidgetWindow ScrimbleScaleDialogWindow
+01:49:33.476 press at 245,337 on QWidgetWindow ScrimbleScaleDialogWindow
+01:49:33.478 touch end at 245,336 on QWidgetWindow ScrimbleScaleDialogWindow
+01:49:33.478 release at 245,337 on QWidgetWindow ScrimbleScaleDialogWindow
+01:50:01.948 touch begin at 245,336 on QWidgetWindow ScrimbleScaleDialogWindow
+01:50:01.949 press at 245,337 on QWidgetWindow ScrimbleScaleDialogWindow
+01:50:01.951 touch end at 245,336 on QWidgetWindow ScrimbleScaleDialogWindow
+01:50:01.951 release at 245,337 on QWidgetWindow ScrimbleScaleDialogWindow
+01:50:10.392 touch begin at 178,398 on QWidgetWindow ScrimbleScaleDialogWindow
+01:50:10.395 press at 179,398 on QWidgetWindow ScrimbleScaleDialogWindow
+01:50:10.904 touch end at 320,256 on QWidgetWindow ScrimbleScaleDialogWindow
+01:50:10.904 release at 321,256 on QWidgetWindow ScrimbleScaleDialogWindow
+01:50:17.231 touch begin at 245,350 on QWidgetWindow ScrimbleScaleDialogWindow
+01:50:17.235 press at 245,351 on QWidgetWindow ScrimbleScaleDialogWindow
+01:50:17.236 touch end at 245,350 on QWidgetWindow ScrimbleScaleDialogWindow
+01:50:17.236 release at 245,351 on QWidgetWindow ScrimbleScaleDialogWindow
+01:50:17.248 touch begin at 245,350 on QWidgetWindow ScrimbleScaleDialogWindow
+01:50:17.250 press at 245,351 on QWidgetWindow ScrimbleScaleDialogWindow
+01:50:17.251 touch end at 245,350 on QWidgetWindow ScrimbleScaleDialogWindow
+01:50:17.251 release at 245,351 on QWidgetWindow ScrimbleScaleDialogWindow
+01:50:25.725 touch begin at 10,66 on QWidgetWindow ScrimbleScaleDialogWindow
+01:50:25.728 press at 10,66 on QWidgetWindow ScrimbleScaleDialogWindow
+01:50:25.729 touch end at 10,66 on QWidgetWindow ScrimbleScaleDialogWindow
+01:50:25.729 release at 10,66 on QWidgetWindow ScrimbleScaleDialogWindow
+01:50:34.170 touch begin at 10,184 on QWidgetWindow ScrimbleScaleDialogWindow
+01:50:34.171 press at 10,185 on QWidgetWindow ScrimbleScaleDialogWindow
+01:50:34.172 touch end at 10,184 on QWidgetWindow ScrimbleScaleDialogWindow
+01:50:34.172 release at 10,185 on QWidgetWindow ScrimbleScaleDialogWindow
+01:50:49.433 STEP scale box: closed
+01:50:51.433 STEP status: Searching for Fonts
+01:50:51.433 STEP status: Searching for Fonts
+01:50:51.440 STEP status: Creating Font Cache
+01:50:55.397 STEP status: Writing updated Font Cache
+01:50:55.407 STEP status: Font System Initialized
+01:50:55.535 STEP status: Initializing Keyboard Shortcuts
+01:50:55.536 STEP status: Reading Preferences
+01:50:55.537 STEP core services start
+01:50:55.688 STEP status: Initializing Plugins
+01:50:55.690 STEP status: Plugin: loading xpsexplugin
+01:50:55.692 STEP status: Plugin: loading wmfimplugin
+01:50:55.700 STEP status: Plugin: loading uniconvertorplugin
+01:50:55.702 STEP status: Plugin: loading svgimplugin
+01:50:55.703 STEP status: Plugin: loading svgexplugin
+01:50:55.704 STEP status: Plugin: loading subdivide
+01:50:55.705 STEP status: Plugin: loading smoothpath
+01:50:55.707 STEP status: Plugin: loading shapeplugin
+01:50:55.796 STEP status: Plugin: Custom Shapes loaded
+01:50:55.797 STEP status: Plugin: loading scribusshortwords
+01:50:55.798 STEP status: Plugin: loading scribusexportpixmap
+01:50:55.799 STEP status: Plugin: loading scribus171format
+01:50:55.803 STEP status: Plugin: loading scribus170format
+01:50:55.804 STEP status: Plugin: loading scribus150format
+01:50:55.805 STEP status: Plugin: loading scribus13format
+01:50:55.807 STEP status: Plugin: loading scribus134format
+01:50:55.811 STEP status: Plugin: loading scribus12format
+01:50:55.812 STEP status: Plugin: loading saveastemplateplugin
+01:50:55.814 STEP status: Plugin: loading picturebrowser
+01:50:55.815 STEP status: Plugin: loading pathstroker
+01:50:55.816 STEP status: Plugin: loading pathfinder
+01:50:55.817 STEP status: Plugin: loading pathcut
+01:50:55.819 STEP status: Plugin: loading pathconnect
+01:50:55.820 STEP status: Plugin: loading oodrawimp
+01:50:55.822 STEP status: Plugin: loading lenseffects
+01:50:55.823 STEP status: Plugin: loading importxps
+01:50:55.825 STEP status: Plugin: loading importxfig
+01:50:55.826 STEP status: Plugin: loading importxar
+01:50:55.828 STEP status: Plugin: loading importwpg
+01:50:55.830 STEP status: Plugin: loading importviva
+01:50:55.831 STEP status: Plugin: loading importsvm
+01:50:55.833 STEP status: Plugin: loading importsml
+01:50:55.834 STEP status: Plugin: loading importshape
+01:50:55.836 STEP status: Plugin: loading importpdf
+01:50:55.838 STEP status: Plugin: loading importpct
+01:50:55.840 STEP status: Plugin: loading importpages
+01:50:55.841 STEP status: Plugin: loading importodg
+01:50:55.843 STEP status: Plugin: loading importidml
+01:50:55.844 STEP status: Plugin: loading importemf
+01:50:55.846 STEP status: Plugin: loading importdrw
+01:50:55.848 STEP status: Plugin: loading importcvg
+01:50:55.849 STEP status: Plugin: loading importcgm
+01:50:55.851 STEP status: Plugin: loading importai
+01:50:55.853 STEP status: Plugin: loading hunspellplugin
+01:50:55.855 STEP status: Plugin: loading fontpreview
+01:50:55.856 STEP status: Plugin: loading flattenpath
+01:50:55.857 STEP status: Plugin: loading colorwheel
+01:50:55.859 STEP status: Plugin: loading barcodegenerator
+01:50:55.860 STEP status: Reading Color Profiles
+01:50:56.270 STEP status: Initializing Image Cache
+01:50:56.272 STEP main window: building
+01:50:57.022 touch begin at 256,156 on QWidgetWindow ScSplashScreenClassWindow
+01:50:57.050 press at 256,156 on QWidgetWindow ScSplashScreenClassWindow
+01:50:57.053 touch end at 256,156 on QWidgetWindow ScSplashScreenClassWindow
+01:50:57.053 release at 256,156 on QWidgetWindow ScSplashScreenClassWindow
+01:50:57.480 STEP status: Plugin: Barcode Generator initialized ok 
+01:50:57.480 STEP status: Plugin: Color Wheel initialized ok 
+01:50:57.480 STEP status: Plugin: FlattenPath initialized ok 
+01:50:57.481 STEP status: Plugin: Font Preview initialized ok 
+01:50:57.482 STEP status: Plugin: Hunspell Plugin initialized ok 
+01:50:57.483 STEP status: Plugin: Lens Effects initialized ok 
+01:50:57.483 STEP status: Plugin: PathConnect initialized ok 
+01:50:57.486 STEP status: Plugin: PathCutter initialized ok 
+01:50:57.486 STEP status: Plugin: PathFinder initialized ok 
+01:50:57.486 STEP status: Plugin: PathStroker initialized ok 
+01:50:57.486 STEP status: Plugin: Picture Browser initialized ok 
+01:50:57.488 STEP status: Plugin: Save As Template initialized ok 
+01:50:57.489 STEP status: Plugin: Export As Image initialized ok 
+01:50:57.489 STEP status: Plugin: Short Words initialized ok 
+01:50:57.506 STEP status: Plugin: SmoothPath initialized ok 
+01:50:57.506 STEP status: Plugin: Subdivide initialized ok 
+01:50:57.506 STEP status: Plugin: SVG Export initialized ok 
+01:50:57.506 STEP status: Plugin: XPS Export initialized ok 
+01:50:57.514 STEP status: Applying User Shortcuts
+01:50:57.521 STEP status: Initializing Workspaces
+01:50:59.351 STEP status: Initializing Story Editor
+01:50:59.474 STEP status: Initializing Languages
+01:50:59.474 STEP status: Reading Scrapbook
+01:50:59.495 STEP status: Initializing Page Presets
+01:50:59.871 STEP main window: built, closing splash
+01:51:01.021 STEP main window: shown
+01:51:01.022 STEP main window: set up
+01:51:01.577 STEP start-up finished
+01:51:01.578 STEP app.init done, event loop starts
+01:51:08.064 touch begin at 497,331 on QWidgetWindow MainWindowWindow
+01:51:08.068 press at 498,332 on QWidgetWindow MainWindowWindow
+01:51:08.115 touch end at 497,331 on QWidgetWindow MainWindowWindow
+01:51:08.115 release at 498,332 on QWidgetWindow MainWindowWindow
+01:51:16.698 touch begin at 497,474 on QWidgetWindow MainWindowWindow
+01:51:16.701 press at 498,474 on QWidgetWindow MainWindowWindow
+01:51:16.707 touch end at 497,474 on QWidgetWindow MainWindowWindow
+01:51:16.708 release at 498,474 on QWidgetWindow MainWindowWindow
+01:51:25.257 touch begin at 256,554 on QWidgetWindow MainWindowWindow
+01:51:25.259 press at 256,555 on QWidgetWindow MainWindowWindow
+01:51:25.259 touch end at 256,554 on QWidgetWindow MainWindowWindow
+01:51:25.259 release at 256,555 on QWidgetWindow MainWindowWindow
+01:51:33.792 touch begin at 256,758 on QWidgetWindow MainWindowWindow
+01:51:33.793 press at 256,759 on QWidgetWindow MainWindowWindow
+01:51:34.303 touch end at 256,426 on QWidgetWindow MainWindowWindow
+01:51:34.304 release at 256,427 on QWidgetWindow MainWindowWindow
+01:51:41.485 touch begin at 469,511 on QWidgetWindow MainWindowWindow
+01:51:41.487 press at 470,512 on QWidgetWindow MainWindowWindow
+01:51:41.497 touch end at 469,511 on QWidgetWindow MainWindowWindow
+01:51:41.498 release at 470,512 on QWidgetWindow MainWindowWindow
+01:51:42.188 touch begin at 410,846 on QWidgetWindow MainWindowWindow
+01:51:42.190 press at 410,847 on QWidgetWindow MainWindowWindow
+01:51:42.190 touch end at 411,842 on QWidgetWindow MainWindowWindow
+01:51:42.190 release at 411,842 on QWidgetWindow MainWindowWindow
+01:51:42.890 touch begin at 442,505 on QWidgetWindow MainWindowWindow
+01:51:42.891 press at 442,506 on QWidgetWindow MainWindowWindow
+01:51:42.891 touch end at 442,505 on QWidgetWindow MainWindowWindow
+01:51:42.891 release at 442,506 on QWidgetWindow MainWindowWindow
+01:51:43.592 touch begin at 383,494 on QWidgetWindow MainWindowWindow
+01:51:43.592 press at 383,494 on QWidgetWindow MainWindowWindow
+01:51:43.592 touch end at 383,494 on QWidgetWindow MainWindowWindow
+01:51:43.592 release at 383,494 on QWidgetWindow MainWindowWindow
+01:51:44.292 touch begin at 311,208 on QWidgetWindow MainWindowWindow
+01:51:44.292 press at 312,208 on QWidgetWindow MainWindowWindow
+01:51:44.293 touch end at 311,208 on QWidgetWindow MainWindowWindow
+01:51:44.293 release at 312,208 on QWidgetWindow MainWindowWindow
+01:51:44.993 touch begin at 7,868 on QWidgetWindow MainWindowWindow
+01:51:44.996 press at 8,869 on QWidgetWindow MainWindowWindow
+01:51:44.997 touch end at 7,868 on QWidgetWindow MainWindowWindow
+01:51:44.997 release at 8,869 on QWidgetWindow MainWindowWindow
+01:51:45.695 touch begin at 407,849 on QWidgetWindow MainWindowWindow
+01:51:45.697 press at 408,849 on QWidgetWindow MainWindowWindow
+01:51:45.702 touch end at 377,877 on QWidgetWindow MainWindowWindow
+01:51:45.702 release at 377,877 on QWidgetWindow MainWindowWindow
+01:51:46.396 touch begin at 351,626 on QWidgetWindow MainWindowWindow
+01:51:46.397 press at 351,627 on QWidgetWindow MainWindowWindow
+01:51:46.397 touch end at 351,626 on QWidgetWindow MainWindowWindow
+01:51:46.397 release at 351,627 on QWidgetWindow MainWindowWindow
+01:51:47.097 touch begin at 277,903 on QWidgetWindow MainWindowWindow
+01:51:47.097 press at 277,903 on QWidgetWindow MainWindowWindow
+01:51:47.097 touch end at 277,903 on QWidgetWindow MainWindowWindow
+01:51:47.097 release at 277,903 on QWidgetWindow MainWindowWindow
+01:51:47.798 touch begin at 404,906 on QWidgetWindow MainWindowWindow
+01:51:47.799 press at 404,906 on QWidgetWindow MainWindowWindow
+01:51:47.799 touch end at 404,906 on QWidgetWindow MainWindowWindow
+01:51:47.799 release at 404,906 on QWidgetWindow MainWindowWindow
+01:51:48.499 touch begin at 406,353 on QWidgetWindow MainWindowWindow
+01:51:48.500 press at 406,353 on QWidgetWindow MainWindowWindow
+01:51:48.500 touch end at 406,353 on QWidgetWindow MainWindowWindow
+01:51:48.500 release at 406,353 on QWidgetWindow MainWindowWindow
+01:51:49.200 touch begin at 175,330 on QWidgetWindow MainWindowWindow
+01:51:49.212 touch end at 175,330 on QWidgetWindow MainWindowWindow
+01:51:49.901 touch begin at 360,424 on QWidgetWindow MainWindowWindow
+01:51:49.902 press at 360,425 on QWidgetWindow MainWindowWindow
+01:51:49.907 touch end at 360,424 on QWidgetWindow MainWindowWindow
+01:51:49.907 release at 360,425 on QWidgetWindow MainWindowWindow
+01:51:50.603 touch begin at 383,708 on QWidgetWindow MainWindowWindow
+01:51:50.604 press at 383,708 on QWidgetWindow MainWindowWindow
+01:51:50.604 touch end at 384,677 on QWidgetWindow MainWindowWindow
+01:51:50.604 release at 384,677 on QWidgetWindow MainWindowWindow
+01:51:51.304 touch begin at 11,767 on QWidgetWindow MainWindowWindow
+01:51:51.306 press at 11,767 on QWidgetWindow MainWindowWindow
+01:51:51.307 touch end at 11,767 on QWidgetWindow MainWindowWindow
+01:51:51.307 release at 11,767 on QWidgetWindow MainWindowWindow
+01:51:52.007 touch begin at 64,442 on QWidgetWindow MainWindowWindow
+01:51:52.008 press at 64,442 on QWidgetWindow MainWindowWindow
+01:51:52.078 touch end at 64,442 on QWidgetWindow MainWindowWindow
+01:51:52.078 release at 64,442 on QWidgetWindow MainWindowWindow
+01:51:52.708 touch begin at 334,888 on QWidgetWindow MainWindowWindow
+01:51:52.709 press at 334,888 on QWidgetWindow MainWindowWindow
+01:51:52.713 touch end at 334,888 on QWidgetWindow MainWindowWindow
+01:51:52.713 release at 334,888 on QWidgetWindow MainWindowWindow
+01:51:53.410 touch begin at 230,569 on QWidgetWindow MainWindowWindow
+01:51:53.503 touch end at 251,575 on QWidgetWindow MainWindowWindow
+01:51:55.513 touch begin at 373,923 on QWidgetWindow MainWindowWindow
+01:51:55.514 press at 374,923 on QWidgetWindow MainWindowWindow
+01:51:55.518 touch end at 373,923 on QWidgetWindow MainWindowWindow
+01:51:55.518 release at 374,923 on QWidgetWindow MainWindowWindow
+01:51:56.915 touch begin at 216,466 on QWidgetWindow MainWindowWindow
+01:51:56.916 touch end at 216,466 on QWidgetWindow MainWindowWindow
+01:51:57.616 touch begin at 0,203 on QWidgetWindow MainWindowWindow
+01:51:57.616 press at 1,203 on QWidgetWindow MainWindowWindow
+01:51:57.619 touch end at 0,203 on QWidgetWindow MainWindowWindow
+01:51:57.620 release at 1,203 on QWidgetWindow MainWindowWindow
+01:51:58.318 touch begin at 178,913 on QWidgetWindow MainWindowWindow
+01:51:58.319 touch end at 178,913 on QWidgetWindow MainWindowWindow
+01:51:59.019 touch begin at 75,106 on QWidgetWindow MainWindowWindow
+01:51:59.020 press at 76,106 on QWidgetWindow MainWindowWindow
+01:51:59.049 touch end at 75,106 on QWidgetWindow MainWindowWindow
+01:51:59.049 release at 76,106 on QWidgetWindow MainWindowWindow
+01:51:59.721 touch begin at 213,417 on QWidgetWindow MainWindowWindow
+01:51:59.722 touch end at 226,462 on QWidgetWindow MainWindowWindow
+01:52:00.421 touch begin at 129,785 on QWidgetWindow MainWindowWindow
+01:52:00.422 touch end at 129,785 on QWidgetWindow MainWindowWindow
+01:52:01.122 touch begin at 165,434 on QWidgetWindow MainWindowWindow
+01:52:01.123 touch end at 165,434 on QWidgetWindow MainWindowWindow
+01:52:02.526 touch begin at 272,647 on QWidgetWindow MainWindowWindow
+01:52:02.599 touch end at 258,660 on QWidgetWindow MainWindowWindow
+01:52:03.231 touch begin at 118,797 on QWidgetWindow MainWindowWindow
+01:52:03.232 touch end at 121,785 on QWidgetWindow MainWindowWindow
+01:52:03.932 touch begin at 155,991 on QWidgetWindow MainWindowWindow
+01:52:03.932 touch end at 155,991 on QWidgetWindow MainWindowWindow
+01:52:04.633 touch begin at 443,1106 on QWidgetWindow MainWindowWindow
+01:52:04.633 press at 444,1106 on QWidgetWindow MainWindowWindow
+01:52:04.634 touch end at 443,1106 on QWidgetWindow MainWindowWindow
+01:52:04.634 release at 444,1106 on QWidgetWindow MainWindowWindow
+01:52:05.334 touch begin at 160,570 on QWidgetWindow MainWindowWindow
+01:52:05.335 touch end at 160,570 on QWidgetWindow MainWindowWindow
+01:52:06.036 touch begin at 415,369 on QWidgetWindow MainWindowWindow
+01:52:06.036 touch end at 415,369 on QWidgetWindow MainWindowWindow
+01:52:06.737 touch begin at 361,275 on QWidgetWindow MainWindowWindow
+01:52:06.738 touch end at 368,263 on QWidgetWindow MainWindowWindow
+01:52:07.438 touch begin at 138,901 on QWidgetWindow MainWindowWindow
+01:52:07.439 touch end at 138,901 on QWidgetWindow MainWindowWindow
+01:52:08.139 touch begin at 458,921 on QWidgetWindow MainWindowWindow
+01:52:08.139 touch end at 458,921 on QWidgetWindow MainWindowWindow
+01:52:08.840 touch begin at 445,676 on QWidgetWindow MainWindowWindow
+01:52:08.841 touch end at 445,676 on QWidgetWindow MainWindowWindow
+01:52:09.542 touch begin at 275,579 on QWidgetWindow MainWindowWindow
+01:52:09.544 touch end at 281,587 on QWidgetWindow MainWindowWindow
+01:52:10.244 touch begin at 67,276 on QWidgetWindow MainWindowWindow
+01:52:10.245 press at 67,277 on QWidgetWindow MainWindowWindow
+01:52:10.340 touch end at 67,276 on QWidgetWindow MainWindowWindow
+01:52:10.340 release at 67,277 on QWidgetWindow MainWindowWindow
+01:52:10.945 touch begin at 134,694 on QWidgetWindow MainWindowWindow
+01:52:10.950 touch end at 171,685 on QWidgetWindow MainWindowWindow
+01:52:11.648 touch begin at 458,319 on QWidgetWindow MainWindowWindow
+01:52:11.649 touch end at 446,337 on QWidgetWindow MainWindowWindow
+01:52:12.349 touch begin at 385,218 on QWidgetWindow MainWindowWindow
+01:52:12.349 touch end at 385,218 on QWidgetWindow MainWindowWindow
+01:52:13.050 touch begin at 260,91 on QWidgetWindow MainWindowWindow
+01:52:13.051 press at 260,91 on QWidgetWindow MainWindowWindow
+01:52:13.052 touch end at 274,94 on QWidgetWindow MainWindowWindow
+01:52:13.052 release at 275,95 on QWidgetWindow MainWindowWindow
+01:52:13.752 touch begin at 430,163 on QWidgetWindow MainWindowWindow
+01:52:13.753 press at 431,163 on QWidgetWindow MainWindowWindow
+01:52:13.835 touch end at 430,163 on QWidgetWindow MainWindowWindow
+01:52:13.836 release at 431,163 on QWidgetWindow MainWindowWindow
+01:52:14.453 touch begin at 117,976 on QWidgetWindow MainWindowWindow
+01:52:14.454 touch end at 117,976 on QWidgetWindow MainWindowWindow
+01:52:15.154 touch begin at 400,399 on QWidgetWindow MainWindowWindow
+01:52:15.155 touch end at 400,399 on QWidgetWindow MainWindowWindow
+01:52:15.855 touch begin at 289,837 on QWidgetWindow MainWindowWindow
+01:52:15.855 touch end at 289,837 on QWidgetWindow MainWindowWindow
+01:52:16.557 touch begin at 177,82 on QWidgetWindow MainWindowWindow
+01:52:16.558 press at 178,83 on QWidgetWindow MainWindowWindow
+01:52:16.578 touch end at 6,-7 on QWidgetWindow QMenuClassWindow
+01:52:16.579 touch end at 177,82 on QWidgetWindow MainWindowWindow
+01:52:16.579 release at 6,-7 on QWidgetWindow QMenuClassWindow
+01:52:17.288 touch begin at 127,964 on QWidgetWindow QMenuClassWindow
+01:52:17.289 touch begin at 299,1053 on QWidgetWindow MainWindowWindow
+01:52:17.290 press at 127,964 on QWidgetWindow QMenuClassWindow
+01:52:17.294 touch end at 299,1053 on QWidgetWindow MainWindowWindow
+01:52:17.294 release at 299,1054 on QWidgetWindow MainWindowWindow
+01:52:17.966 touch begin at 388,768 on QWidgetWindow MainWindowWindow
+01:52:17.967 touch end at 404,784 on QWidgetWindow MainWindowWindow
+01:52:18.668 touch begin at 347,301 on QWidgetWindow MainWindowWindow
+01:52:18.668 touch end at 347,301 on QWidgetWindow MainWindowWindow
+01:52:19.370 touch begin at 393,526 on QWidgetWindow MainWindowWindow
+01:52:19.371 touch end at 390,536 on QWidgetWindow MainWindowWindow
+01:52:20.069 touch begin at 379,140 on QWidgetWindow MainWindowWindow
+01:52:20.070 press at 380,141 on QWidgetWindow MainWindowWindow
+01:52:20.070 touch end at 379,140 on QWidgetWindow MainWindowWindow
+01:52:20.070 release at 380,141 on QWidgetWindow MainWindowWindow
+01:52:20.772 touch begin at 23,894 on QWidgetWindow MainWindowWindow
+01:52:20.773 press at 24,894 on QWidgetWindow MainWindowWindow
+01:52:20.774 touch end at 30,913 on QWidgetWindow MainWindowWindow
+01:52:20.775 release at 31,914 on QWidgetWindow MainWindowWindow
+01:52:21.473 touch begin at 247,1023 on QWidgetWindow MainWindowWindow
+01:52:21.474 touch end at 247,1023 on QWidgetWindow MainWindowWindow
+01:52:22.175 touch begin at 109,1008 on QWidgetWindow MainWindowWindow
+01:52:22.176 press at 110,1009 on QWidgetWindow MainWindowWindow
+01:52:22.279 touch end at 109,1008 on QWidgetWindow MainWindowWindow
+01:52:22.280 release at 110,1009 on QWidgetWindow MainWindowWindow
+01:52:22.876 touch begin at 399,944 on QWidgetWindow MainWindowWindow
+01:52:22.877 touch end at 399,944 on QWidgetWindow MainWindowWindow
+01:52:23.577 touch begin at 169,249 on QWidgetWindow MainWindowWindow
+01:52:23.577 touch end at 169,249 on QWidgetWindow MainWindowWindow
+01:52:24.279 touch begin at 163,940 on QWidgetWindow MainWindowWindow
+01:52:24.279 touch end at 163,940 on QWidgetWindow MainWindowWindow
+01:52:25.682 touch begin at 273,604 on QWidgetWindow MainWindowWindow
+01:52:25.684 touch end at 273,615 on QWidgetWindow MainWindowWindow
+01:52:26.384 touch begin at 235,557 on QWidgetWindow MainWindowWindow
+01:52:26.384 touch end at 235,557 on QWidgetWindow MainWindowWindow
+01:52:27.086 touch begin at 484,924 on QWidgetWindow MainWindowWindow
+01:52:27.087 press at 485,924 on QWidgetWindow MainWindowWindow
+01:52:27.087 touch end at 484,924 on QWidgetWindow MainWindowWindow
+01:52:27.087 release at 485,924 on QWidgetWindow MainWindowWindow
+01:52:27.786 touch begin at 485,1039 on QWidgetWindow MainWindowWindow
+01:52:27.787 press at 485,1040 on QWidgetWindow MainWindowWindow
+01:52:27.787 touch end at 485,1039 on QWidgetWindow MainWindowWindow
+01:52:27.787 release at 485,1040 on QWidgetWindow MainWindowWindow
+01:52:28.488 touch begin at 153,1009 on QWidgetWindow MainWindowWindow
+01:52:28.489 touch end at 153,1009 on QWidgetWindow MainWindowWindow
+01:52:29.190 touch begin at 384,448 on QWidgetWindow MainWindowWindow
+01:52:29.190 touch end at 384,448 on QWidgetWindow MainWindowWindow
+01:52:29.892 touch begin at 169,344 on QWidgetWindow MainWindowWindow
+01:52:29.892 touch end at 169,344 on QWidgetWindow MainWindowWindow
+01:52:30.592 touch begin at 179,322 on QWidgetWindow MainWindowWindow
+01:52:30.593 touch end at 179,322 on QWidgetWindow MainWindowWindow
+01:52:38.354 touch begin at 38,237 on QWidgetWindow MainWindowWindow
+01:52:38.355 press at 38,238 on QWidgetWindow MainWindowWindow
+01:52:38.364 touch end at 38,237 on QWidgetWindow MainWindowWindow
+01:52:38.364 release at 38,238 on QWidgetWindow MainWindowWindow
+01:52:39.051 touch begin at 105,594 on QWidgetWindow MainWindowWindow
+01:52:39.053 press at 105,595 on QWidgetWindow MainWindowWindow
+01:52:39.155 touch end at 138,593 on QWidgetWindow MainWindowWindow
+01:52:39.156 release at 138,594 on QWidgetWindow MainWindowWindow
+01:52:39.754 touch begin at 66,582 on QWidgetWindow MainWindowWindow
+01:52:39.755 press at 66,582 on QWidgetWindow MainWindowWindow
+01:52:39.758 touch end at 109,565 on QWidgetWindow MainWindowWindow
+01:52:39.758 release at 110,565 on QWidgetWindow MainWindowWindow
+01:52:40.456 touch begin at 475,798 on QWidgetWindow MainWindowWindow
+01:52:40.457 press at 476,799 on QWidgetWindow MainWindowWindow
+01:52:40.589 touch end at 475,798 on QWidgetWindow MainWindowWindow
+01:52:40.589 release at 476,799 on QWidgetWindow MainWindowWindow
+01:52:41.157 touch begin at 448,533 on QWidgetWindow MainWindowWindow
+01:52:41.158 touch end at 440,536 on QWidgetWindow MainWindowWindow
+01:52:41.859 touch begin at 110,472 on QWidgetWindow MainWindowWindow
+01:52:41.860 press at 110,472 on QWidgetWindow MainWindowWindow
+01:52:41.949 touch end at 110,472 on QWidgetWindow MainWindowWindow
+01:52:41.949 release at 110,472 on QWidgetWindow MainWindowWindow
+01:52:42.559 touch begin at 212,445 on QWidgetWindow MainWindowWindow
+01:52:42.561 touch end at 212,445 on QWidgetWindow MainWindowWindow
+01:52:43.262 touch begin at 328,381 on QWidgetWindow MainWindowWindow
+01:52:43.263 touch end at 328,381 on QWidgetWindow MainWindowWindow
+01:52:43.963 touch begin at 91,1106 on QWidgetWindow MainWindowWindow
+01:52:43.964 press at 91,1107 on QWidgetWindow MainWindowWindow
+01:52:43.964 touch end at 91,1106 on QWidgetWindow MainWindowWindow
+01:52:43.964 release at 91,1107 on QWidgetWindow MainWindowWindow
+01:52:44.664 touch begin at 10,108 on QWidgetWindow MainWindowWindow
+01:52:44.665 press at 10,108 on QWidgetWindow MainWindowWindow
+01:52:44.691 touch end at 10,108 on QWidgetWindow MainWindowWindow
+01:52:44.692 release at 10,108 on QWidgetWindow MainWindowWindow
+01:52:50.827 touch begin at 131,320 on QWidgetWindow MainWindowWindow
+01:52:50.828 touch end at 122,294 on QWidgetWindow MainWindowWindow
+01:52:51.528 touch begin at 54,250 on QWidgetWindow MainWindowWindow
+01:52:51.530 press at 55,250 on QWidgetWindow MainWindowWindow
+01:52:51.697 touch end at 37,247 on QWidgetWindow MainWindowWindow
+01:52:51.698 release at 38,248 on QWidgetWindow MainWindowWindow
+01:52:52.230 touch begin at 452,275 on QWidgetWindow MainWindowWindow
+01:52:52.231 press at 453,275 on QWidgetWindow MainWindowWindow
+01:52:52.235 touch end at 452,275 on QWidgetWindow MainWindowWindow
+01:52:52.235 release at 453,275 on QWidgetWindow MainWindowWindow
+01:52:52.932 touch begin at 332,954 on QWidgetWindow MainWindowWindow
+01:52:52.932 press at 332,955 on QWidgetWindow MainWindowWindow
+01:52:52.933 touch end at 332,954 on QWidgetWindow MainWindowWindow
+01:52:52.933 release at 332,955 on QWidgetWindow MainWindowWindow
+01:52:53.634 touch begin at 9,744 on QWidgetWindow MainWindowWindow
+01:52:53.635 press at 9,745 on QWidgetWindow MainWindowWindow
+01:52:53.637 touch end at 9,744 on QWidgetWindow MainWindowWindow
+01:52:53.637 release at 9,745 on QWidgetWindow MainWindowWindow
+01:52:54.336 touch begin at 95,888 on QWidgetWindow MainWindowWindow
+01:52:54.337 press at 96,888 on QWidgetWindow MainWindowWindow
+01:52:54.381 touch end at 95,888 on QWidgetWindow MainWindowWindow
+01:52:54.381 release at 96,888 on QWidgetWindow MainWindowWindow
+01:52:55.037 touch begin at 491,403 on QWidgetWindow MainWindowWindow
+01:52:55.038 press at 491,404 on QWidgetWindow MainWindowWindow
+01:52:55.038 touch end at 491,403 on QWidgetWindow MainWindowWindow
+01:52:55.038 release at 491,404 on QWidgetWindow MainWindowWindow
+01:52:55.738 touch begin at 479,727 on QWidgetWindow MainWindowWindow
+01:52:55.738 press at 480,728 on QWidgetWindow MainWindowWindow
+01:52:55.744 touch end at 479,727 on QWidgetWindow MainWindowWindow
+01:52:55.744 release at 480,728 on QWidgetWindow MainWindowWindow
+01:52:56.439 touch begin at 3,200 on QWidgetWindow MainWindowWindow
+01:52:56.440 press at 3,201 on QWidgetWindow MainWindowWindow
+01:52:56.441 touch end at 3,200 on QWidgetWindow MainWindowWindow
+01:52:56.441 release at 3,201 on QWidgetWindow MainWindowWindow
+01:52:57.140 touch begin at 460,1010 on QWidgetWindow MainWindowWindow
+01:52:57.141 press at 460,1010 on QWidgetWindow MainWindowWindow
+01:52:57.144 touch end at 449,1013 on QWidgetWindow MainWindowWindow
+01:52:57.144 release at 450,1013 on QWidgetWindow MainWindowWindow
+01:52:57.842 touch begin at 329,1004 on QWidgetWindow MainWindowWindow
+01:52:57.842 press at 330,1005 on QWidgetWindow MainWindowWindow
+01:52:57.842 touch end at 329,1004 on QWidgetWindow MainWindowWindow
+01:52:57.842 release at 330,1005 on QWidgetWindow MainWindowWindow
+01:52:58.542 touch begin at 131,601 on QWidgetWindow MainWindowWindow
+01:52:58.543 touch end at 131,601 on QWidgetWindow MainWindowWindow
+01:52:59.245 touch begin at 109,432 on QWidgetWindow MainWindowWindow
+01:52:59.245 press at 110,432 on QWidgetWindow MainWindowWindow
+01:52:59.323 touch end at 109,432 on QWidgetWindow MainWindowWindow
+01:52:59.323 release at 110,432 on QWidgetWindow MainWindowWindow
+01:52:59.946 touch begin at 325,475 on QWidgetWindow MainWindowWindow
+01:52:59.947 press at 326,475 on QWidgetWindow MainWindowWindow
+01:52:59.953 touch end at 325,475 on QWidgetWindow MainWindowWindow
+01:52:59.953 release at 326,475 on QWidgetWindow MainWindowWindow
+01:53:00.649 touch begin at 475,407 on QWidgetWindow MainWindowWindow
+01:53:00.650 press at 475,408 on QWidgetWindow MainWindowWindow
+01:53:00.650 touch end at 475,407 on QWidgetWindow MainWindowWindow
+01:53:00.650 release at 475,408 on QWidgetWindow MainWindowWindow
+01:53:01.350 touch begin at 430,407 on QWidgetWindow MainWindowWindow
+01:53:01.351 press at 431,408 on QWidgetWindow MainWindowWindow
+01:53:01.351 touch end at 430,407 on QWidgetWindow MainWindowWindow
+01:53:01.351 release at 431,408 on QWidgetWindow MainWindowWindow
+01:53:02.051 touch begin at 158,963 on QWidgetWindow MainWindowWindow
+01:53:02.053 touch end at 130,946 on QWidgetWindow MainWindowWindow
+01:53:02.754 touch begin at 510,296 on QWidgetWindow MainWindowWindow
+01:53:02.754 press at 510,296 on QWidgetWindow MainWindowWindow
+01:53:02.798 touch end at 510,296 on QWidgetWindow MainWindowWindow
+01:53:02.798 release at 510,296 on QWidgetWindow MainWindowWindow
+01:53:03.454 touch begin at 35,470 on QWidgetWindow MainWindowWindow
+01:53:03.455 press at 36,470 on QWidgetWindow MainWindowWindow
+01:53:03.590 touch end at 57,468 on QWidgetWindow MainWindowWindow
+01:53:03.590 release at 57,468 on QWidgetWindow MainWindowWindow
+01:53:03.606 warning: QObject::disconnect: wildcard call disconnects from destroyed signal of ScrAction::unnamed
+01:53:03.607 warning: QObject::disconnect: wildcard call disconnects from destroyed signal of ScrAction::unnamed
+01:53:03.607 warning: QObject::disconnect: wildcard call disconnects from destroyed signal of ScrAction::unnamed
+01:53:03.612 warning: QObject::disconnect: wildcard call disconnects from destroyed signal of ScrAction::unnamed
+01:53:03.613 warning: QObject::disconnect: wildcard call disconnects from destroyed signal of ScrAction::unnamed
+01:53:03.613 warning: QObject::disconnect: wildcard call disconnects from destroyed signal of ScrAction::unnamed
+01:53:03.613 warning: QObject::disconnect: wildcard call disconnects from destroyed signal of ScrAction::unnamed
+01:53:03.613 warning: QObject::disconnect: wildcard call disconnects from destroyed signal of ScrAction::unnamed
+01:53:03.613 warning: QObject::disconnect: wildcard call disconnects from destroyed signal of ScrAction::unnamed
+01:53:03.613 warning: QObject::disconnect: wildcard call disconnects from destroyed signal of ScrAction::unnamed
+01:53:03.613 warning: QObject::disconnect: wildcard call disconnects from destroyed signal of ScrAction::unnamed
+01:53:03.613 warning: QObject::disconnect: wildcard call disconnects from destroyed signal of ScrAction::unnamed
+01:53:03.614 warning: QObject::disconnect: wildcard call disconnects from destroyed signal of ScrAction::unnamed
+01:53:03.614 warning: QObject::disconnect: wildcard call disconnects from destroyed signal of ScrAction::unnamed
+01:53:03.614 warning: QObject::disconnect: wildcard call disconnects from destroyed signal of ScrAction::unnamed
+01:53:03.614 warning: QObject::disconnect: wildcard call disconnects from destroyed signal of ScrAction::unnamed
+01:53:03.619 warning: QObject::disconnect: wildcard call disconnects from destroyed signal of ScrAction::unnamed
+01:53:03.619 warning: QObject::disconnect: wildcard call disconnects from destroyed signal of ScrAction::unnamed
+01:53:03.619 warning: QObject::disconnect: wildcard call disconnects from destroyed signal of ScrAction::unnamed
+01:53:04.167 info: main() returned 0

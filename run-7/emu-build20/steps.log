@@ -1,0 +1,53 @@
+Performing Streamed Install
+Success
+01:46:28 starting Scrimble
+  bash arg: -p
+  bash arg: org.qtproject.example.scribus_app
+  bash arg: -c
+  bash arg: android.intent.category.LAUNCHER
+  bash arg: 1
+args: [-p, org.qtproject.example.scribus_app, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "org.qtproject.example.scribus_app"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="org.qtproject.example.scribus_app"
+data="android.intent.category.LAUNCHER"
+Events injected: 1
+## Network stats: elapsed time=763ms (0ms mobile, 0ms wifi, 763ms not connected)
+01:49:50 waited 200 s, pid: 3081
+01:49:50 screenshot start
+01:49:50 tap 540 1170 (page-or-scalebox-ok)
+01:49:57 screenshot after-page-or-scalebox-ok
+01:50:17 waited 20 s, pid: 3081
+01:50:17 tap 540 1170 (page)
+01:50:23 screenshot after-page
+01:50:24 swipe 400 1300 700 1000 (pan)
+01:50:30 screenshot after-pan
+01:50:30 double tap 540 1200 (double-tap-page)
+01:50:36 screenshot after-double-tap-page
+01:50:36 tap 45 600 (left-rail-1)
+01:50:43 screenshot after-left-rail-1
+01:50:43 tap 45 850 (left-rail-2)
+01:50:49 screenshot after-left-rail-2
+01:50:49 tap 70 140 (top-left-menu)
+01:50:55 screenshot after-top-left-menu
+01:50:56 back (close-menu)
+01:51:00 tap 540 330 (control-bar)
+01:51:06 screenshot after-control-bar
+01:51:06 back (close-control)
+01:51:10 tap 1050 700 (right-rail-1)
+01:51:16 screenshot after-right-rail-1
+01:51:16 tap 1050 1000 (right-rail-2)
+01:51:23 screenshot after-right-rail-2
+01:51:23 tap 540 1170 (page-again)
+01:51:29 screenshot after-page-again
+01:51:29 swipe 540 1600 540 900 (drag-up)
+01:51:36 screenshot after-drag-up
+01:51:36 monkey 300 events, seed 20261231 (random-1)
+01:52:45 screenshot after-random-1
+01:52:46 monkey 300 events, seed 18 (random-2)
+01:53:53 screenshot after-random-2
+01:53:53 screenshot end
+01:53:56 done, deaths: 0

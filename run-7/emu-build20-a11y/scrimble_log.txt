@@ -1,0 +1,97 @@
+01:53:35.200 Scrimble log, 2027-01-01T01:53:35, version 0.0.1-restart.7
+01:53:35.268 STEP data files: copy from the APK starts (first start after an install)
+01:53:35.268 STEP data files: ready
+01:53:35.292 STEP fontconfig: FcInit done
+01:53:35.293 STEP showing the last run's log
+01:53:36.575 touch begin at 137,959 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:36.584 press at 138,960 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:36.603 touch end at 137,959 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:36.604 release at 138,960 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:37.169 touch begin at 360,309 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:37.177 press at 360,310 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:37.189 touch end at 360,309 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:37.196 release at 360,310 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:37.867 touch begin at 441,850 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:37.869 press at 442,850 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:37.878 touch end at 427,841 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:37.879 release at 428,841 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:38.569 touch begin at 0,512 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:38.579 press at 0,512 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:38.580 touch end at 0,512 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:38.580 release at 0,512 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:39.275 touch begin at 246,192 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:39.278 press at 246,192 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:39.285 touch end at 246,192 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:39.285 release at 246,192 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:39.975 touch begin at 145,891 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:39.976 press at 146,892 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:39.981 touch end at 145,891 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:39.981 release at 146,892 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:40.676 touch begin at 322,384 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:40.676 press at 323,384 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:40.681 touch end at 322,384 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:40.681 release at 323,384 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:41.377 touch begin at 407,147 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:41.377 press at 408,147 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:41.380 touch end at 407,147 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:41.380 release at 408,147 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:42.077 touch begin at 252,765 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:42.078 press at 253,766 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:42.082 touch end at 252,765 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:42.083 release at 253,766 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:42.778 touch begin at 446,354 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:42.779 press at 446,354 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:42.784 touch end at 446,354 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:42.784 release at 446,354 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:43.479 touch begin at 509,116 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:43.481 press at 510,116 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:43.481 touch end at 509,116 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:43.481 release at 510,116 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:44.180 touch begin at 366,333 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:44.182 press at 367,334 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:44.187 touch end at 366,333 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:44.187 release at 367,334 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:44.882 touch begin at 324,221 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:44.883 press at 324,221 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:44.885 touch end at 324,221 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:44.885 release at 324,221 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:45.582 touch begin at 472,320 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:45.582 press at 473,321 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:45.586 touch end at 472,320 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:45.586 release at 473,321 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:46.285 touch begin at 54,334 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:46.285 press at 54,334 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:46.289 touch end at 54,334 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:46.289 release at 54,334 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:46.984 touch begin at 346,1074 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:46.984 press at 346,1075 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:46.985 touch end at 346,1074 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:46.985 release at 346,1075 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:47.687 touch begin at 63,1085 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:47.690 press at 64,1086 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:47.691 touch end at 86,1057 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:47.691 release at 87,1058 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:48.389 touch begin at 428,973 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:48.390 press at 428,974 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:48.394 touch end at 428,973 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:48.394 release at 428,974 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:49.089 touch begin at 233,140 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:49.089 press at 234,141 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:49.092 touch end at 233,140 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:49.092 release at 234,141 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:49.790 touch begin at 370,354 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:49.792 press at 371,354 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:49.798 touch end at 370,354 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:49.798 release at 371,354 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:50.491 touch begin at 243,399 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:50.491 press at 243,399 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:50.495 touch end at 243,399 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:50.495 release at 243,399 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:51.192 touch begin at 413,119 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:51.193 press at 414,119 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:51.195 touch end at 413,119 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:51.195 release at 414,119 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:51.899 touch begin at 348,547 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:51.900 press at 349,547 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:52.787 touch end at 319,532 on QWidgetWindow ScrimbleLastRunLogWindow
+01:53:52.788 release at 319,533 on QWidgetWindow ScrimbleLastRunLogWindow

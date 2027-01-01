@@ -1,0 +1,6 @@
+x86_64,arm64-v8a
+libndk_translation.so
+Physical size: 1080x2400
+Override size: 1080x2340
+Physical density: 420
+Override density: 450
