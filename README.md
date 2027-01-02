@@ -1,3 +1,7 @@
+<div align="center">
+
+  <img src="https://github.com/purdygeorgeedward-dev/Scrimble/blob/master/docs/branding/splash.png" alt="Scrimble, Your Partner in Design" width="100%"></div>
+
 # Scrimble
 
 **Open-source desktop publishing, reimagined for Android.**
